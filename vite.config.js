@@ -13,8 +13,31 @@ const siteUrlInHtml = {
   transformIndexHtml: html => html.replaceAll('__SITE_URL__', siteUrl),
 }
 
+// Search and AI bots may read everything except personal pages
+const robotsTxt = `User-agent: *
+Disallow: /account
+Disallow: /auth
+Disallow: /cart
+Disallow: /checkout
+Disallow: /order-success
+Disallow: /orders/
+Disallow: /verify-email
+Disallow: /forgot-password
+Disallow: /reset-password
+
+Sitemap: ${siteUrl}/sitemap.xml
+`
+
+const robots = {
+  name: 'robots-txt',
+  apply: 'build',
+  generateBundle() {
+    this.emitFile({ type: 'asset', fileName: 'robots.txt', source: robotsTxt })
+  },
+}
+
 export default defineConfig({
-  plugins: [react(), tailwindcss(), siteUrlInHtml],
+  plugins: [react(), tailwindcss(), siteUrlInHtml, robots],
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
