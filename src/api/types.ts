@@ -47,6 +47,8 @@ export interface OrderDeliveryResponse {
   city?: string
   warehouse?: string
   postalCode?: string
+  trackingNumber?: string | null
+  trackingStatus?: string | null
 }
 
 export interface OrderRecipientResponse {

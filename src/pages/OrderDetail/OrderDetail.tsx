@@ -135,6 +135,17 @@ export default function OrderDetail() {
                   <span className="od-info-label">Адреса</span>
                   <span>{deliveryAddress}</span>
                 </div>
+                {order.delivery.trackingNumber && (
+                  <div className="od-info-row">
+                    <span className="od-info-label">Посилка</span>
+                    <span>
+                      <a href={`https://novaposhta.ua/tracking/${order.delivery.trackingNumber}`} target="_blank" rel="noreferrer">
+                        {order.delivery.trackingNumber}
+                      </a>
+                      {order.delivery.trackingStatus && <><br />{order.delivery.trackingStatus}</>}
+                    </span>
+                  </div>
+                )}
                 <div className="od-info-row">
                   <span className="od-info-label">Оплата</span>
                   <span>{order.payment === 'cod' ? 'При отриманні' : 'Онлайн'}</span>
