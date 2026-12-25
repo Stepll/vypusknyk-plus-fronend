@@ -25,6 +25,11 @@ async function tryRefresh(): Promise<boolean> {
   }
 }
 
+// Validation errors come as { errors: { field: [message] } }, the rest as { message }
+function errorMessage(body: { message?: string; errors?: Record<string, string[]> } | null, res: Response): string {
+  return body?.message ?? Object.values(body?.errors ?? {})[0]?.[0] ?? `Request failed: ${res.status} ${res.statusText}`
+}
+
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
   const headers: Record<string, string> = { 'Content-Type': 'application/json' }
 
@@ -48,7 +53,7 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
         return retry.json() as Promise<T>
       }
       const retryBody = await retry.json().catch(() => null)
-      throw new Error(retryBody?.message ?? `Request failed: ${retry.status}`)
+      throw new Error(errorMessage(retryBody, retry))
     }
 
     setToken(null)
@@ -59,7 +64,7 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
 
   if (!res.ok) {
     const body = await res.json().catch(() => null)
-    throw new Error(body?.message ?? `Request failed: ${res.status} ${res.statusText}`)
+    throw new Error(errorMessage(body, res))
   }
 
   if (res.status === 204) return undefined as T

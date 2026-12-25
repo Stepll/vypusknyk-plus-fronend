@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
-import { Button, Input, Select } from 'antd'
+import { Button, Input } from 'antd'
 import PeakSeasonBanner from '../../components/ui/PeakSeasonBanner'
 import { observer } from 'mobx-react-lite'
 import { useRootStore } from '../../stores/RootStore'
@@ -12,6 +12,7 @@ import { getPaymentMethods } from '../../api/payment-methods'
 import { getMyPromoCards, calculateDiscount } from '../../api/promotions'
 import type { PromoCodeCardResponse, CalculateDiscountResponse } from '../../api/promotions'
 import type { DeliveryMethodResponse, DeliveryCheckoutField, PaymentMethodResponse } from '../../api/types'
+import NovaPoshtaField, { type NovaPoshtaPoint } from './NovaPoshtaFields'
 import './Checkout.css'
 
 // ─── Types ───────────────────────────────────────────────────────────────────
@@ -35,21 +36,13 @@ const BASE_FORM: Omit<CheckoutForm, 'fullName' | 'phone' | 'email'> = {
   comment:        '',
 }
 
-interface NpFieldConfig {
-  modelName?: string
-  calledMethod?: string
-  searchParam?: string
-  dataPath?: string
-  labelKey?: string
-  refKey?: string
-  dependsOn?: string
-  dependsOnParam?: string
-}
+const EMPTY_POINT: NovaPoshtaPoint = { city: '', warehouse: '' }
 
 // ─── Phone mask ──────────────────────────────────────────────────────────────
 
 function formatPhone(raw: string): string {
-  const digits = raw.replace(/\D/g, '').slice(0, 12)
+  // The field starts with +380, so people often type or paste the prefix (or a leading 0) again
+  const digits = raw.replace(/\D/g, '').replace(/^380(?:380|0)/, '380').slice(0, 12)
   if (digits.length <= 3) return '+' + digits
   if (digits.length <= 5) return '+' + digits.slice(0, 3) + ' ' + digits.slice(3)
   if (digits.length <= 8) return '+' + digits.slice(0, 3) + ' ' + digits.slice(3, 5) + ' ' + digits.slice(5)
@@ -86,157 +79,6 @@ const COLOR_LABELS: Record<string, string> = {
 }
 const MATERIAL_LABELS: Record<string, string> = { atlas: 'Атлас', silk: 'Шовк', satin: 'Сатин' }
 const PRINT_LABELS: Record<string, string> = { foil: 'Фольга', film: 'Плівка', '3d': '3Д' }
-
-// ─── Nova Poshta select field ─────────────────────────────────────────────────
-
-function resolvePath(obj: unknown, path: string): Record<string, string>[] {
-  // Parses paths like "data[0].Addresses" or "data"
-  const segments = path.split('.')
-  let cur: unknown = obj
-  for (const seg of segments) {
-    if (cur == null) return []
-    const arrMatch = seg.match(/^(\w+)\[(\d+)\]$/)
-    if (arrMatch) {
-      cur = (cur as Record<string, unknown[]>)[arrMatch[1]]?.[parseInt(arrMatch[2])]
-    } else {
-      cur = (cur as Record<string, unknown>)[seg]
-    }
-  }
-  return Array.isArray(cur) ? (cur as Record<string, string>[]) : []
-}
-
-interface NpOption {
-  label: string
-  value: string
-  ref?: string
-}
-
-interface NpSelectFieldProps {
-  field: DeliveryCheckoutField
-  config: NpFieldConfig
-  // selectValue = ref (uuid) для Ant Design Select, щоб підсвітити вибрану опцію
-  selectValue: string
-  apiUrl: string
-  apiKey: string
-  dependencyRef?: string
-  // onChange(displayText, ref) — displayText в форму, ref в fieldRefs
-  onChange: (displayText: string, ref: string) => void
-  onClear: () => void
-  hasError?: boolean
-}
-
-function NpSelectField({
-  config, selectValue, apiUrl, apiKey, dependencyRef, onChange, onClear, hasError,
-}: NpSelectFieldProps) {
-  const [options, setOptions] = useState<NpOption[]>([])
-  const [fetching, setFetching] = useState(false)
-  const timerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
-  const disabled = !!config.dependsOn && !dependencyRef
-
-  // hasDepends=true → поле завантажує всі опції при зміні залежності, фільтрує клієнтськи
-  // hasDepends=false → пошук по API при введенні (для міст)
-  const hasDepends = !!config.dependsOn
-
-  async function fetchOptions(search?: string) {
-    if (!apiUrl || !config.modelName || !config.calledMethod) return
-    if (hasDepends && !dependencyRef) return
-
-    const methodProperties: Record<string, string | number> = { Limit: 200 }
-    // Для незалежних полів (місто) — передаємо пошук в API
-    if (!hasDepends && search && config.searchParam) {
-      methodProperties[config.searchParam] = search
-    }
-    // Передаємо ref залежного поля (CityRef для відділень)
-    if (hasDepends && dependencyRef && config.dependsOnParam) {
-      methodProperties[config.dependsOnParam] = dependencyRef
-    }
-
-    setFetching(true)
-    try {
-      const res = await fetch(apiUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          apiKey,
-          modelName: config.modelName,
-          calledMethod: config.calledMethod,
-          methodProperties,
-        }),
-      })
-      const json = await res.json()
-      const items = config.dataPath
-        ? resolvePath(json, config.dataPath)
-        : ((json.data as Record<string, string>[]) ?? [])
-
-      const labelKey = config.labelKey ?? ''
-      setOptions(items.map(item => ({
-        label: item[labelKey] ?? '',
-        value: config.refKey
-          ? (item[config.refKey] || item[labelKey] || '')
-          : (item[labelKey] || ''),
-        ref: config.refKey ? item[config.refKey] : undefined,
-      })))
-    } catch {
-      // silently ignore
-    }
-    setFetching(false)
-  }
-
-  // Для міст — дебаунс пошук по API
-  function handleSearch(search: string) {
-    if (hasDepends) return  // відділення фільтруються клієнтськи
-    clearTimeout(timerRef.current)
-    timerRef.current = setTimeout(() => fetchOptions(search), 350)
-  }
-
-  function handleChange(val: string) {
-    const opt = options.find(o => o.value === val)
-    onChange(opt?.label ?? val, opt?.value ?? val)
-  }
-
-  // Залежне поле (відділення): автозавантаження всіх опцій при виборі міста
-  useEffect(() => {
-    if (!hasDepends) return
-    setOptions([])
-    onClear()
-    if (dependencyRef) fetchOptions()
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dependencyRef])
-
-  const isLoading = fetching
-  const noDataText = isLoading
-    ? 'Завантаження...'
-    : hasDepends && !dependencyRef
-      ? 'Спочатку оберіть місто'
-      : 'Нічого не знайдено'
-
-  return (
-    <Select
-      showSearch
-      value={selectValue || undefined}
-      placeholder={
-        disabled
-          ? `Спочатку оберіть ${config.dependsOn ?? 'місто'}`
-          : 'Почніть вводити для пошуку...'
-      }
-      // Міста — API фільтрує; відділення — фільтруємо клієнтськи по label
-      filterOption={hasDepends
-        ? (input, option) =>
-            String(option?.label ?? '').toLowerCase().includes(input.toLowerCase())
-        : false
-      }
-      onSearch={handleSearch}
-      onChange={handleChange}
-      loading={isLoading}
-      disabled={disabled}
-      size="large"
-      style={{ width: '100%' }}
-      status={hasError ? 'error' : undefined}
-      notFoundContent={noDataText}
-      options={options.map(o => ({ label: o.label, value: o.value }))}
-    />
-  )
-}
 
 // ─── PromoCardSelect ─────────────────────────────────────────────────────────
 
@@ -343,8 +185,8 @@ const Checkout = observer(function Checkout() {
   const [myCards, setMyCards] = useState<PromoCodeCardResponse[]>([])
   const [selectedPromoCardId, setSelectedPromoCardId] = useState<number | null>(null)
   const [discountInfo, setDiscountInfo] = useState<CalculateDiscountResponse | null>(null)
-  // fieldRefs[key] = ref (uuid) — для залежних селектів і для value пропу Ant Design Select
-  const [fieldRefs, setFieldRefs] = useState<Record<string, string>>({})
+  const [npPoint, setNpPoint] = useState<NovaPoshtaPoint>(EMPTY_POINT)
+  const [npManual, setNpManual] = useState(false)
 
   useEffect(() => {
     getDeliveryMethods().then(methods => {
@@ -387,12 +229,7 @@ const Checkout = observer(function Checkout() {
   const selectedMethod = deliveryMethods.find(m => m.slug === form.deliverySlug)
   const activeFields = selectedMethod?.checkoutFields.filter(f => f.isEnabled) ?? []
 
-  // Parse API credentials from delivery method settings
-  const methodSettings: Record<string, string> = (() => {
-    try { return JSON.parse(selectedMethod?.settings ?? '{}') } catch { return {} }
-  })()
-  const npApiUrl = methodSettings.apiUrl || 'https://api.novaposhta.ua/v2.0/json/'
-  const npApiKey = methodSettings.apiKey || ''
+  const isNovaPoshta = form.deliverySlug === 'nova-poshta'
 
   function set<K extends keyof CheckoutForm>(key: K, value: CheckoutForm[K]) {
     setForm(prev => ({ ...prev, [key]: value }))
@@ -401,7 +238,7 @@ const Checkout = observer(function Checkout() {
 
   function setDelivery(slug: string) {
     setForm(prev => ({ ...prev, deliverySlug: slug, deliveryFields: {} }))
-    setFieldRefs({})
+    setNpPoint(EMPTY_POINT)
     setErrors({})
   }
 
@@ -410,14 +247,20 @@ const Checkout = observer(function Checkout() {
     if (errors[key]) setErrors(prev => { const n = { ...prev }; delete n[key]; return n })
   }
 
-  function setSelectFieldValue(key: string, displayText: string, ref: string) {
-    setFieldValue(key, displayText)
-    setFieldRefs(prev => ({ ...prev, [key]: ref }))
+  function changeNpPoint(point: NovaPoshtaPoint) {
+    setNpPoint(point)
+    setForm(prev => ({ ...prev, deliveryFields: { ...prev.deliveryFields, city: point.city, warehouse: point.warehouse } }))
+    setErrors(prev => {
+      const n = { ...prev }
+      if (point.city) delete n.city
+      if (point.warehouse) delete n.warehouse
+      return n
+    })
   }
 
-  function clearSelectField(key: string) {
-    setFieldValue(key, '')
-    setFieldRefs(prev => { const n = { ...prev }; delete n[key]; return n })
+  function switchToManual() {
+    if (!npManual) toast.show('Пошук Нової Пошти зараз недоступний. Впишіть адресу вручну')
+    setNpManual(true)
   }
 
   async function handleSubmit() {
@@ -433,6 +276,8 @@ const Checkout = observer(function Checkout() {
           method:     form.deliverySlug,
           city:       form.deliveryFields['city'],
           warehouse:  form.deliveryFields['warehouse'],
+          cityRef:      isNovaPoshta ? npPoint.cityRef : undefined,
+          warehouseRef: isNovaPoshta ? npPoint.warehouseRef : undefined,
           postalCode: form.deliveryFields['postalCode'],
         },
         recipient: {
@@ -534,29 +379,24 @@ const Checkout = observer(function Checkout() {
               </div>
 
               {activeFields.map(field => {
-                let npConfig: NpFieldConfig = {}
-                try { npConfig = field.optionsJson ? JSON.parse(field.optionsJson) : {} } catch {}
-                const isNpSelect = field.type === 'select' && !!npConfig.modelName
-
                 return (
                   <div key={field.key} className="co-field">
-                    <label className="co-label">
+                    <label className="co-label" htmlFor={`delivery-${field.key}`}>
                       {field.label}{field.required ? ' *' : ''}
                     </label>
-                    {isNpSelect ? (
-                      <NpSelectField
-                        field={field}
-                        config={npConfig}
-                        selectValue={fieldRefs[field.key] ?? ''}
-                        apiUrl={npApiUrl}
-                        apiKey={npApiKey}
-                        dependencyRef={npConfig.dependsOn ? fieldRefs[npConfig.dependsOn] : undefined}
-                        onChange={(displayText, ref) => setSelectFieldValue(field.key, displayText, ref)}
-                        onClear={() => clearSelectField(field.key)}
+                    {isNovaPoshta && (field.key === 'city' || field.key === 'warehouse') ? (
+                      <NovaPoshtaField
+                        id={`delivery-${field.key}`}
+                        field={field.key}
+                        point={npPoint}
+                        manual={npManual}
                         hasError={!!errors[field.key]}
+                        onChange={changeNpPoint}
+                        onUnavailable={switchToManual}
                       />
                     ) : (
                       <Input
+                        id={`delivery-${field.key}`}
                         value={form.deliveryFields[field.key] ?? ''}
                         onChange={e => setFieldValue(field.key, e.target.value)}
                         size="large"

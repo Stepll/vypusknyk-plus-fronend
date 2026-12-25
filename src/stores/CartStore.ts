@@ -3,7 +3,7 @@ import { getCartState, quoteItems, saveCartState } from '../api/cart'
 import type { OrderItemPayload } from '../api/orders'
 import { NamesData, countNames } from '../components/ui/NamesDrawer'
 
-const NAMED_PRICE_EXTRA = 20
+export const NAMED_PRICE_EXTRA = 20
 
 export interface RibbonCustomization {
   mainText: string

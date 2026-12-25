@@ -26,7 +26,7 @@ export interface OrderItemPayload {
 
 export interface CreateOrderPayload {
   items: OrderItemPayload[]
-  delivery: { method: string; city?: string; warehouse?: string; postalCode?: string }
+  delivery: { method: string; city?: string; warehouse?: string; cityRef?: string; warehouseRef?: string; postalCode?: string }
   recipient: { fullName: string; phone: string }
   payment: string
   email?: string

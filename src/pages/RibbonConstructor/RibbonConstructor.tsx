@@ -5,6 +5,7 @@ import PeakSeasonBanner from '../../components/ui/PeakSeasonBanner'
 import { observer } from 'mobx-react-lite'
 import NamesDrawer, { NamesData, countNames } from '../../components/ui/NamesDrawer'
 import { useRootStore } from '../../stores/RootStore'
+import { NAMED_PRICE_EXTRA } from '../../stores/CartStore'
 import RibbonEditorPreview from '../../components/ui/RibbonEditorPreview'
 import {
   RibbonState,
@@ -200,7 +201,9 @@ const RibbonConstructor = observer(function RibbonConstructor() {
   const pricePerUnit = priceBase + priceSecondary + priceSatin + priceColor + price3d
   const minQty = Math.max(namedCount, 1)
   const qty = Math.max(manualQty, minQty)
-  const total = pricePerUnit * qty
+  // Same sum the cart and the server charge: every ribbon with a name costs extra
+  const priceNames = namedCount > 0 ? NAMED_PRICE_EXTRA : 0
+  const total = pricePerUnit * qty + NAMED_PRICE_EXTRA * namedCount
 
   function getFieldValue(state: RibbonState, fieldType: string): string | null {
     switch (fieldType) {
@@ -427,6 +430,12 @@ const RibbonConstructor = observer(function RibbonConstructor() {
                     <span>+{priceColor} грн</span>
                   </div>
                 )}
+                {priceNames > 0 && (
+                  <div className="rc-price-card__row">
+                    <span>Ім&apos;я на стрічці</span>
+                    <span>+{priceNames} грн</span>
+                  </div>
+                )}
                 {price3d > 0 && (
                   <div className="rc-price-card__row">
                     <span>3Д напис</span>
@@ -436,7 +445,7 @@ const RibbonConstructor = observer(function RibbonConstructor() {
               </div>
               <div className="rc-price-card__divider" />
               <div className="rc-price-card__unit-row">
-                <span className="rc-price-card__unit-price">{pricePerUnit} грн/шт</span>
+                <span className="rc-price-card__unit-price">{pricePerUnit + priceNames} грн/шт</span>
                 <div className="rc-price-card__counter">
                   <button
                     className="rc-price-card__counter-btn"
@@ -456,14 +465,18 @@ const RibbonConstructor = observer(function RibbonConstructor() {
               </div>
               {qty > 1 && (
                 <div className="rc-price-card__total-row">
-                  <span>{pricePerUnit} &times; {qty}</span>
+                  <span>
+                    {namedCount > 0 && <>{pricePerUnit + priceNames} &times; {namedCount}</>}
+                    {namedCount > 0 && namedCount < qty && ' + '}
+                    {namedCount < qty && <>{pricePerUnit} &times; {qty - namedCount}</>}
+                  </span>
                   <span className="rc-price-card__eq">=</span>
                   <span className="rc-price-card__sum">{total} грн</span>
                 </div>
               )}
               {qty === 1 && (
                 <div className="rc-price-card__total-row">
-                  <span className="rc-price-card__sum">{pricePerUnit} грн</span>
+                  <span className="rc-price-card__sum">{total} грн</span>
                 </div>
               )}
             </div>
