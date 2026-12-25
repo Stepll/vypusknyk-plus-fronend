@@ -491,6 +491,20 @@
   letter-spacing: -0.5px;
 }
 
+.co-delivery-price {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: -8px 0 20px;
+}
+
+.co-delivery-price__note {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #6b7280;
+}
+
 /* ── Submit button ─────────────────────────────────────────────────────── */
 
 .co-sidebar__submit-btn {

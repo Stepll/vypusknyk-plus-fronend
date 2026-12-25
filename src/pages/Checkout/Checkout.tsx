@@ -13,6 +13,7 @@ import { getMyPromoCards, calculateDiscount } from '../../api/promotions'
 import type { PromoCodeCardResponse, CalculateDiscountResponse } from '../../api/promotions'
 import type { DeliveryMethodResponse, DeliveryCheckoutField, PaymentMethodResponse } from '../../api/types'
 import NovaPoshtaField, { type NovaPoshtaPoint } from './NovaPoshtaFields'
+import DeliveryPrice from './DeliveryPrice'
 import './Checkout.css'
 
 // ─── Types ───────────────────────────────────────────────────────────────────
@@ -521,6 +522,14 @@ const Checkout = observer(function Checkout() {
                 {discountInfo ? discountInfo.finalTotal : cart.totalPrice} грн
               </span>
             </div>
+
+            {isNovaPoshta && (
+              <DeliveryPrice
+                point={npPoint}
+                amount={discountInfo ? discountInfo.finalTotal : cart.totalPrice}
+                cod={form.payment === 'cod'}
+              />
+            )}
 
             {(() => {
               const minAmount = settings.getNumber('min_order_amount', 0)

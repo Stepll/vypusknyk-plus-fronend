@@ -71,7 +71,7 @@ function Lookup<T extends Option>({
       loading={loading}
       placeholder={placeholder}
       status={hasError ? 'error' : undefined}
-      notFoundContent={loading ? 'Завантаження...' : text.trim().length < minLength ? 'Почніть вводити назву' : 'Нічого не знайдено'}
+      notFoundContent={loading ? 'Завантаження...' : text.trim().length < minLength ? 'Почніть вводити назву' : minLength ? 'Нічого не знайдено. Пишіть назву українською' : 'Нічого не знайдено'}
       onSearch={value => load(value, 350)}
       onOpenChange={open => { if (open && minLength === 0) load('', 0) }}
       onChange={ref => {
