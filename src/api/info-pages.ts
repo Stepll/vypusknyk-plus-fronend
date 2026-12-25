@@ -9,5 +9,7 @@ export interface InfoPageData {
   updatedAt: string
 }
 
+export const infoPagePath = (slug: string) => `/api/v1/info/${slug}`
+
 export const getInfoPage = (slug: string) =>
-  api.get<InfoPageData>(`/api/v1/info/${slug}`)
+  api.get<InfoPageData>(infoPagePath(slug))

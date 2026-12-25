@@ -1,27 +1,33 @@
-import { useEffect } from 'react'
-import { PAGE_META, SITE_NAME, type PageMeta } from '../constants/pageMeta'
+import { useEffect, useLayoutEffect } from 'react'
+import { PAGE_META, fullMeta, type PageMeta } from '../constants/pageMeta'
 
 function setContent(selector: string, value: string) {
   document.querySelector(`meta[${selector}]`)?.setAttribute('content', value)
 }
 
-function apply({ title, description }: PageMeta) {
-  const fullTitle = `${title} | ${SITE_NAME}`
-  const text = description || PAGE_META['/'].description!
+function apply(meta: PageMeta) {
+  const { title: fullTitle, description: text } = fullMeta(meta)
   document.title = fullTitle
   setContent('name="description"', text)
   setContent('property="og:title"', fullTitle)
   setContent('property="og:description"', text)
 }
 
-/** Sets the title of the current route. */
+/** Sets the title of the current route. The layout effect runs before usePageMeta of the page. */
 export function useRouteMeta(pathname: string) {
-  useEffect(() => {
+  useLayoutEffect(() => {
     const path = pathname.replace(/\/+$/, '') || '/'
     const dynamic = path.startsWith('/catalog/') ? { title: 'Товар' }
       : path.startsWith('/orders/') ? { title: 'Замовлення' }
       : { title: 'Сторінку не знайдено' }
     apply(PAGE_META[path] ?? dynamic)
+
+    // Only pages rendered on the server have it
+    const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]')
+    if (canonical) {
+      canonical.href = new URL(path, canonical.href).href
+      setContent('property="og:url"', canonical.href)
+    }
   }, [pathname])
 }
 

@@ -78,6 +78,7 @@ class AuthStore {
   constructor() {
     makeAutoObservable(this)
     this.restoreSession()
+    if (typeof window === 'undefined') return
     window.addEventListener('auth:session-expired', () => {
       runInAction(() => {
         this.user = null

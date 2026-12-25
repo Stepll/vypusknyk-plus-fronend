@@ -1,6 +1,19 @@
 {
+  "functions": {
+    "api/render.js": { "includeFiles": "dist-ssr/**" }
+  },
   "rewrites": [
     { "source": "/sitemap.xml", "destination": "/api/sitemap" },
-    { "source": "/((?!api/).*)", "destination": "/index.html" }
+    { "source": "/", "destination": "/api/render?path=/" },
+    {
+      "source": "/:page(catalog|constructor|events|promotions|about|contacts|delivery|privacy|terms)",
+      "destination": "/api/render?path=/:page"
+    },
+    { "source": "/catalog/:id(\\d+)", "destination": "/api/render?path=/catalog/:id" },
+    {
+      "source": "/constructor/:kind(ribbon|badge|certificate)",
+      "destination": "/api/render?path=/constructor/:kind"
+    },
+    { "source": "/((?!api/).*)", "destination": "/app.html" }
   ]
 }

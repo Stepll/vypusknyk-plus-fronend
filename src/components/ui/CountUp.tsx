@@ -8,7 +8,7 @@ interface CountUpProps {
 }
 
 export default function CountUp({ to, duration = 1500, suffix = '' }: CountUpProps) {
-  const [value, setValue] = useState(0)
+  const [value, setValue] = useState(typeof window === 'undefined' ? to : 0) // the server sends the final number
   const ref = useRef<HTMLSpanElement>(null)
   const isInView = useInView(ref, { once: true, amount: 0.5 })
   const started = useRef(false)

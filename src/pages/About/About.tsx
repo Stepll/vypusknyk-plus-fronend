@@ -4,7 +4,8 @@ import { Link } from 'react-router-dom'
 import { Button } from 'antd'
 import AnimatedSection from '../../components/ui/AnimatedSection'
 import CountUp from '../../components/ui/CountUp'
-import { getPageContent } from '../../api/page-content'
+import { getPageContent, pageContentPath } from '../../api/page-content'
+import { initialData } from '../../ssr/initialData'
 import './About.css'
 
 // ─── CMS Types ────────────────────────────────────────────────────────────────
@@ -79,7 +80,7 @@ function FaqItem({ q, a }: { q: string; a: string }) {
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
 export default function About() {
-  const [cms, setCms] = useState<AboutContent>(DEFAULT)
+  const [cms, setCms] = useState(() => initialData<AboutContent>(pageContentPath('about')) ?? DEFAULT)
 
   useEffect(() => {
     getPageContent<AboutContent>('about').then(setCms).catch(() => {})

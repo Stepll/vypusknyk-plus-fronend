@@ -5,9 +5,10 @@ import { Button, Input, message } from 'antd'
 import { observer } from 'mobx-react-lite'
 import { useRootStore } from '../../stores/RootStore'
 import {
-  getPromotions, getMyPromoCards, activatePromoCode,
+  getPromotions, promotionsPath, getMyPromoCards, activatePromoCode,
   type PublicPromotionResponse, type PromoCodeCardResponse,
 } from '../../api/promotions'
+import { initialData } from '../../ssr/initialData'
 import { getTasks, type PublicTaskResponse } from '../../api/tasks'
 import './Promotions.css'
 
@@ -255,7 +256,7 @@ function IconNoTasks() {
 
 const Promotions = observer(function Promotions() {
   const { auth } = useRootStore()
-  const [promotions, setPromotions] = useState<PublicPromotionResponse[]>([])
+  const [promotions, setPromotions] = useState(() => initialData<PublicPromotionResponse[]>(promotionsPath) ?? [])
   const [cards, setCards] = useState<PromoCodeCardResponse[]>([])
   const [tasks, setTasks] = useState<PublicTaskResponse[]>([])
   const [code, setCode] = useState('')

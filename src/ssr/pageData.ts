@@ -1,0 +1,34 @@
+import { categoriesPath } from '../api/categories'
+import { infoPagePath } from '../api/info-pages'
+import { pageContentPath } from '../api/page-content'
+import { productPath, productsPath } from '../api/products'
+import { promotionsPath } from '../api/promotions'
+import { settingsPath } from '../stores/SettingsStore'
+
+interface PageData {
+  /** Without this answer there is no page: 404 of the API is 404 of the page */
+  main?: string
+  other: string[]
+}
+
+const PAGES: Record<string, PageData> = {
+  '/': { other: [pageContentPath('home')] },
+  '/catalog': { main: productsPath, other: [categoriesPath, pageContentPath('catalog')] },
+  '/constructor': { other: [pageContentPath('constructors')] },
+  '/events': { other: [pageContentPath('events')] },
+  '/promotions': { main: promotionsPath, other: [] },
+  '/about': { other: [pageContentPath('about')] },
+  '/contacts': { other: [pageContentPath('contacts')] },
+  '/delivery': { main: infoPagePath('delivery'), other: [] },
+  '/privacy': { main: infoPagePath('privacy'), other: [] },
+  '/terms': { main: infoPagePath('terms'), other: [] },
+}
+
+/** API paths the page is built from. undefined = the page is not rendered on the server. */
+export function pageData(path: string): PageData | undefined {
+  const productId = path.match(/^\/catalog\/(\d+)$/)?.[1]
+  const page = productId
+    ? { main: productPath(Number(productId)), other: [productsPath] }
+    : PAGES[path]
+  return page && { ...page, other: [settingsPath, ...page.other] }
+}

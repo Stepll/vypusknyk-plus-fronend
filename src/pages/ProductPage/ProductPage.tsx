@@ -5,7 +5,9 @@ import { motion } from 'framer-motion'
 import { Button, Tabs } from 'antd'
 import { observer } from 'mobx-react-lite'
 import { Product, RibbonColor } from '../../types/product'
-import { getProduct, getProducts } from '../../api/products'
+import { getProduct, getProducts, productPath, productsPath } from '../../api/products'
+import type { PagedResponse, ProductResponse } from '../../api/types'
+import { initialData } from '../../ssr/initialData'
 import NamesDrawer, { NamesData, countNames } from '../../components/ui/NamesDrawer'
 import { useRootStore } from '../../stores/RootStore'
 import { usePageMeta } from '../../hooks/usePageMeta'
@@ -80,25 +82,40 @@ function toProduct(p: { id: number; name: string; categoryId: number; categoryNa
   }
 }
 
+function relatedTo(p: ProductResponse, all?: PagedResponse<ProductResponse>): Product[] {
+  return (all?.items ?? [])
+    .filter(r => r.categoryId === p.categoryId && r.id !== p.id)
+    .slice(0, 4)
+    .map(toProduct)
+}
+
+/** What the server has already loaded for the first page */
+function knownProduct(id: string | undefined) {
+  const p = initialData<ProductResponse>(productPath(Number(id)))
+  return p && { product: toProduct(p), related: relatedTo(p, initialData(productsPath)) }
+}
+
 const ProductPage = observer(function ProductPage() {
   const { id } = useParams()
   const navigate = useNavigate()
   const { cart, toast } = useRootStore()
 
-  const [product, setProduct] = useState<Product | null>(null)
+  const [product, setProduct] = useState(() => knownProduct(id)?.product ?? null)
   usePageMeta(product?.name, product?.description)
-  const [related, setRelated] = useState<Product[]>([])
-  const [loading, setLoading] = useState(true)
+  const [related, setRelated] = useState(() => knownProduct(id)?.related ?? [])
+  const [loading, setLoading] = useState(!product)
 
-  const [qty, setQty] = useState(1)
+  const [qty, setQty] = useState(product?.minOrder ?? 1)
   const [activePhoto, setActivePhoto] = useState(0)
   const [namesDrawerOpen, setNamesDrawerOpen] = useState(false)
   const [namesData, setNamesData] = useState<NamesData>(EMPTY_NAMES_DATA)
 
   useEffect(() => {
-    setLoading(true)
-    setProduct(null)
-    setRelated([])
+    const known = knownProduct(id)
+    setLoading(!known)
+    setProduct(known?.product ?? null)
+    setRelated(known?.related ?? [])
+    if (known) setQty(known.product.minOrder)
     setActivePhoto(0)
     setNamesDrawerOpen(false)
     setNamesData(EMPTY_NAMES_DATA)
@@ -108,14 +125,10 @@ const ProductPage = observer(function ProductPage() {
       .then(p => {
         const prod = toProduct(p)
         setProduct(prod)
-        setQty(prod.minOrder)
+        // The page is already in use when it came from the server
+        if (!known) setQty(prod.minOrder)
         getProducts()
-          .then(res => setRelated(
-            res.items
-              .filter(r => r.categoryId === p.categoryId && r.id !== p.id)
-              .slice(0, 4)
-              .map(toProduct)
-          ))
+          .then(res => setRelated(relatedTo(p, res)))
           .catch(() => {})
       })
       .catch(() => navigate('/catalog', { replace: true }))

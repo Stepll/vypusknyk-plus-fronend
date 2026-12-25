@@ -2,7 +2,8 @@ import { useState, useMemo, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { Button } from 'antd'
-import { getPageContent } from '../../api/page-content'
+import { getPageContent, pageContentPath } from '../../api/page-content'
+import { initialData } from '../../ssr/initialData'
 import './Events.css'
 
 // ─── Constants ────────────────────────────────────────────────────────────────
@@ -158,19 +159,22 @@ function EventCard({ event, index, isRight, status, dayLabel, isOpen, onMouseEnt
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
+const toEvents = (data: EventsContent): SchoolEvent[] => data.events.map(ev => ({
+  id: ev.id, month: ev.month, day: ev.day, dateLabel: ev.dateLabel,
+  title: ev.title, desc: ev.desc,
+  discount: ev.discountLabel ? { label: ev.discountLabel, description: ev.discountDescription } : undefined,
+}))
+
 export default function Events() {
-  const [events, setEvents] = useState<SchoolEvent[]>(DEFAULT_EVENTS)
-  const [hero, setHero] = useState(DEFAULT_HERO)
+  const [initial] = useState(() => initialData<EventsContent>(pageContentPath('events')))
+  const [events, setEvents] = useState(() => initial ? toEvents(initial) : DEFAULT_EVENTS)
+  const [hero, setHero] = useState(initial?.hero ?? DEFAULT_HERO)
   const [hoveredId, setHoveredId] = useState<string | null>(null)
 
   useEffect(() => {
     getPageContent<EventsContent>('events').then(data => {
       setHero(data.hero)
-      setEvents(data.events.map(ev => ({
-        id: ev.id, month: ev.month, day: ev.day, dateLabel: ev.dateLabel,
-        title: ev.title, desc: ev.desc,
-        discount: ev.discountLabel ? { label: ev.discountLabel, description: ev.discountDescription } : undefined,
-      })))
+      setEvents(toEvents(data))
     }).catch(() => {})
   }, [])
 

@@ -3,7 +3,8 @@ import { Link } from 'react-router-dom'
 import { Button } from 'antd'
 import PeakSeasonBanner from '../../components/ui/PeakSeasonBanner'
 import RibbonPreview from '../../components/ui/RibbonPreview'
-import { getPageContent } from '../../api/page-content'
+import { getPageContent, pageContentPath } from '../../api/page-content'
+import { initialData } from '../../ssr/initialData'
 import './ConstructorHub.css'
 
 interface ConstructorsContent {
@@ -71,7 +72,7 @@ function CertIllustration() {
 }
 
 export default function ConstructorHub() {
-  const [cms, setCms] = useState<ConstructorsContent>(DEFAULT)
+  const [cms, setCms] = useState(() => initialData<ConstructorsContent>(pageContentPath('constructors')) ?? DEFAULT)
 
   useEffect(() => {
     getPageContent<ConstructorsContent>('constructors').then(setCms).catch(() => {})

@@ -12,7 +12,8 @@ import RibbonPreview, { ColorVariant } from '../../components/ui/RibbonPreview'
 import AnimatedSection from '../../components/ui/AnimatedSection'
 import CountUp from '../../components/ui/CountUp'
 import TiltCard from '../../components/ui/TiltCard'
-import { getPageContent } from '../../api/page-content'
+import { getPageContent, pageContentPath } from '../../api/page-content'
+import { initialData } from '../../ssr/initialData'
 import './Home.css'
 
 // ─── CMS Types ───────────────────────────────────────────────────────────────
@@ -275,7 +276,7 @@ const TESTIMONIAL_DIRECTIONS = ['left', 'up', 'right'] as const
 // ─── Home ─────────────────────────────────────────────────────────────────────
 
 export default function Home() {
-  const [content, setContent] = useState<HomeContent>(DEFAULT)
+  const [content, setContent] = useState(() => initialData<HomeContent>(pageContentPath('home')) ?? DEFAULT)
 
   useEffect(() => {
     getPageContent<HomeContent>('home').then(setContent).catch(() => {})

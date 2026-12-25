@@ -34,8 +34,10 @@ export interface CalculateDiscountResponse {
   appliedPromoCode?: PromoCodeCardResponse
 }
 
+export const promotionsPath = '/api/v1/promotions'
+
 export function getPromotions(): Promise<PublicPromotionResponse[]> {
-  return api.get('/api/v1/promotions')
+  return api.get(promotionsPath)
 }
 
 export function getMyPromoCards(): Promise<PromoCodeCardResponse[]> {

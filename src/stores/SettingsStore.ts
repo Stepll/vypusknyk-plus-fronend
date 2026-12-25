@@ -1,8 +1,11 @@
-import { makeAutoObservable, runInAction } from 'mobx'
+import { makeAutoObservable } from 'mobx'
+import { initialData } from '../ssr/initialData'
+
+export const settingsPath = '/api/v1/settings'
 
 async function fetchPublicSettings(): Promise<Record<string, string>> {
   const base = import.meta.env.VITE_API_URL ?? ''
-  const res = await fetch(`${base}/api/v1/settings`)
+  const res = await fetch(`${base}${settingsPath}`)
   if (!res.ok) return {}
   return res.json()
 }
@@ -13,14 +16,17 @@ class SettingsStore {
 
   constructor() {
     makeAutoObservable(this)
+    const initial = initialData<Record<string, string>>(settingsPath)
+    if (initial) this.apply(initial)
   }
 
   async load() {
-    const data = await fetchPublicSettings()
-    runInAction(() => {
-      this.settings = data
-      this.loaded = true
-    })
+    this.apply(await fetchPublicSettings())
+  }
+
+  apply(settings: Record<string, string>) {
+    this.settings = settings
+    this.loaded = true
   }
 
   get(key: string, fallback = ''): string {

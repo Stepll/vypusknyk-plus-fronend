@@ -5,6 +5,14 @@ export interface PageMeta {
   description?: string
 }
 
+/** What goes to the title and meta tags */
+export function fullMeta({ title, description }: PageMeta) {
+  return {
+    title: `${title} | ${SITE_NAME}`,
+    description: description || PAGE_META['/'].description!,
+  }
+}
+
 /** Titles by path. The product and information pages add their own names after loading. */
 export const PAGE_META: Record<string, PageMeta> = {
   '/': {

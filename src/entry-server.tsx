@@ -1,0 +1,106 @@
+import './ssr/browserStubs'
+import { renderToString } from 'react-dom/server'
+import { StaticRouter } from 'react-router-dom'
+import { createCache, extractStyle, StyleProvider } from '@ant-design/cssinjs'
+import App from './App'
+import type { ProductResponse } from './api/types'
+import type { InfoPageData } from './api/info-pages'
+import { PAGE_META, fullMeta, type PageMeta } from './constants/pageMeta'
+import { setInitialData } from './ssr/initialData'
+import { pageData } from './ssr/pageData'
+import { settingsPath } from './stores/SettingsStore'
+import rootStore from './stores/RootStore'
+
+const API_URL = import.meta.env.VITE_API_URL ?? ''
+
+export interface RenderedPage {
+  status: number
+  html: string
+}
+
+/** undefined = the API has no such record */
+async function load(path: string): Promise<unknown> {
+  const res = await fetch(`${API_URL}${path}`, { signal: AbortSignal.timeout(8000) })
+  if (res.status === 404) return undefined
+  if (!res.ok) throw new Error(`${path}: ${res.status}`)
+  return res.json()
+}
+
+const escapeHtml = (text: string) =>
+  text.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+
+function withHead(template: string, path: string, meta: PageMeta, imageUrl?: string): string {
+  const { title, description } = fullMeta(meta)
+  const setMeta = (html: string, name: string, value: string) =>
+    html.replace(new RegExp(`(<meta ${name} content=")[^"]*`), (_, start) => start + escapeHtml(value))
+
+  let html = template.replace(/<title>[^<]*/, () => `<title>${escapeHtml(title)}`)
+  html = setMeta(html, 'name="description"', description)
+  html = setMeta(html, 'property="og:title"', title)
+  html = setMeta(html, 'property="og:description"', description)
+
+  const siteUrl = template.match(/property="og:image" content="(https?:\/\/[^/"]+)/)?.[1]
+  if (siteUrl) {
+    const url = escapeHtml(siteUrl + path)
+    html = html.replace('</head>', () =>
+      `  <link rel="canonical" href="${url}" />\n    <meta property="og:url" content="${url}" />\n  </head>`)
+  }
+  if (imageUrl?.startsWith('https://')) {
+    html = setMeta(html, 'property="og:image"', imageUrl)
+    html = setMeta(html, 'property="og:image:alt"', meta.title)
+    html = html.replace(/\s*<meta property="og:image:(width|height)"[^>]*>/g, '')
+  }
+  return html
+}
+
+/**
+ * Builds the page with its text, title and data. Throws when the API is unavailable:
+ * the caller then sends the empty template and the browser does all the work.
+ */
+export async function render(path: string, template: string): Promise<RenderedPage> {
+  const page = pageData(path)
+  if (!page) {
+    // Constructors draw on canvas, so only the title and description are useful
+    const meta = PAGE_META[path]
+    return meta ? { status: 200, html: withHead(template, path, meta) } : { status: 404, html: template }
+  }
+
+  const paths = page.main ? [page.main, ...page.other] : page.other
+  const loaded = await Promise.all(paths.map(load))
+  const answers = Object.fromEntries(paths.map((p, i) => [p, loaded[i]]))
+  const main = page.main && answers[page.main]
+  if (page.main && !main) return { status: 404, html: template }
+
+  const settings = answers[settingsPath] as Record<string, string>
+  if (settings.maintenance_mode === 'true') throw new Error('Maintenance mode')
+
+  let meta = PAGE_META[path]
+  let imageUrl: string | undefined
+  if (path.startsWith('/catalog/')) {
+    const product = main as ProductResponse
+    meta = { title: product.name, description: product.description }
+    imageUrl = product.imageUrl ?? undefined
+  } else if (page.main?.startsWith('/api/v1/info/')) {
+    meta = { ...meta, title: (main as InfoPageData).title }
+  }
+
+  // From here everything is synchronous, so parallel requests do not mix their data
+  setInitialData(answers)
+  rootStore.settings.apply(settings)
+  const cache = createCache()
+  const body = renderToString(
+    <StyleProvider cache={cache}>
+      <StaticRouter location={path}>
+        <App />
+      </StaticRouter>
+    </StyleProvider>,
+  )
+  const styles = extractStyle(cache)
+  const data = JSON.stringify(answers).replace(/</g, '\\u003c')
+
+  const html = withHead(template, path, meta, imageUrl)
+    .replace('</head>', () => `${styles}</head>`)
+    .replace('<div id="root"></div>', () =>
+      `<div id="root">${body}</div>\n    <script>window.__INITIAL_DATA__=${data}</script>`)
+  return { status: 200, html }
+}

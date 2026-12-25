@@ -30,17 +30,19 @@ Sitemap: ${siteUrl}/sitemap.xml
 
 const robots = {
   name: 'robots-txt',
-  apply: 'build',
+  apply: (_, { isSsrBuild }) => !isSsrBuild,
   generateBundle() {
     this.emitFile({ type: 'asset', fileName: 'robots.txt', source: robotsTxt })
   },
 }
 
-export default defineConfig({
+export default defineConfig(({ isSsrBuild }) => ({
   plugins: [react(), tailwindcss(), siteUrlInHtml, robots],
+  // The server bundle (api/render.js) includes all packages, so antd and its styles share one copy
+  ...(isSsrBuild && { build: { outDir: 'dist-ssr', copyPublicDir: false }, ssr: { noExternal: true } }),
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
-})
+}))

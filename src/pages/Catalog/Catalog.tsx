@@ -4,10 +4,11 @@ import PeakSeasonBanner from '../../components/ui/PeakSeasonBanner'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Button, Select, Tag } from 'antd'
 import { Product, RibbonColor, SortOption } from '../../types/product'
-import { getProducts } from '../../api/products'
-import { getProductCategories } from '../../api/categories'
-import type { ProductCategoryResponse } from '../../api/types'
-import { getPageContent } from '../../api/page-content'
+import { getProducts, productsPath } from '../../api/products'
+import { getProductCategories, categoriesPath } from '../../api/categories'
+import type { PagedResponse, ProductCategoryResponse, ProductResponse } from '../../api/types'
+import { getPageContent, pageContentPath } from '../../api/page-content'
+import { initialData } from '../../ssr/initialData'
 import './Catalog.css'
 
 interface CatalogPromo { label: string; title: string; desc: string; buttonText: string; hint: string }
@@ -79,16 +80,19 @@ function CyclingName() {
   )
 }
 
+const toProducts = (res?: PagedResponse<ProductResponse>): Product[] =>
+  (res?.items ?? []).map(p => ({ ...p, color: p.color as RibbonColor | undefined }))
+
 export default function Catalog() {
-  const [products, setProducts] = useState<Product[]>([])
-  const [categories, setCategories] = useState<ProductCategoryResponse[]>([])
-  const [loading, setLoading] = useState(true)
+  const [products, setProducts] = useState(() => toProducts(initialData(productsPath)))
+  const [categories, setCategories] = useState(() => initialData<ProductCategoryResponse[]>(categoriesPath) ?? [])
+  const [loading, setLoading] = useState(() => !initialData(productsPath))
 
   const [activeCategoryIds, setActiveCategoryIds] = useState<number[]>([])
   const [activeColors, setActiveColors] = useState<RibbonColor[]>([])
   const [onlyNew, setOnlyNew] = useState(false)
   const [sort, setSort] = useState<SortOption>('popular')
-  const [promo, setPromo] = useState<CatalogPromo>(DEFAULT_PROMO)
+  const [promo, setPromo] = useState(() => initialData<{ constructorPromo: CatalogPromo }>(pageContentPath('catalog'))?.constructorPromo ?? DEFAULT_PROMO)
 
   useEffect(() => {
     getProductCategories().then(setCategories).catch(() => {})
@@ -97,12 +101,7 @@ export default function Catalog() {
 
   useEffect(() => {
     getProducts()
-      .then(res => setProducts(
-        res.items.map(p => ({
-          ...p,
-          color: p.color as RibbonColor | undefined,
-        }))
-      ))
+      .then(res => setProducts(toProducts(res)))
       .catch(() => {})
       .finally(() => setLoading(false))
   }, [])

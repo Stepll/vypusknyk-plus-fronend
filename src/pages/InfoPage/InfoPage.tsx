@@ -1,21 +1,24 @@
 import { useEffect, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import ReactMarkdown from 'react-markdown'
-import { getInfoPage, type InfoPageData } from '../../api/info-pages'
+import { getInfoPage, infoPagePath, type InfoPageData } from '../../api/info-pages'
+import { initialData } from '../../ssr/initialData'
 import { usePageMeta } from '../../hooks/usePageMeta'
 import './InfoPage.css'
 
 export default function InfoPage() {
   const { pathname } = useLocation()
   const slug = pathname.split('/').filter(Boolean).pop() ?? ''
-  const [page, setPage] = useState<InfoPageData | null>(null)
-  const [loading, setLoading] = useState(true)
+  const [page, setPage] = useState(() => initialData<InfoPageData>(infoPagePath(slug)) ?? null)
+  const [loading, setLoading] = useState(!page)
   const [error, setError] = useState(false)
   usePageMeta(page?.slug === slug ? page.title : undefined)
 
   useEffect(() => {
     if (!slug) return
-    setLoading(true)
+    const known = initialData<InfoPageData>(infoPagePath(slug))
+    if (known) setPage(known)
+    setLoading(!known)
     setError(false)
     getInfoPage(slug)
       .then(setPage)

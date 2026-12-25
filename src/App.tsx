@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom'
+import { Routes, Route, useLocation } from 'react-router-dom'
 import { ConfigProvider } from 'antd'
 import { observer } from 'mobx-react-lite'
 import { RootStoreContext, useRootStore } from './stores/RootStore'
@@ -111,9 +111,7 @@ function App() {
   return (
     <RootStoreContext.Provider value={rootStore}>
       <ConfigProvider theme={antdTheme}>
-        <BrowserRouter>
-          <AppInnerObserver />
-        </BrowserRouter>
+        <AppInnerObserver />
       </ConfigProvider>
     </RootStoreContext.Provider>
   )

@@ -2,7 +2,8 @@ import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
 import { Button } from 'antd'
 import AnimatedSection from '../../components/ui/AnimatedSection'
-import { getPageContent } from '../../api/page-content'
+import { getPageContent, pageContentPath } from '../../api/page-content'
+import { initialData } from '../../ssr/initialData'
 import './Contacts.css'
 
 // ─── CMS Types ────────────────────────────────────────────────────────────────
@@ -46,7 +47,7 @@ const TOPICS: { value: Topic; label: string }[] = [
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
 export default function Contacts() {
-  const [cms, setCms] = useState<ContactsContent>(DEFAULT_CONTENT)
+  const [cms, setCms] = useState(() => initialData<ContactsContent>(pageContentPath('contacts')) ?? DEFAULT_CONTENT)
   const [form, setForm] = useState<FormState>({ name: '', contact: '', topic: 'order', message: '' })
   const [submitted, setSubmitted] = useState(false)
 
