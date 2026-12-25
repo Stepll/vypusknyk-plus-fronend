@@ -14,6 +14,7 @@ import type { PromoCodeCardResponse, CalculateDiscountResponse } from '../../api
 import type { DeliveryMethodResponse, DeliveryCheckoutField, PaymentMethodResponse } from '../../api/types'
 import NovaPoshtaField, { type NovaPoshtaPoint } from './NovaPoshtaFields'
 import DeliveryPrice from './DeliveryPrice'
+import { productionDays } from '../../utils/shopTerms'
 import './Checkout.css'
 import { formatPhone, phoneDigits } from '../../utils/phone'
 
@@ -540,15 +541,9 @@ const Checkout = observer(function Checkout() {
               )
             })()}
 
-            {(() => {
-              const isPeak = settings.getBool('peak_season_mode', false)
-              const days = settings.getNumber(isPeak ? 'production_days_peak' : 'production_days', 7)
-              return (
-                <p style={{ margin: '8px 0 0', fontSize: 12, color: '#6b7280', textAlign: 'center' }}>
-                  Орієнтовний термін виготовлення: {days} робочих днів
-                </p>
-              )
-            })()}
+            <p style={{ margin: '8px 0 0', fontSize: 12, color: '#6b7280', textAlign: 'center' }}>
+              Орієнтовний термін виготовлення: {productionDays(settings)} робочих днів
+            </p>
 
             <p className="co-sidebar__terms">
               Натискаючи, ви погоджуєтесь з <Link to="/terms">умовами використання</Link>

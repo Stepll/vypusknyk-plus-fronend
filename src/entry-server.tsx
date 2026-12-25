@@ -3,13 +3,17 @@ import { renderToString } from 'react-dom/server'
 import { StaticRouter } from 'react-router-dom'
 import { createCache, extractStyle, StyleProvider } from '@ant-design/cssinjs'
 import App from './App'
+import { productPath } from './api/products'
 import type { ProductResponse } from './api/types'
 import type { InfoPageData } from './api/info-pages'
+import { pageContentPath } from './api/page-content'
 import { PAGE_META, fullMeta, type PageMeta } from './constants/pageMeta'
 import { setInitialData } from './ssr/initialData'
 import { pageData } from './ssr/pageData'
+import { breadcrumbSchema, faqSchema, productSchema, schemaScript, shopSchema } from './ssr/structuredData'
 import { settingsPath } from './stores/SettingsStore'
 import rootStore from './stores/RootStore'
+import type { AboutContent } from './pages/About/About'
 
 const API_URL = import.meta.env.VITE_API_URL ?? ''
 
@@ -29,6 +33,9 @@ async function load(path: string): Promise<unknown> {
 const escapeHtml = (text: string) =>
   text.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 
+const getSiteUrl = (template: string) =>
+  template.match(/property="og:image" content="(https?:\/\/[^/"]+)/)?.[1]
+
 function withHead(template: string, path: string, meta: PageMeta, imageUrl?: string): string {
   const { title, description } = fullMeta(meta)
   const setMeta = (html: string, name: string, value: string) =>
@@ -39,7 +46,7 @@ function withHead(template: string, path: string, meta: PageMeta, imageUrl?: str
   html = setMeta(html, 'property="og:title"', title)
   html = setMeta(html, 'property="og:description"', description)
 
-  const siteUrl = template.match(/property="og:image" content="(https?:\/\/[^/"]+)/)?.[1]
+  const siteUrl = getSiteUrl(template)
   if (siteUrl) {
     const url = escapeHtml(siteUrl + path)
     html = html.replace('</head>', () =>
@@ -51,6 +58,21 @@ function withHead(template: string, path: string, meta: PageMeta, imageUrl?: str
     html = html.replace(/\s*<meta property="og:image:(width|height)"[^>]*>/g, '')
   }
   return html
+}
+
+function schemaTag(siteUrl: string, path: string, title: string, answers: Record<string, unknown>): string {
+  const { settings } = rootStore
+  if (path === '/') return schemaScript(shopSchema(siteUrl, settings))
+  if (path.startsWith('/catalog/')) {
+    return schemaScript([
+      productSchema(siteUrl, answers[productPath(Number(path.split('/')[2]))] as ProductResponse),
+      breadcrumbSchema(siteUrl, [['Каталог', '/catalog'], [title, path]]),
+    ])
+  }
+  const items = [breadcrumbSchema(siteUrl, [[title, path]])]
+  const about = answers[pageContentPath('about')] as AboutContent | undefined
+  if (about?.faq?.items.length) items.push(faqSchema(about.faq.items, settings))
+  return schemaScript(items)
 }
 
 /**
@@ -98,8 +120,11 @@ export async function render(path: string, template: string): Promise<RenderedPa
   const styles = extractStyle(cache)
   const data = JSON.stringify(answers).replace(/</g, '\\u003c')
 
+  const siteUrl = getSiteUrl(template)
+  const schema = siteUrl ? schemaTag(siteUrl, path, meta.title, answers) : ''
+
   const html = withHead(template, path, meta, imageUrl)
-    .replace('</head>', () => `${styles}</head>`)
+    .replace('</head>', () => `  ${schema}\n  ${styles}</head>`)
     .replace('<div id="root"></div>', () =>
       `<div id="root">${body}</div>\n    <script>window.__INITIAL_DATA__=${data}</script>`)
   return { status: 200, html }

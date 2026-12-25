@@ -1,0 +1,87 @@
+import type { ProductResponse } from '../api/types'
+import type SettingsStore from '../stores/SettingsStore'
+import { SITE_NAME } from '../constants/pageMeta'
+import { fillTerms } from '../utils/shopTerms'
+
+// Schema.org data for search engines and AI bots. It must repeat what the page shows
+
+type Schema = Record<string, unknown>
+
+export function shopSchema(siteUrl: string, settings: SettingsStore): Schema[] {
+  const shop = { '@id': `${siteUrl}/#shop` }
+  return [
+    {
+      '@type': 'OnlineStore',
+      ...shop,
+      name: SITE_NAME,
+      url: `${siteUrl}/`,
+      image: `${siteUrl}/og-image.png`,
+      telephone: settings.get('contact_phone') || undefined,
+      email: settings.get('contact_email') || undefined,
+      sameAs: settings.get('social_instagram') ? [settings.get('social_instagram')] : undefined,
+      areaServed: { '@type': 'Country', name: 'Україна' },
+    },
+    {
+      '@type': 'WebSite',
+      name: SITE_NAME,
+      url: `${siteUrl}/`,
+      inLanguage: 'uk',
+      publisher: shop,
+    },
+  ]
+}
+
+export function productSchema(siteUrl: string, product: ProductResponse): Schema {
+  const url = `${siteUrl}/catalog/${product.id}`
+  return {
+    '@type': 'Product',
+    '@id': `${url}#product`,
+    name: product.name,
+    description: product.description,
+    url,
+    sku: String(product.id),
+    category: product.categoryName,
+    image: product.imageUrl ? [product.imageUrl] : undefined,
+    brand: { '@type': 'Brand', name: SITE_NAME },
+    offers: {
+      '@type': 'Offer',
+      url,
+      price: product.price.toFixed(2),
+      priceCurrency: 'UAH',
+      // Everything is made to order, so any product in the catalog can be bought
+      availability: 'https://schema.org/InStock',
+      itemCondition: 'https://schema.org/NewCondition',
+      eligibleQuantity: { '@type': 'QuantitativeValue', minValue: product.minOrder, unitCode: 'H87' },
+      seller: { '@type': 'Organization', name: SITE_NAME, url: `${siteUrl}/` },
+    },
+  }
+}
+
+/** Steps after the home page: [name, path] */
+export function breadcrumbSchema(siteUrl: string, steps: [string, string][]): Schema {
+  return {
+    '@type': 'BreadcrumbList',
+    itemListElement: ([['Головна', '/'], ...steps] as [string, string][]).map(([name, path], i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name,
+      item: siteUrl + path,
+    })),
+  }
+}
+
+export function faqSchema(items: { q: string; a: string }[], settings: SettingsStore): Schema {
+  return {
+    '@type': 'FAQPage',
+    mainEntity: items.map(({ q, a }) => ({
+      '@type': 'Question',
+      name: q,
+      acceptedAnswer: { '@type': 'Answer', text: fillTerms(a, settings) },
+    })),
+  }
+}
+
+export function schemaScript(items: Schema[]): string {
+  const json = JSON.stringify({ '@context': 'https://schema.org', '@graph': items }).replace(/</g, '\\u003c')
+  return `<script type="application/ld+json">${json}</script>`
+}

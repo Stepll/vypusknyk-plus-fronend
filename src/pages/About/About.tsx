@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { observer } from 'mobx-react-lite'
 import { motion } from 'framer-motion'
 import { Link } from 'react-router-dom'
 import { Button } from 'antd'
@@ -6,11 +7,13 @@ import AnimatedSection from '../../components/ui/AnimatedSection'
 import CountUp from '../../components/ui/CountUp'
 import { getPageContent, pageContentPath } from '../../api/page-content'
 import { initialData } from '../../ssr/initialData'
+import { useRootStore } from '../../stores/RootStore'
+import { fillTerms } from '../../utils/shopTerms'
 import './About.css'
 
 // ─── CMS Types ────────────────────────────────────────────────────────────────
 
-interface AboutContent {
+export interface AboutContent {
   hero: { label: string; title: string }
   stats: { value: number; suffix: string; label: string }[]
   whoWeAre: { sectionLabel: string; title: string; paragraph1: string; paragraph2: string; photoUrl: string | null }
@@ -37,7 +40,7 @@ const DEFAULT: AboutContent = {
     sectionLabel: 'Як ми працюємо', title: 'Від замовлення до дверей',
     steps: [
       { num: '01', title: 'Оформіть замовлення', desc: 'Оберіть товари з каталогу або скористайтеся конструктором. Вкажіть імена, кількість та побажання щодо дизайну.', note: null },
-      { num: '02', title: 'Виробництво', desc: 'Виготовляємо кожну стрічку вручну з перевіркою якості. Стандартне замовлення — 5 робочих днів, термінове — 2 дні.', note: 'Термінове виконання доступне при замовленні до 14:00' },
+      { num: '02', title: 'Виробництво', desc: 'Виготовляємо кожну стрічку вручну з перевіркою якості. Стандартне замовлення — {{production_days}} робочих днів, термінове — 2 дні.', note: 'Термінове виконання доступне при замовленні до 14:00' },
       { num: '03', title: 'Доставка', desc: 'Відправляємо Новою Поштою або Укрпоштою по всій Україні. Надсилаємо трек-номер одразу після відправки.', note: null },
     ],
   },
@@ -46,7 +49,7 @@ const DEFAULT: AboutContent = {
     items: [
       { title: 'Якісні матеріали', desc: 'Використовуємо атласні та сатинові стрічки з чіткою якісною вишивкою або друком — не вицвітають і не мнуться.' },
       { title: 'Іменне виготовлення', desc: "Кожна стрічка з власним іменем учня. Дівчата отримують «Випускниця», хлопці — «Випускник». Без помилок — перевіряємо кожне ім'я." },
-      { title: 'Швидкі терміни', desc: 'Стандарт — 5 днів, термінове замовлення — 2 дні. Беремо термінові замовлення навіть у пік сезону.' },
+      { title: 'Швидкі терміни', desc: 'Стандарт — {{production_days}} робочих днів, термінове замовлення — 2 дні. Беремо термінові замовлення навіть у пік сезону.' },
       { title: 'Доставка по всій Україні', desc: 'Нова Пошта або Укрпошта в будь-яке місто та село. Відстежуйте посилку за трек-номером.' },
     ],
   },
@@ -79,7 +82,8 @@ function FaqItem({ q, a }: { q: string; a: string }) {
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
-export default function About() {
+const About = observer(function About() {
+  const { settings } = useRootStore()
   const [cms, setCms] = useState(() => initialData<AboutContent>(pageContentPath('about')) ?? DEFAULT)
 
   useEffect(() => {
@@ -160,7 +164,7 @@ export default function About() {
                 <div className="about-step">
                   <div className="about-step__num">{step.num}</div>
                   <h3 className="about-step__title">{step.title}</h3>
-                  <p className="about-step__desc">{step.desc}</p>
+                  <p className="about-step__desc">{fillTerms(step.desc, settings)}</p>
                   {step.note && <p className="about-step__note">{step.note}</p>}
                 </div>
               </AnimatedSection>
@@ -183,7 +187,7 @@ export default function About() {
                 <div className="about-why-card">
                   <div className="about-why-card__num">{String(i + 1).padStart(2, '0')}</div>
                   <h3 className="about-why-card__title">{item.title}</h3>
-                  <p className="about-why-card__desc">{item.desc}</p>
+                  <p className="about-why-card__desc">{fillTerms(item.desc, settings)}</p>
                 </div>
               </AnimatedSection>
             ))}
@@ -201,7 +205,7 @@ export default function About() {
           <div className="about-faq__list">
             {faq.items.map((item, i) => (
               <AnimatedSection key={i} delay={i * 0.1} direction="up">
-                <FaqItem q={item.q} a={item.a} />
+                <FaqItem q={item.q} a={fillTerms(item.a, settings)} />
               </AnimatedSection>
             ))}
           </div>
@@ -258,4 +262,6 @@ export default function About() {
 
     </div>
   )
-}
+})
+
+export default About

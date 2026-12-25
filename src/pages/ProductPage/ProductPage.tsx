@@ -10,6 +10,7 @@ import type { PagedResponse, ProductResponse } from '../../api/types'
 import { initialData } from '../../ssr/initialData'
 import NamesDrawer, { NamesData, countNames } from '../../components/ui/NamesDrawer'
 import { useRootStore } from '../../stores/RootStore'
+import { freeDeliveryFrom, productionDays } from '../../utils/shopTerms'
 import { usePageMeta } from '../../hooks/usePageMeta'
 import './ProductPage.css'
 
@@ -33,7 +34,6 @@ const CATEGORY_SPECS: Record<string, { label: string; value: string }[]> = {
     { label: 'Довжина', value: '90–110 см' },
     { label: 'Метод нанесення', value: 'Сублімаційний друк' },
     { label: 'Персоналізація', value: "Ім'я, клас, школа" },
-    { label: 'Термін виготовлення', value: '5 робочих днів' },
   ],
   'Медалі': [
     { label: 'Матеріал', value: 'Цинковий сплав' },
@@ -41,32 +41,25 @@ const CATEGORY_SPECS: Record<string, { label: string; value: string }[]> = {
     { label: 'Покриття', value: 'Золото / Срібло / Бронза' },
     { label: 'Гравіювання', value: 'Лазерне' },
     { label: 'Кріплення', value: 'Стрічка 10 мм' },
-    { label: 'Термін виготовлення', value: '5 робочих днів' },
   ],
   'Грамоти': [
     { label: 'Формат', value: 'A4 (210 × 297 мм)' },
     { label: 'Папір', value: 'Дизайнерський, 200 г/м²' },
     { label: 'Друк', value: 'Кольоровий цифровий' },
     { label: 'Персоналізація', value: "Ім'я, клас, дата" },
-    { label: 'Термін виготовлення', value: '5 робочих днів' },
   ],
   'Аксесуари': [
     { label: 'Матеріал', value: 'Метал / тканина' },
     { label: 'Оздоблення', value: 'Гравіювання на замовлення' },
     { label: 'Розмір', value: 'Вказано в описі' },
-    { label: 'Термін виготовлення', value: '5 робочих днів' },
   ],
 }
 
-const DEFAULT_SPECS = [
-  { label: 'Термін виготовлення', value: '5 робочих днів' },
-]
-
-const DELIVERY_ROWS = [
-  { title: 'Стандартне виготовлення', value: '5 робочих днів' },
+const deliveryRows = (production: string, freeFrom: number) => [
+  { title: 'Стандартне виготовлення', value: production },
   { title: 'Термінове виготовлення', value: '2 робочі дні +30% (замовлення до 14:00)' },
   { title: 'Нова Пошта / Укрпошта', value: '1–3 дні після виготовлення' },
-  { title: 'Безкоштовна доставка', value: 'від 500 грн' },
+  { title: 'Безкоштовна доставка', value: `від ${freeFrom} грн` },
   { title: 'Оплата', value: 'Передоплата або 50% при замовленні' },
 ]
 
@@ -98,7 +91,7 @@ function knownProduct(id: string | undefined) {
 const ProductPage = observer(function ProductPage() {
   const { id } = useParams()
   const navigate = useNavigate()
-  const { cart, toast } = useRootStore()
+  const { cart, toast, settings } = useRootStore()
 
   const [product, setProduct] = useState(() => knownProduct(id)?.product ?? null)
   usePageMeta(product?.name, product?.description)
@@ -162,7 +155,8 @@ const ProductPage = observer(function ProductPage() {
     ? { backgroundImage: `url(${product.imageUrl})`, backgroundSize: 'cover', backgroundPosition: 'center' }
     : { background: bgGradient }
 
-  const specs = CATEGORY_SPECS[product.categoryName] ?? DEFAULT_SPECS
+  const production = `${productionDays(settings)} робочих днів`
+  const specs = [...(CATEGORY_SPECS[product.categoryName] ?? []), { label: 'Термін виготовлення', value: production }]
 
   return (
     <div className="product-page">
@@ -324,7 +318,7 @@ const ProductPage = observer(function ProductPage() {
             </div>
 
             <p className="product-details__delivery-note">
-              Стандартний термін виготовлення: 5 робочих днів
+              Стандартний термін виготовлення: {production}
             </p>
           </div>
         </div>
@@ -362,7 +356,7 @@ const ProductPage = observer(function ProductPage() {
                 label: 'Доставка',
                 children: (
                   <div className="product-delivery-list">
-                    {DELIVERY_ROWS.map(row => (
+                    {deliveryRows(production, freeDeliveryFrom(settings)).map(row => (
                       <div key={row.title} className="product-delivery-item">
                         <span className="product-delivery-item__title">{row.title}</span>
                         <span className="product-delivery-item__value">{row.value}</span>
