@@ -119,10 +119,6 @@ export default function CertificateEditorPreview({
   }, [orientation, nativeOrientation, w, h, layout, title, bodyText, organization, year,
       signerName, signerTitle, signer2Name, signer2Title, additionalText, fontFamily, previewName]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  function zoneCenter(zone: { x: number; y: number; width: number; height: number }) {
-    return { cx: zone.x + zone.width / 2, cy: zone.y + zone.height / 2 }
-  }
-
   function drawWithLayout(ctx: CanvasRenderingContext2D, zones: CertificateOrientationLayout) {
     const clip = (zone: { x: number; y: number; width: number; height: number }) => {
       ctx.beginPath()

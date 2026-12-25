@@ -1,5 +1,6 @@
 import { api } from './client'
 import { OrderResponse } from './types'
+import type { BadgeCustomization, CertificateCustomization } from '../stores/CartStore'
 
 interface NamesDataPayload {
   school: string
@@ -12,15 +13,19 @@ interface RibbonCustomizationPayload {
   font: string; emblemKey: number; designName: string
 }
 
+export interface OrderItemPayload {
+  productId: number | null
+  name: string
+  qty: number
+  price: number
+  namesData?: NamesDataPayload | null
+  ribbonCustomization?: RibbonCustomizationPayload
+  badgeCustomization?: BadgeCustomization
+  certificateCustomization?: CertificateCustomization
+}
+
 export interface CreateOrderPayload {
-  items: {
-    productId: number | null
-    name: string
-    qty: number
-    price: number
-    namesData?: NamesDataPayload | null
-    ribbonCustomization?: RibbonCustomizationPayload
-  }[]
+  items: OrderItemPayload[]
   delivery: { method: string; city?: string; warehouse?: string; postalCode?: string }
   recipient: { fullName: string; phone: string }
   payment: string

@@ -138,7 +138,8 @@ const Account = observer(function Account() {
     }
   }
 
-  function handleLogout() {
+  async function handleLogout() {
+    await cart.save()
     auth.logout()
     navigate('/')
   }

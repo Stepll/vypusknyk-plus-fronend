@@ -41,43 +41,6 @@
   margin: 0;
 }
 
-/* ── Debug date picker ────────────────────────────────────────────────────── */
-
-.date-debug {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  max-width: 860px;
-  margin: 0 auto 48px;
-  padding: 12px 20px;
-  background: #fffbeb;
-  border: 1.5px dashed #f59e0b;
-  border-radius: 12px;
-}
-
-.date-debug__label {
-  font-size: 12px;
-  font-weight: 700;
-  color: #92400e;
-  white-space: nowrap;
-}
-
-.date-debug__input {
-  font-size: 13px;
-  font-family: inherit;
-  color: #1a1a2e;
-  border: 1px solid #fcd34d;
-  border-radius: 8px;
-  padding: 4px 10px;
-  background: #ffffff;
-  outline: none;
-  cursor: pointer;
-}
-
-.date-debug__input:focus {
-  border-color: #f59e0b;
-}
-
 /* ── Timeline section ─────────────────────────────────────────────────────── */
 
 .timeline-section {

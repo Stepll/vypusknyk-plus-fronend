@@ -12,7 +12,6 @@ import {
   RIBBON_COLORS as FALLBACK_COLORS,
   PRINT_TYPES,
   MATERIALS,
-  EXTRA_TEXT_COLORS,
   FONTS,
 } from '../../constants/ribbonRules'
 import { getRibbonColors } from '../../api/ribbon-colors'
@@ -316,7 +315,7 @@ const RibbonConstructor = observer(function RibbonConstructor() {
       productColor: undefined,
       basePrice: pricePerUnit,
       qty,
-      namesData: namedCount > 0 ? namesData : null,
+      namesData: namedCount > 0 || firstClass ? namesData : null,
       ribbonCustomization: {
         mainText: form.mainText,
         school: form.school,

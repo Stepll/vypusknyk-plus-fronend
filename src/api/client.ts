@@ -33,7 +33,8 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
 
   const res = await fetch(`${BASE_URL}${path}`, { headers, ...options })
 
-  if (res.status === 401 && !isRefreshing) {
+  // Without a token a 401 is a failed login, not an expired session
+  if (res.status === 401 && token && !isRefreshing) {
     isRefreshing = true
     const refreshed = await tryRefresh()
     isRefreshing = false

@@ -4,7 +4,7 @@ import { Button, Input, Select } from 'antd'
 import PeakSeasonBanner from '../../components/ui/PeakSeasonBanner'
 import { observer } from 'mobx-react-lite'
 import { useRootStore } from '../../stores/RootStore'
-import { cartItemTotal } from '../../stores/CartStore'
+import { cartItemTotal, toOrderItem } from '../../stores/CartStore'
 import { createOrder } from '../../api/orders'
 import { getGuestToken } from '../../api/guest'
 import { getDeliveryMethods } from '../../api/delivery-methods'
@@ -114,8 +114,6 @@ interface NpOption {
 interface NpSelectFieldProps {
   field: DeliveryCheckoutField
   config: NpFieldConfig
-  // displayValue = текст для відображення (назва міста/відділення), для замовлення
-  displayValue: string
   // selectValue = ref (uuid) для Ant Design Select, щоб підсвітити вибрану опцію
   selectValue: string
   apiUrl: string
@@ -128,11 +126,11 @@ interface NpSelectFieldProps {
 }
 
 function NpSelectField({
-  config, displayValue, selectValue, apiUrl, apiKey, dependencyRef, onChange, onClear, hasError,
+  config, selectValue, apiUrl, apiKey, dependencyRef, onChange, onClear, hasError,
 }: NpSelectFieldProps) {
   const [options, setOptions] = useState<NpOption[]>([])
   const [fetching, setFetching] = useState(false)
-  const timerRef = useRef<ReturnType<typeof setTimeout>>()
+  const timerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const disabled = !!config.dependsOn && !dependencyRef
 
   // hasDepends=true → поле завантажує всі опції при зміні залежності, фільтрує клієнтськи
@@ -170,11 +168,12 @@ function NpSelectField({
         ? resolvePath(json, config.dataPath)
         : ((json.data as Record<string, string>[]) ?? [])
 
+      const labelKey = config.labelKey ?? ''
       setOptions(items.map(item => ({
-        label: config.labelKey ? item[config.labelKey] : '',
+        label: item[labelKey] ?? '',
         value: config.refKey
-          ? (item[config.refKey] || item[config.labelKey] || '')
-          : (item[config.labelKey] || ''),
+          ? (item[config.refKey] || item[labelKey] || '')
+          : (item[labelKey] || ''),
         ref: config.refKey ? item[config.refKey] : undefined,
       })))
     } catch {
@@ -367,6 +366,10 @@ const Checkout = observer(function Checkout() {
   }, [auth.isLoggedIn])
 
   useEffect(() => {
+    cart.refreshPrices().then(messages => messages.forEach(m => toast.show(m)))
+  }, [cart, toast])
+
+  useEffect(() => {
     const cartItems = cart.items.map(i => ({
       productId: i.productId ?? null,
       qty: i.qty,
@@ -425,14 +428,7 @@ const Checkout = observer(function Checkout() {
     setSubmitting(true)
     try {
       const order = await createOrder({
-        items: cart.items.map(item => ({
-          productId: item.productId,
-          name: item.productName,
-          qty: item.qty,
-          price: cartItemTotal(item) / item.qty,
-          namesData: item.namesData ?? undefined,
-          ribbonCustomization: item.ribbonCustomization,
-        })),
+        items: cart.items.map(toOrderItem),
         delivery: {
           method:     form.deliverySlug,
           city:       form.deliveryFields['city'],
@@ -551,7 +547,6 @@ const Checkout = observer(function Checkout() {
                       <NpSelectField
                         field={field}
                         config={npConfig}
-                        displayValue={form.deliveryFields[field.key] ?? ''}
                         selectValue={fieldRefs[field.key] ?? ''}
                         apiUrl={npApiUrl}
                         apiKey={npApiKey}

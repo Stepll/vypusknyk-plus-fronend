@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Button } from 'antd'
 import PeakSeasonBanner from '../../components/ui/PeakSeasonBanner'
@@ -75,8 +76,12 @@ function NamesDetails({ item }: { item: CartItem }) {
 }
 
 const Cart = observer(function Cart() {
-  const { cart, settings } = useRootStore()
+  const { cart, settings, toast } = useRootStore()
   const navigate = useNavigate()
+
+  useEffect(() => {
+    cart.refreshPrices().then(messages => messages.forEach(m => toast.show(m)))
+  }, [cart, toast])
 
   if (cart.items.length === 0) {
     return (

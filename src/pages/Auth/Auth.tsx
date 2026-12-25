@@ -34,6 +34,43 @@ function GoogleIcon() {
   )
 }
 
+// Google's script throws on an empty client id and would take the whole page down
+const GOOGLE_ENABLED = Boolean(import.meta.env.VITE_GOOGLE_CLIENT_ID)
+
+function GoogleLogin() {
+  const { auth, toast } = useRootStore()
+  const navigate = useNavigate()
+
+  const handleGoogle = useGoogleLogin({
+    onSuccess: async tokenResponse => {
+      try {
+        await auth.loginWithGoogle(tokenResponse.access_token)
+        toast.show('Ви увійшли через Google')
+        navigate('/')
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : 'Щось пішло не так'
+        toast.show(msg)
+      }
+    },
+    onError: () => toast.show('Google авторизація не вдалась'),
+  })
+
+  return (
+    <>
+      <div className="auth-divider">
+        <span className="auth-divider__line" />
+        <span className="auth-divider__text">або</span>
+        <span className="auth-divider__line" />
+      </div>
+
+      <button className="auth-google-btn" onClick={() => handleGoogle()}>
+        <GoogleIcon />
+        Продовжити з Google
+      </button>
+    </>
+  )
+}
+
 const Auth = observer(function Auth() {
   const { auth, toast } = useRootStore()
   const navigate = useNavigate()
@@ -77,20 +114,6 @@ const Auth = observer(function Auth() {
       toast.show(msg)
     }
   }
-
-  const handleGoogle = useGoogleLogin({
-    onSuccess: async tokenResponse => {
-      try {
-        await auth.loginWithGoogle(tokenResponse.access_token)
-        toast.show('Ви увійшли через Google')
-        navigate('/')
-      } catch (err) {
-        const msg = err instanceof Error ? err.message : 'Щось пішло не так'
-        toast.show(msg)
-      }
-    },
-    onError: () => toast.show('Google авторизація не вдалась'),
-  })
 
   return (
     <div className="auth-page">
@@ -168,16 +191,7 @@ const Auth = observer(function Auth() {
               {mode === 'login' ? 'Увійти' : 'Зареєструватись'}
             </Button>
 
-            <div className="auth-divider">
-              <span className="auth-divider__line" />
-              <span className="auth-divider__text">або</span>
-              <span className="auth-divider__line" />
-            </div>
-
-            <button className="auth-google-btn" onClick={handleGoogle}>
-              <GoogleIcon />
-              Продовжити з Google
-            </button>
+            {GOOGLE_ENABLED && <GoogleLogin />}
           </motion.div>
         </AnimatePresence>
       </motion.div>

@@ -1,3 +1,4 @@
+import { reaction } from 'mobx'
 import { createContext, useContext } from 'react'
 import CartStore from './CartStore'
 import ToastStore from './ToastStore'
@@ -18,6 +19,12 @@ class RootStore {
     this.auth = new AuthStore()
     this.chat = new ChatStore()
     this.settings = new SettingsStore()
+
+    reaction(
+      () => this.auth.user?.id ?? null,
+      userId => { void this.cart.setUser(userId) },
+      { fireImmediately: true },
+    )
   }
 }
 

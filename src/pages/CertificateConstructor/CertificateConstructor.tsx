@@ -132,9 +132,9 @@ const CertificateConstructor = observer(function CertificateConstructor() {
       qty,
       namesData: null,
       certificateCustomization: {
-        templateId: form.templateId,
+        templateId: templateOption?.id ?? form.templateId,
         templateName: templateOption?.name ?? '',
-        paperTypeId: form.paperTypeId,
+        paperTypeId: paperOption?.id ?? form.paperTypeId,
         paperTypeName: paperOption?.name ?? '',
         orientation: form.orientation,
         title: form.title,
@@ -146,11 +146,12 @@ const CertificateConstructor = observer(function CertificateConstructor() {
         signer2Name: form.signer2Name,
         signer2Title: form.signer2Title,
         additionalText: form.additionalText,
-        fontId: form.fontId,
+        fontId: fontOption?.id ?? form.fontId,
         fontFamily: fontOption?.fontFamily ?? 'serif',
         comment: form.comment,
         designName,
         namesCount: namedCount,
+        names: namesList,
       },
     })
     toast.show(

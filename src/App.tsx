@@ -29,6 +29,8 @@ import OrderDetail from './pages/OrderDetail/OrderDetail'
 import GuestOrders from './pages/GuestOrders/GuestOrders'
 import InfoPage from './pages/InfoPage/InfoPage'
 import VerifyEmail from './pages/VerifyEmail/VerifyEmail'
+import ForgotPassword from './pages/PasswordReset/ForgotPassword'
+import ResetPassword from './pages/PasswordReset/ResetPassword'
 import Promotions from './pages/Promotions/Promotions'
 
 const antdTheme = {
@@ -47,10 +49,6 @@ function AppInner() {
   const { settings } = useRootStore()
 
   useEffect(() => { settings.load() }, [])
-
-  if (settings.loaded && !settings.getBool('maintenance_mode', false)) {
-    // maintenance_mode=true → render below is skipped, full-page message shown
-  }
 
   if (settings.loaded && settings.getBool('maintenance_mode', false)) {
     return (
@@ -91,7 +89,8 @@ function AppInner() {
           <Route path="/orders/:id" element={<OrderDetail />} />
           <Route path="/orders/guest" element={<GuestOrders />} />
           <Route path="/verify-email" element={<VerifyEmail />} />
-          <Route path="/forgot-password" element={<Placeholder title="Відновлення паролю" />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/reset-password" element={<ResetPassword />} />
           <Route path="/privacy" element={<InfoPage />} />
           <Route path="/terms" element={<InfoPage />} />
           <Route path="/delivery" element={<InfoPage />} />
@@ -114,14 +113,6 @@ function App() {
         </BrowserRouter>
       </ConfigProvider>
     </RootStoreContext.Provider>
-  )
-}
-
-function Placeholder({ title }: { title: string }) {
-  return (
-    <div className="min-h-screen flex items-center justify-center text-gray-400 text-xl">
-      {title} — незабаром
-    </div>
   )
 }
 

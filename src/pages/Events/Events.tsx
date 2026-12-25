@@ -161,7 +161,6 @@ function EventCard({ event, index, isRight, status, dayLabel, isOpen, onMouseEnt
 export default function Events() {
   const [events, setEvents] = useState<SchoolEvent[]>(DEFAULT_EVENTS)
   const [hero, setHero] = useState(DEFAULT_HERO)
-  const [mockDateStr, setMockDateStr] = useState<string>(() => new Date().toISOString().slice(0, 10))
   const [hoveredId, setHoveredId] = useState<string | null>(null)
 
   useEffect(() => {
@@ -175,8 +174,8 @@ export default function Events() {
     }).catch(() => {})
   }, [])
 
-  const now        = useMemo(() => new Date(mockDateStr + 'T12:00:00'), [mockDateStr])
-  const marker     = useMemo(() => computeMarker(events, now), [events, mockDateStr])
+  const now        = useMemo(() => new Date(), [])
+  const marker     = useMemo(() => computeMarker(events, now), [events, now])
   const containerH = PADDING_TOP + (events.length - 1) * DOT_SPACING + PADDING_BOT
 
   return (
@@ -199,11 +198,6 @@ export default function Events() {
 
       {/* ── Timeline ── */}
       <section className="timeline-section">
-
-        <div className="date-debug">
-          <span className="date-debug__label">Тест: поточна дата</span>
-          <input className="date-debug__input" type="date" value={mockDateStr} onChange={e => setMockDateStr(e.target.value)} />
-        </div>
 
         <div className="timeline-container" style={{ height: containerH }}>
 

@@ -307,6 +307,8 @@ class AuthStore {
     if (existingIdx >= 0) {
       const existing = this.savedDesigns[existingIdx]
       this.savedDesigns[existingIdx] = { ...existing, state }
+      // Still being created: the create callback below sends the latest state
+      if (typeof existing.id !== 'number') return
       updateDesign(existing.id, designName, state)
         .then(dto => {
           runInAction(() => {
@@ -324,11 +326,15 @@ class AuthStore {
         state: { ...state },
       }
       this.savedDesigns.unshift(design)
+      const sentState = this.savedDesigns[0].state
       createDesign(designName, state)
         .then(dto => {
           runInAction(() => {
             const idx = this.savedDesigns.findIndex(d => d.id === tempId)
-            if (idx >= 0) this.savedDesigns[idx] = this.fromDto(dto)
+            if (idx < 0) return
+            const latest = this.savedDesigns[idx].state
+            this.savedDesigns[idx] = this.fromDto(dto)
+            if (latest !== sentState) this.saveDesign(designName, latest)
           })
         })
         .catch(() => {})
@@ -355,7 +361,9 @@ class AuthStore {
     if (existingIdx >= 0) {
       const existing = this.savedBadgeDesigns[existingIdx]
       this.savedBadgeDesigns[existingIdx] = { ...existing, state }
-      updateBadgeDesign(existing.id as number, designName, state)
+      // Still being created: the create callback below sends the latest state
+      if (typeof existing.id !== 'number') return
+      updateBadgeDesign(existing.id, designName, state)
         .then(dto => {
           runInAction(() => {
             const idx = this.savedBadgeDesigns.findIndex(d => d.id === dto.id)
@@ -372,11 +380,15 @@ class AuthStore {
         state: { ...state },
       }
       this.savedBadgeDesigns.unshift(design)
+      const sentState = this.savedBadgeDesigns[0].state
       createBadgeDesign(designName, state)
         .then(dto => {
           runInAction(() => {
             const idx = this.savedBadgeDesigns.findIndex(d => d.id === tempId)
-            if (idx >= 0) this.savedBadgeDesigns[idx] = this.fromBadgeDto(dto)
+            if (idx < 0) return
+            const latest = this.savedBadgeDesigns[idx].state
+            this.savedBadgeDesigns[idx] = this.fromBadgeDto(dto)
+            if (latest !== sentState) this.saveBadgeDesign(designName, latest)
           })
         })
         .catch(() => {})
@@ -403,7 +415,9 @@ class AuthStore {
     if (existingIdx >= 0) {
       const existing = this.savedCertificateDesigns[existingIdx]
       this.savedCertificateDesigns[existingIdx] = { ...existing, state }
-      updateCertificateDesign(existing.id as number, designName, state)
+      // Still being created: the create callback below sends the latest state
+      if (typeof existing.id !== 'number') return
+      updateCertificateDesign(existing.id, designName, state)
         .then(dto => {
           runInAction(() => {
             const idx = this.savedCertificateDesigns.findIndex(d => d.id === dto.id)
@@ -420,11 +434,15 @@ class AuthStore {
         state: { ...state },
       }
       this.savedCertificateDesigns.unshift(design)
+      const sentState = this.savedCertificateDesigns[0].state
       createCertificateDesign(designName, state)
         .then(dto => {
           runInAction(() => {
             const idx = this.savedCertificateDesigns.findIndex(d => d.id === tempId)
-            if (idx >= 0) this.savedCertificateDesigns[idx] = this.fromCertificateDto(dto)
+            if (idx < 0) return
+            const latest = this.savedCertificateDesigns[idx].state
+            this.savedCertificateDesigns[idx] = this.fromCertificateDto(dto)
+            if (latest !== sentState) this.saveCertificateDesign(designName, latest)
           })
         })
         .catch(() => {})

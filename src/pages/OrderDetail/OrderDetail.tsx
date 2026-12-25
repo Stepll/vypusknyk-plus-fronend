@@ -52,7 +52,7 @@ export default function OrderDetail() {
 
   useEffect(() => {
     if (!id) { navigate('/account', { replace: true }); return }
-    Promise.all([getOrder(id), getOrderStatuses()])
+    Promise.all([getOrder(Number(id)), getOrderStatuses()])
       .then(([o, s]) => { setOrder(o); setStatuses(s) })
       .catch(() => navigate('/account', { replace: true }))
       .finally(() => setLoading(false))

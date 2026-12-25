@@ -198,7 +198,9 @@ src/
     │               # SavedCertificateDesign { id, designName, savedAt, state: CertificateState }
     │               # savedCertificateDesigns[], pendingCertificateDesign
     │               # saveCertificateDesign, removeCertificateDesign, loadCertificateDesign, consumePendingCertificateDesign
-    CartStore.ts    # localStorage; productId: number|null (null для кастомних стрічок/значків)
+    CartStore.ts    # localStorage + синхронізація з /api/v1/cart/state для залогінених (sync/save)
+    │               # refreshPrices() → POST /api/v1/orders/quote; ціну замовлення рахує бекенд
+    │               #  productId: number|null (null для кастомних стрічок/значків)
     │               # CertificateCustomization: templateId/Name, paperTypeId/Name, orientation, title, bodyText,
     │               #   organization, year, signerName/Title, signer2Name/Title, additionalText, fontId/Family, comment, namesCount
     SettingsStore.ts  # MobX store для налаштувань магазину; завантажується при старті App
@@ -335,6 +337,12 @@ src/
 
 ---
 
+## Відновлення пароля
+
+`/forgot-password` → лист → `/reset-password?token=` (`src/pages/PasswordReset/`).
+
+---
+
 ## Деплой
 
 - **Фронт**: Vercel, `https://vypusknyk-plus-fronend.vercel.app`, автодеплой при push до main
@@ -349,4 +357,3 @@ src/
 
 - [ ] Домен: купити домен, прив'язати до `75.119.152.4`, оновити `VITE_API_URL` на Vercel
 - [ ] Зображення продуктів: завантажити реальні фото через адмінку (MinIO)
-- [ ] Синхронізація кошика з бекендом (зараз тільки localStorage)

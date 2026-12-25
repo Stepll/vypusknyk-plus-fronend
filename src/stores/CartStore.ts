@@ -1,4 +1,6 @@
-import { makeAutoObservable, reaction } from 'mobx'
+import { makeAutoObservable, reaction, runInAction, toJS } from 'mobx'
+import { getCartState, quoteItems, saveCartState } from '../api/cart'
+import type { OrderItemPayload } from '../api/orders'
 import { NamesData, countNames } from '../components/ui/NamesDrawer'
 
 const NAMED_PRICE_EXTRA = 20
@@ -32,6 +34,7 @@ export interface BadgeCustomization {
   designName: string
   namesCount: number
   namesTextPosition: 'top' | 'bottom'
+  names?: string[]
 }
 
 export interface CertificateCustomization {
@@ -54,6 +57,7 @@ export interface CertificateCustomization {
   comment: string
   designName: string
   namesCount: number
+  names?: string[]
 }
 
 export interface CartItem {
@@ -77,23 +81,140 @@ export function cartItemTotal(item: CartItem): number {
   return named * (item.basePrice + NAMED_PRICE_EXTRA) + regular * item.basePrice
 }
 
+export function toOrderItem(item: CartItem): OrderItemPayload {
+  return {
+    productId: item.productId,
+    name: item.productName,
+    qty: item.qty,
+    price: cartItemTotal(item) / item.qty,
+    namesData: item.namesData ?? undefined,
+    ribbonCustomization: item.ribbonCustomization,
+    badgeCustomization: item.badgeCustomization,
+    certificateCustomization: item.certificateCustomization,
+  }
+}
+
+// Account whose server-side cart the local one mirrors; absent for a guest cart
+const OWNER_KEY = 'cart_owner'
+// Set while local changes have not reached the server yet
+const DIRTY_KEY = 'cart_dirty'
+const SAVE_DELAY_MS = 800
+
 function generateId(): string {
   return Math.random().toString(36).slice(2, 10)
 }
 
 class CartStore {
   items: CartItem[] = []
+  private userId: number | null = null            // account being saved to
+  private requestedUserId: number | null = null   // account last passed to setUser
+  private syncing: Promise<void> = Promise.resolve()
+  private saveTimer: ReturnType<typeof setTimeout> | undefined
 
   constructor() {
-    makeAutoObservable(this)
+    makeAutoObservable<this, 'userId' | 'requestedUserId' | 'syncing' | 'saveTimer'>(this, {
+      userId: false, requestedUserId: false, syncing: false, saveTimer: false,
+    })
     const saved = localStorage.getItem('cart')
     if (saved) {
       try { this.items = JSON.parse(saved) } catch { /* ignore */ }
     }
     reaction(
       () => JSON.stringify(this.items),
-      serialized => localStorage.setItem('cart', serialized),
+      serialized => {
+        localStorage.setItem('cart', serialized)
+        this.scheduleSave()
+      },
     )
+  }
+
+  /** Call when the signed-in user changes (null = signed out). */
+  setUser(userId: number | null): Promise<void> {
+    this.syncing = this.sync(userId)
+    return this.syncing
+  }
+
+  private async sync(userId: number | null): Promise<void> {
+    if (userId === this.requestedUserId) return
+    this.requestedUserId = userId
+    // Saving stays off until the server cart is merged, otherwise it could be overwritten
+    this.userId = null
+    clearTimeout(this.saveTimer)
+
+    if (userId === null) {
+      // The cart stays in the account and must not leak to the next person on this device
+      if (localStorage.getItem(OWNER_KEY)) this.clear()
+      localStorage.removeItem(OWNER_KEY)
+      localStorage.removeItem(DIRTY_KEY)
+      return
+    }
+
+    let remote: CartItem[]
+    try {
+      remote = await getCartState()
+    } catch {
+      return // offline or older API: keep working with the local cart
+    }
+    if (this.requestedUserId !== userId) return
+
+    const owner = localStorage.getItem(OWNER_KEY)
+    const local = toJS(this.items)
+    const localIds = new Set(local.map(i => i.id))
+    let next = remote
+    if (owner === null) next = [...local, ...remote.filter(i => !localIds.has(i.id))]
+    else if (owner === String(userId) && localStorage.getItem(DIRTY_KEY)) next = local
+
+    localStorage.setItem(OWNER_KEY, String(userId))
+    this.userId = userId
+    runInAction(() => { this.items = next })
+    if (JSON.stringify(next) !== JSON.stringify(remote)) await this.save()
+  }
+
+  private scheduleSave(): void {
+    if (localStorage.getItem(OWNER_KEY)) localStorage.setItem(DIRTY_KEY, '1')
+    if (this.userId === null) return
+    clearTimeout(this.saveTimer)
+    this.saveTimer = setTimeout(() => { void this.save() }, SAVE_DELAY_MS)
+  }
+
+  /** Sends the cart to the account now. */
+  async save(): Promise<void> {
+    if (this.userId === null) return
+    clearTimeout(this.saveTimer)
+    const snapshot = JSON.stringify(this.items)
+    try {
+      await saveCartState(toJS(this.items))
+      if (snapshot === JSON.stringify(this.items)) localStorage.removeItem(DIRTY_KEY)
+    } catch { /* stays dirty and is sent with the next change or visit */ }
+  }
+
+  /** Updates prices from the server. Returns messages to show the customer. */
+  async refreshPrices(): Promise<string[]> {
+    await this.syncing
+    if (this.items.length === 0) return []
+    const ids = this.items.map(i => i.id)
+    let quotes
+    try {
+      quotes = await quoteItems(this.items.map(toOrderItem))
+    } catch {
+      return []
+    }
+
+    const messages: string[] = []
+    let changed = false
+    runInAction(() => {
+      quotes.forEach((quote, n) => {
+        const item = this.items.find(i => i.id === ids[n])
+        if (!item) return
+        if (quote.error) messages.push(`«${item.productName}»: ${quote.error}`)
+        else if (item.basePrice !== quote.basePrice) {
+          item.basePrice = quote.basePrice
+          changed = true
+        }
+      })
+    })
+    if (changed) messages.push('Ціни в кошику оновлено')
+    return messages
   }
 
   get totalQty(): number {
