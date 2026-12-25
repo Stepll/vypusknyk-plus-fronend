@@ -1,9 +1,10 @@
 import { useEffect } from 'react'
-import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom'
 import { ConfigProvider } from 'antd'
 import { observer } from 'mobx-react-lite'
 import { RootStoreContext, useRootStore } from './stores/RootStore'
 import rootStore from './stores/RootStore'
+import { useRouteMeta } from './hooks/usePageMeta'
 import Navbar from './components/layout/Navbar'
 import Footer from './components/layout/Footer'
 import Home from './pages/Home/Home'
@@ -47,6 +48,8 @@ const antdTheme = {
 
 function AppInner() {
   const { settings } = useRootStore()
+  const { pathname } = useLocation()
+  useRouteMeta(pathname)
 
   useEffect(() => { settings.load() }, [])
 

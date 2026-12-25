@@ -8,6 +8,7 @@ import { Product, RibbonColor } from '../../types/product'
 import { getProduct, getProducts } from '../../api/products'
 import NamesDrawer, { NamesData, countNames } from '../../components/ui/NamesDrawer'
 import { useRootStore } from '../../stores/RootStore'
+import { usePageMeta } from '../../hooks/usePageMeta'
 import './ProductPage.css'
 
 const NAMED_PRICE_EXTRA = 20
@@ -85,6 +86,7 @@ const ProductPage = observer(function ProductPage() {
   const { cart, toast } = useRootStore()
 
   const [product, setProduct] = useState<Product | null>(null)
+  usePageMeta(product?.name, product?.description)
   const [related, setRelated] = useState<Product[]>([])
   const [loading, setLoading] = useState(true)
 
