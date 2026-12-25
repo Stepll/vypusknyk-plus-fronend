@@ -308,7 +308,7 @@ export default function Catalog() {
             </div>
           ) : (
             <motion.div layout className="catalog-grid">
-              <AnimatePresence mode="popLayout">
+              <AnimatePresence mode="popLayout" initial={false}>
                 {filtered.map(product => (
                   <motion.div
                     key={product.id}
