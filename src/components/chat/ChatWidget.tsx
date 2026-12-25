@@ -5,6 +5,8 @@ import { useRootStore } from '../../stores/RootStore'
 const ChatWidget = observer(() => {
   const { auth, chat } = useRootStore()
   const [input, setInput] = useState('')
+  const [sending, setSending] = useState(false)
+  const [error, setError] = useState('')
   const messagesEndRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -22,10 +24,20 @@ const ChatWidget = observer(() => {
 
   if (!auth.isLoggedIn) return null
 
+  const canSend = !!input.trim() && chat.isConnected && !sending
+
   const handleSend = async () => {
-    if (!input.trim()) return
-    await chat.sendMessage(input.trim())
-    setInput('')
+    if (!canSend) return
+    setSending(true)
+    setError('')
+    try {
+      await chat.sendMessage(input.trim())
+      setInput('')
+    } catch {
+      setError('Повідомлення не надіслано. Спробуйте ще раз.')
+    } finally {
+      setSending(false)
+    }
   }
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -41,6 +53,7 @@ const ChatWidget = observer(() => {
       {!chat.isOpen && (
         <button
           onClick={() => chat.open()}
+          aria-label="Відкрити чат"
           style={{
             position: 'fixed', bottom: 24, right: 24, zIndex: 1000,
             width: 52, height: 52, borderRadius: '50%',
@@ -101,6 +114,7 @@ const ChatWidget = observer(() => {
             </div>
             <button
               onClick={() => chat.close()}
+              aria-label="Закрити чат"
               style={{
                 background: 'none', border: 'none', cursor: 'pointer',
                 color: 'rgba(255,255,255,0.8)', fontSize: 18, lineHeight: 1,
@@ -153,6 +167,12 @@ const ChatWidget = observer(() => {
             <div ref={messagesEndRef} />
           </div>
 
+          {(error || !chat.isConnected) && (
+            <div role="status" style={{ padding: '6px 14px', fontSize: 12, color: '#b45309', background: '#fffbeb', flexShrink: 0 }}>
+              {chat.isConnected ? error : "Встановлюємо зв'язок…"}
+            </div>
+          )}
+
           {/* Input */}
           <div style={{
             padding: '10px 12px',
@@ -163,6 +183,7 @@ const ChatWidget = observer(() => {
               value={input}
               onChange={e => setInput(e.target.value)}
               onKeyDown={handleKeyDown}
+              maxLength={2000}
               placeholder="Написати повідомлення..."
               style={{
                 flex: 1, border: '1px solid #e8e8e8', borderRadius: 20,
@@ -172,18 +193,19 @@ const ChatWidget = observer(() => {
             />
             <button
               onClick={handleSend}
-              disabled={!input.trim()}
+              disabled={!canSend}
+              aria-label="Надіслати"
               style={{
                 width: 36, height: 36, borderRadius: '50%', border: 'none',
-                background: input.trim()
+                background: canSend
                   ? 'linear-gradient(135deg, #e91e8c 0%, #c2185b 100%)'
                   : '#f0f0f0',
-                cursor: input.trim() ? 'pointer' : 'default',
+                cursor: canSend ? 'pointer' : 'default',
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
                 flexShrink: 0,
               }}
             >
-              <svg width="16" height="16" fill={input.trim() ? 'white' : '#bfbfbf'} viewBox="0 0 24 24">
+              <svg width="16" height="16" fill={canSend ? 'white' : '#bfbfbf'} viewBox="0 0 24 24">
                 <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
               </svg>
             </button>

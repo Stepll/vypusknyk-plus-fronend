@@ -15,6 +15,7 @@ import type { DeliveryMethodResponse, DeliveryCheckoutField, PaymentMethodRespon
 import NovaPoshtaField, { type NovaPoshtaPoint } from './NovaPoshtaFields'
 import DeliveryPrice from './DeliveryPrice'
 import './Checkout.css'
+import { formatPhone, phoneDigits } from '../../utils/phone'
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -38,22 +39,6 @@ const BASE_FORM: Omit<CheckoutForm, 'fullName' | 'phone' | 'email'> = {
 }
 
 const EMPTY_POINT: NovaPoshtaPoint = { city: '', warehouse: '' }
-
-// ─── Phone mask ──────────────────────────────────────────────────────────────
-
-function formatPhone(raw: string): string {
-  // The field starts with +380, so people often type or paste the prefix (or a leading 0) again
-  const digits = raw.replace(/\D/g, '').replace(/^380(?:380|0)/, '380').slice(0, 12)
-  if (digits.length <= 3) return '+' + digits
-  if (digits.length <= 5) return '+' + digits.slice(0, 3) + ' ' + digits.slice(3)
-  if (digits.length <= 8) return '+' + digits.slice(0, 3) + ' ' + digits.slice(3, 5) + ' ' + digits.slice(5)
-  if (digits.length <= 10) return '+' + digits.slice(0, 3) + ' ' + digits.slice(3, 5) + ' ' + digits.slice(5, 8) + ' ' + digits.slice(8)
-  return '+' + digits.slice(0, 3) + ' ' + digits.slice(3, 5) + ' ' + digits.slice(5, 8) + ' ' + digits.slice(8, 10) + ' ' + digits.slice(10, 12)
-}
-
-function phoneDigits(formatted: string): string {
-  return formatted.replace(/\D/g, '')
-}
 
 // ─── Validation ──────────────────────────────────────────────────────────────
 
@@ -177,7 +162,7 @@ const Checkout = observer(function Checkout() {
   const [form, setForm] = useState<CheckoutForm>({
     ...BASE_FORM,
     fullName: auth.user?.fullName ?? '',
-    phone:    auth.user?.phone ?? '+380',
+    phone:    formatPhone(auth.user?.phone || '+380'),
     email:    auth.user?.email ?? '',
   })
   const [errors, setErrors] = useState<FormErrors>({})

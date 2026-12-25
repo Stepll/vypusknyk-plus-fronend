@@ -5,13 +5,13 @@ import type { ChatMessageDto } from '../api/chat'
 import { getToken } from '../api/token'
 
 const HUB_URL = `${import.meta.env.VITE_API_URL ?? ''}/hubs/chat`
+const MAX_RETRY_DELAY = 30_000
 
 class ChatStore {
   messages: ChatMessageDto[] = []
   conversationId: number | null = null
   isOpen = false
   isConnected = false
-  unreadCount = 0
 
   private connection: signalR.HubConnection | null = null
 
@@ -19,65 +19,101 @@ class ChatStore {
     makeAutoObservable(this)
   }
 
-  async connect() {
-    const token = getToken()
-    if (!token || this.connection?.state === signalR.HubConnectionState.Connected) return
+  get unreadCount() {
+    return this.messages.filter(m => m.senderType === 'Admin' && !m.isRead).length
+  }
+
+  connect() {
+    if (this.connection || !getToken()) return
 
     const conn = new signalR.HubConnectionBuilder()
-      .withUrl(HUB_URL, { accessTokenFactory: () => token })
-      .withAutomaticReconnect()
+      .withUrl(HUB_URL, { accessTokenFactory: () => getToken() ?? '' })
       .build()
 
     conn.on('ReceiveMessage', (msg: ChatMessageDto) => {
-      runInAction(() => {
-        this.messages.push(msg)
-        if (!this.isOpen && msg.senderType === 'Admin') {
-          this.unreadCount++
-        }
-      })
+      if (this.connection !== conn) return
+      this.addMessages([msg])
+      if (this.isOpen) void this.markRead()
     })
 
-    conn.onreconnected(() => runInAction(() => { this.isConnected = true }))
-    conn.onclose(() => runInAction(() => { this.isConnected = false }))
-
-    await conn.start()
-
-    const conv = await api.getMyConversation()
-    const msgs = await api.getMyMessages()
-
-    runInAction(() => {
-      this.connection = conn
-      this.isConnected = true
-      this.conversationId = conv.id
-      this.messages = msgs
+    conn.onclose(() => {
+      if (this.connection !== conn) return
+      runInAction(() => { this.isConnected = false })
+      void this.start(conn)
     })
 
-    await conn.invoke('JoinConversation', conv.id)
+    this.connection = conn
+    void this.start(conn)
   }
 
-  async disconnect() {
-    await this.connection?.stop()
-    runInAction(() => {
-      this.connection = null
-      this.isConnected = false
-    })
+  // Runs on the first connect and after every lost connection: the server forgets
+  // the joined conversation, and messages may have been missed meanwhile
+  private async start(conn: signalR.HubConnection) {
+    for (let delay = 1000; this.connection === conn; delay = Math.min(delay * 2, MAX_RETRY_DELAY)) {
+      try {
+        // A REST call first: it refreshes an expired access token, the hub cannot do that
+        const { id } = await api.getMyConversation()
+        if (this.connection !== conn) return
+        if (conn.state === signalR.HubConnectionState.Disconnected) await conn.start()
+        await conn.invoke('JoinConversation', id)
+        const history = await api.getMyMessages()
+        if (this.connection !== conn) return
+        runInAction(() => {
+          this.conversationId = id
+          this.isConnected = conn.state === signalR.HubConnectionState.Connected
+        })
+        this.addMessages(history)
+        if (this.isOpen) void this.markRead()
+        return
+      } catch {
+        if (!getToken()) return
+        await new Promise(resolve => setTimeout(resolve, delay))
+      }
+    }
+  }
+
+  disconnect() {
+    const conn = this.connection
+    this.connection = null
+    this.isConnected = false
+    this.conversationId = null
+    this.messages = []
+    this.isOpen = false
+    conn?.stop().catch(() => {})
   }
 
   async sendMessage(text: string) {
-    if (!this.conversationId || !text.trim()) return
-    await this.connection?.invoke('SendMessage', this.conversationId, text)
+    if (!this.connection || !this.conversationId || !this.isConnected) {
+      throw new Error("Немає зв'язку з чатом")
+    }
+    await this.connection.invoke('SendMessage', this.conversationId, text)
   }
 
-  async open() {
+  open() {
     this.isOpen = true
-    this.unreadCount = 0
-    if (this.conversationId) {
-      await this.connection?.invoke('MarkRead', this.conversationId)
-    }
+    void this.markRead()
   }
 
   close() {
     this.isOpen = false
+  }
+
+  private addMessages(incoming: ChatMessageDto[]) {
+    const byId = new Map(this.messages.map(m => [m.id, m]))
+    incoming.forEach(m => byId.set(m.id, m))
+    this.messages = [...byId.values()].sort((a, b) => a.id - b.id)
+  }
+
+  private async markRead() {
+    if (!this.unreadCount || !this.isConnected || !this.conversationId) return
+    try {
+      await this.connection?.invoke('MarkRead', this.conversationId)
+      runInAction(() => {
+        this.messages.forEach(m => { if (m.senderType === 'Admin') m.isRead = true })
+      })
+    } catch {
+      // Stays unread and is marked after the next reconnect
+    }
   }
 }
 

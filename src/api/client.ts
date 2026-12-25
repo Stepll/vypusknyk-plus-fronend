@@ -4,7 +4,7 @@ export { setToken, setRefreshToken } from './token'
 
 const BASE_URL = import.meta.env.VITE_API_URL ?? ''
 
-let isRefreshing = false
+let refreshing: Promise<boolean> | null = null
 
 async function tryRefresh(): Promise<boolean> {
   const refreshToken = getRefreshToken()
@@ -25,6 +25,12 @@ async function tryRefresh(): Promise<boolean> {
   }
 }
 
+// A refresh token works once, so parallel requests must share one refresh
+function refreshOnce(): Promise<boolean> {
+  refreshing ??= tryRefresh().finally(() => { refreshing = null })
+  return refreshing
+}
+
 // Validation errors come as { errors: { field: [message] } }, the rest as { message }
 function errorMessage(body: { message?: string; errors?: Record<string, string[]> } | null, res: Response): string {
   return body?.message ?? Object.values(body?.errors ?? {})[0]?.[0] ?? `Request failed: ${res.status} ${res.statusText}`
@@ -39,10 +45,9 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
   const res = await fetch(`${BASE_URL}${path}`, { headers, ...options })
 
   // Without a token a 401 is a failed login, not an expired session
-  if (res.status === 401 && token && !isRefreshing) {
-    isRefreshing = true
-    const refreshed = await tryRefresh()
-    isRefreshing = false
+  if (res.status === 401 && token) {
+    const current = getToken()
+    const refreshed = (current !== null && current !== token) || await refreshOnce()
 
     if (refreshed) {
       const newToken = getToken()

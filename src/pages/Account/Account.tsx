@@ -10,21 +10,13 @@ import { useRootStore } from '../../stores/RootStore'
 import { getUserOrders } from '../../api/orders'
 import { OrderResponse } from '../../api/types'
 import { STATUS_LABEL, STATUS_COLOR, STATUS_STEPS, OrderStatus } from '../../constants/mockOrders'
+import { formatPhone, phoneDigits } from '../../utils/phone'
 import './Account.css'
 
 type Tab = 'profile' | 'orders' | 'designs'
 
 function formatDate(iso: string): string {
   return new Date(iso).toLocaleDateString('uk-UA', { day: '2-digit', month: 'long', year: 'numeric' })
-}
-
-function formatPhone(raw: string): string {
-  const digits = raw.replace(/\D/g, '').slice(0, 12)
-  if (digits.length <= 3) return '+' + digits
-  if (digits.length <= 5) return '+' + digits.slice(0, 3) + ' ' + digits.slice(3)
-  if (digits.length <= 8) return '+' + digits.slice(0, 3) + ' ' + digits.slice(3, 5) + ' ' + digits.slice(5)
-  if (digits.length <= 10) return '+' + digits.slice(0, 3) + ' ' + digits.slice(3, 5) + ' ' + digits.slice(5, 8) + ' ' + digits.slice(8)
-  return '+' + digits.slice(0, 3) + ' ' + digits.slice(3, 5) + ' ' + digits.slice(5, 8) + ' ' + digits.slice(8, 10) + ' ' + digits.slice(10, 12)
 }
 
 function OrderProgress({ status }: { status: string }) {
@@ -83,8 +75,8 @@ const Account = observer(function Account() {
   }
 
   const [fullName, setFullName] = useState(auth.user?.fullName ?? '')
-  const [phone, setPhone]       = useState(auth.user?.phone ?? '')
-  const [profileErrors, setProfileErrors] = useState<{ fullName?: string }>({})
+  const [phone, setPhone]       = useState(auth.user?.phone ? formatPhone(auth.user.phone) : '')
+  const [profileErrors, setProfileErrors] = useState<{ fullName?: string; phone?: string }>({})
 
   const [sendingActivation, setSendingActivation] = useState(false)
 
@@ -108,8 +100,20 @@ const Account = observer(function Account() {
   }
 
   async function handleSaveProfile() {
-    await auth.updateProfile(fullName, phone.replace(/\s/g, ''))
-    toast.show('Профіль оновлено')
+    const digits = phoneDigits(phone)
+    // Only the prefix left in the field means the phone was erased
+    const hasPhone = digits.length > 3
+    const e: typeof profileErrors = {}
+    if (!fullName.trim()) e.fullName = 'Вкажіть ПІБ'
+    if (hasPhone && !/^380\d{9}$/.test(digits)) e.phone = 'Вкажіть повний номер: +380 XX XXX XX XX'
+    setProfileErrors(e)
+    if (Object.keys(e).length > 0) return
+    try {
+      await auth.updateProfile(fullName.trim(), hasPhone ? '+' + digits : '')
+      toast.show('Профіль оновлено')
+    } catch (err) {
+      toast.show(err instanceof Error ? err.message : 'Не вдалося зберегти профіль')
+    }
   }
 
   async function handleChangePassword() {
@@ -228,10 +232,12 @@ const Account = observer(function Account() {
                   <label className="ac-label">Телефон</label>
                   <Input
                     value={phone}
-                    onChange={e => setPhone(formatPhone(e.target.value))}
+                    onChange={e => { setPhone(formatPhone(e.target.value)); setProfileErrors({}) }}
                     placeholder="+380 XX XXX XX XX"
                     size="large"
+                    status={profileErrors.phone ? 'error' : undefined}
                   />
+                  {profileErrors.phone && <span className="ac-error">{profileErrors.phone}</span>}
                 </div>
 
                 <div className="ac-field">
