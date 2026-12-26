@@ -151,7 +151,13 @@ function ScrollRibbonScene({ hero }: SceneProps) {
   const { scrollYProgress } = useScroll({ target: containerRef, offset: ['start start', 'end end'] })
 
   const ribbonY = useTransform(scrollYProgress, [0, 0.18], [200, -60])
-  const ribbonScale = useTransform(scrollYProgress, [0.04, 0.18], [1, 1.55])
+  // The ribbon grows, but never past the screen edges
+  const ribbonScale = useTransform(scrollYProgress, (v) => {
+    const t = Math.min(Math.max((v - 0.04) / 0.14, 0), 1)
+    if (t === 0) return 1
+    const maxScale = Math.min(Math.max((window.innerWidth - 48) / 700, 1), 1.55)
+    return 1 + (maxScale - 1) * t
+  })
   const circleY1 = useTransform(scrollYProgress, [0, 1], ['0vh', '-65vh'])
   const circleY2 = useTransform(scrollYProgress, [0, 1], ['0vh', '-90vh'])
   const circleY3 = useTransform(scrollYProgress, [0, 1], ['0vh', '-55vh'])

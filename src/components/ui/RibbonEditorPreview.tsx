@@ -146,6 +146,20 @@ function EmblemShape({ k, color, opacity = 0.92 }: { k: number; color: string; o
   }
 }
 
+/** One emblem as a button icon, takes the text colour of its parent */
+export function EmblemIcon({ emblemKey, svgUrl }: { emblemKey: number; svgUrl?: string | null }) {
+  return (
+    <svg viewBox={`0 0 ${EMB_NATIVE_W} ${EMB_NATIVE_H}`} aria-hidden="true">
+      {svgUrl
+        ? <EmblemFromUrl url={svgUrl} color="currentColor" opacity={1} />
+        : <EmblemShape k={emblemKey} color="currentColor" opacity={1} />}
+      {!svgUrl && emblemKey === 5 && (
+        <text x="24" y="51" textAnchor="middle" fontSize="16" fontWeight="700" fill="currentColor">3D</text>
+      )}
+    </svg>
+  )
+}
+
 // ─── Constants ────────────────────────────────────────────────────────────────
 
 const RIBBON_H   = 140

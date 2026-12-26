@@ -523,6 +523,13 @@
   border-color: #c2185b !important;
 }
 
+.co-sidebar__submit-btn:disabled,
+.co-sidebar__submit-btn:disabled:hover {
+  background: #e5e7eb !important;
+  border-color: #e5e7eb !important;
+  color: #4b5563 !important;
+}
+
 .co-sidebar__terms {
   font-size: 12px;
   color: #9ca3af;

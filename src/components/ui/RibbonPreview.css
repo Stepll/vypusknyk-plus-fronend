@@ -130,3 +130,23 @@
 
 .ribbon__meta--white-text { color: rgba(255, 255, 255, 0.9); }
 .ribbon__meta--dark-text  { color: rgba(30, 30, 30, 0.75); }
+
+@media (max-width: 480px) {
+  .ribbon {
+    padding: 0 16px;
+  }
+
+  .ribbon__content {
+    gap: 14px;
+  }
+
+  .ribbon__bell {
+    width: 36px;
+    height: 36px;
+  }
+
+  .ribbon__title {
+    font-size: 26px;
+    white-space: nowrap;
+  }
+}

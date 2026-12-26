@@ -584,10 +584,25 @@
 
 @media (max-width: 900px) {
   .rc-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .rc-preview-col {
     position: static;
+  }
+}
+
+@media (max-width: 480px) {
+  .rc-design-header {
+    flex-wrap: wrap;
+  }
+
+  .rc-design-name {
+    flex-basis: 100%;
+  }
+
+  .rc-design-header__actions,
+  .rc-actions__cart-btn {
+    flex: 1;
   }
 }

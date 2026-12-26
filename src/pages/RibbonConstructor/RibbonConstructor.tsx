@@ -6,7 +6,7 @@ import { observer } from 'mobx-react-lite'
 import NamesDrawer, { NamesData, countNames } from '../../components/ui/NamesDrawer'
 import { useRootStore } from '../../stores/RootStore'
 import { NAMED_PRICE_EXTRA } from '../../stores/CartStore'
-import RibbonEditorPreview from '../../components/ui/RibbonEditorPreview'
+import RibbonEditorPreview, { EmblemIcon } from '../../components/ui/RibbonEditorPreview'
 import {
   RibbonState,
   DEFAULT_RIBBON_STATE,
@@ -70,24 +70,6 @@ const STATIC_PRINT_COLORS: RibbonPrintColorResponse[] = [
   { id: 3, name: 'Жовтий',  slug: 'yellow', hex: '#FFD700', priceModifier: 0, isForMainText: false, isForExtraText: true,  isActive: true, sortOrder: 3 },
 ]
 import './RibbonConstructor.css'
-
-// ─── SVG icons for emblems (placeholder until real assets are loaded) ─────────
-
-function EmblemSvg({ emblemKey }: { emblemKey: number }) {
-  // All emblems use a star shape for now — real files will replace this
-  return (
-    <svg viewBox="0 0 24 24" fill="none">
-      <path
-        d="M12 2 L14.5 9H22L16 13.5L18.5 21L12 16.5L5.5 21L8 13.5L2 9H9.5Z"
-        fill="currentColor"
-        opacity={emblemKey === 5 ? 1 : 0.85}
-      />
-      {emblemKey === 5 && (
-        <text x="12" y="16" textAnchor="middle" fontSize="6" fill="white" fontWeight="700">3D</text>
-      )}
-    </svg>
-  )
-}
 
 // ─── Reusable chip button ─────────────────────────────────────────────────────
 
@@ -662,7 +644,7 @@ const RibbonConstructor = observer(function RibbonConstructor() {
                         onClick={() => status.disabled ? forceSelect('emblem', e.slug) : update({ emblemKey: e.sortOrder })}
                         aria-label={e.name}
                       >
-                        <EmblemSvg emblemKey={e.sortOrder} />
+                        <EmblemIcon emblemKey={e.sortOrder} svgUrl={e.svgUrlLeft} />
                       </button>
                     </Tooltip>
                   )

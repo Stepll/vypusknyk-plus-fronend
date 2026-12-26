@@ -1,31 +1,21 @@
 import { useState, useEffect, useMemo } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
 import PeakSeasonBanner from '../../components/ui/PeakSeasonBanner'
-import { motion } from 'framer-motion'
 import { Button, Tabs } from 'antd'
 import { observer } from 'mobx-react-lite'
-import { Product, RibbonColor } from '../../types/product'
+import { Product } from '../../types/product'
 import { getProduct, getProducts, productPath, productsPath } from '../../api/products'
 import type { PagedResponse, ProductResponse } from '../../api/types'
 import { initialData } from '../../ssr/initialData'
 import NamesDrawer, { NamesData, countNames } from '../../components/ui/NamesDrawer'
 import { useRootStore } from '../../stores/RootStore'
 import { freeDeliveryFrom, productionDays } from '../../utils/shopTerms'
+import { productColor } from '../../utils/productColor'
+import ProductPicture from '../../components/ui/ProductPicture'
 import { usePageMeta } from '../../hooks/usePageMeta'
 import './ProductPage.css'
 
 const NAMED_PRICE_EXTRA = 20
-
-const COLOR_HEX: Record<string, string> = {
-  coral: '#ff6b5b',
-  'blue-yellow': '#1a56a0',
-  white: '#d0d0d0',
-  gold: '#c9a84c',
-  red: '#e53935',
-  green: '#43a047',
-  purple: '#7c3aed',
-  black: '#333333',
-}
 
 const CATEGORY_SPECS: Record<string, { label: string; value: string }[]> = {
   'Стрічки': [
@@ -70,7 +60,7 @@ const EMPTY_NAMES_DATA: NamesData = {
 function toProduct(p: { id: number; name: string; categoryId: number; categoryName: string; subcategoryId: number | null; subcategoryName: string | null; color?: string; price: number; minOrder: number; popular: boolean; isNew: boolean; description: string; tags: string[]; imageUrl?: string }): Product {
   return {
     ...p,
-    color: p.color as RibbonColor | undefined,
+    color: productColor(p),
   }
 }
 
@@ -98,7 +88,6 @@ const ProductPage = observer(function ProductPage() {
   const [loading, setLoading] = useState(!product)
 
   const [qty, setQty] = useState(product?.minOrder ?? 1)
-  const [activePhoto, setActivePhoto] = useState(0)
   const [namesDrawerOpen, setNamesDrawerOpen] = useState(false)
   const [namesData, setNamesData] = useState<NamesData>(EMPTY_NAMES_DATA)
 
@@ -108,7 +97,6 @@ const ProductPage = observer(function ProductPage() {
     setProduct(known?.product ?? null)
     setRelated(known?.related ?? [])
     if (known) setQty(known.product.minOrder)
-    setActivePhoto(0)
     setNamesDrawerOpen(false)
     setNamesData(EMPTY_NAMES_DATA)
     window.scrollTo(0, 0)
@@ -138,21 +126,12 @@ const ProductPage = observer(function ProductPage() {
   const regularRibbons = Math.max(0, qty - namedCount)
   const total = namedRibbons * (product.price + NAMED_PRICE_EXTRA) + regularRibbons * product.price
 
-  const photoColor = product.color ? COLOR_HEX[product.color] : undefined
-  const bgGradient = photoColor
-    ? `linear-gradient(145deg, ${photoColor}dd, ${photoColor}77)`
-    : 'linear-gradient(135deg, #ec4899, #9333ea, #4f46e5)'
-
   const totalLabel = namedCount > 0 && !hasExcessNames
     ? [
         namedRibbons > 0 && `${namedRibbons} іменних × ${product.price + NAMED_PRICE_EXTRA}`,
         regularRibbons > 0 && `${regularRibbons} × ${product.price}`,
       ].filter(Boolean).join(' + ') + ' грн'
     : `${qty} шт × ${product.price} грн`
-
-  const mainPhoto = product.imageUrl
-    ? { backgroundImage: `url(${product.imageUrl})`, backgroundSize: 'cover', backgroundPosition: 'center' }
-    : { background: bgGradient }
 
   const production = `${productionDays(settings)} робочих днів`
   const specs = [...(CATEGORY_SPECS[product.categoryName] ?? []), { label: 'Термін виготовлення', value: production }]
@@ -184,25 +163,12 @@ const ProductPage = observer(function ProductPage() {
 
           {/* Gallery */}
           <div className="product-gallery">
-            <motion.div
-              key={activePhoto}
-              className="product-gallery__main"
-              style={activePhoto === 0 ? mainPhoto : { background: bgGradient, opacity: 0.7 }}
-              initial={{ opacity: 0.5 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.15 }}
-            />
-            <div className="product-gallery__thumbs">
-              {[0, 1, 2, 3].map(i => (
-                <button
-                  key={i}
-                  className={`product-gallery__thumb ${activePhoto === i ? 'product-gallery__thumb--active' : ''}`}
-                  style={{ background: bgGradient, opacity: activePhoto === i ? 1 : 0.45 }}
-                  onClick={() => setActivePhoto(i)}
-                  aria-label={`Фото ${i + 1}`}
-                />
-              ))}
+            <div className="product-gallery__main">
+              <ProductPicture product={product} />
             </div>
+            {!product.imageUrl && (
+              <p className="product-gallery__note">Це малюнок, справжній виріб може відрізнятися</p>
+            )}
           </div>
 
           {/* Details */}
@@ -373,27 +339,17 @@ const ProductPage = observer(function ProductPage() {
           <section className="product-related">
             <h2 className="product-related__title">Схожі товари</h2>
             <div className="product-related__grid">
-              {related.map(p => {
-                const relBg = p.color
-                  ? `linear-gradient(145deg, ${COLOR_HEX[p.color]}dd, ${COLOR_HEX[p.color]}77)`
-                  : 'linear-gradient(135deg, #ec4899, #4f46e5)'
-                return (
-                  <Link key={p.id} to={`/catalog/${p.id}`} className="product-related-card">
-                    <div
-                      className="product-related-card__photo"
-                      style={
-                        p.imageUrl
-                          ? { backgroundImage: `url(${p.imageUrl})`, backgroundSize: 'cover', backgroundPosition: 'center' }
-                          : { background: relBg }
-                      }
-                    />
-                    <div className="product-related-card__body">
-                      <p className="product-related-card__name">{p.name}</p>
-                      <span className="product-related-card__price">{p.price} грн</span>
-                    </div>
-                  </Link>
-                )
-              })}
+              {related.map(p => (
+                <Link key={p.id} to={`/catalog/${p.id}`} className="product-related-card">
+                  <div className="product-related-card__photo">
+                    <ProductPicture product={p} />
+                  </div>
+                  <div className="product-related-card__body">
+                    <p className="product-related-card__name">{p.name}</p>
+                    <span className="product-related-card__price">{p.price} грн</span>
+                  </div>
+                </Link>
+              ))}
             </div>
           </section>
         )}

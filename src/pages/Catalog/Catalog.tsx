@@ -9,6 +9,8 @@ import { getProductCategories, categoriesPath } from '../../api/categories'
 import type { PagedResponse, ProductCategoryResponse, ProductResponse } from '../../api/types'
 import { getPageContent, pageContentPath } from '../../api/page-content'
 import { initialData } from '../../ssr/initialData'
+import { productColor } from '../../utils/productColor'
+import ProductPicture from '../../components/ui/ProductPicture'
 import './Catalog.css'
 
 interface CatalogPromo { label: string; title: string; desc: string; buttonText: string; hint: string }
@@ -81,7 +83,7 @@ function CyclingName() {
 }
 
 const toProducts = (res?: PagedResponse<ProductResponse>): Product[] =>
-  (res?.items ?? []).map(p => ({ ...p, color: p.color as RibbonColor | undefined }))
+  (res?.items ?? []).map(p => ({ ...p, color: productColor(p) }))
 
 export default function Catalog() {
   const [products, setProducts] = useState(() => toProducts(initialData(productsPath)))
@@ -321,14 +323,8 @@ export default function Catalog() {
                   >
                     <Link to={`/catalog/${product.id}`} className="product-card__link">
                       {/* Photo area */}
-                      <div
-                        className="product-card__photo"
-                        style={
-                          product.imageUrl
-                            ? { backgroundImage: `url(${product.imageUrl})`, backgroundSize: 'cover', backgroundPosition: 'center' }
-                            : { background: product.color ? COLOR_HEX[product.color] : 'linear-gradient(135deg, #ec4899, #4f46e5)' }
-                        }
-                      >
+                      <div className="product-card__photo">
+                        <ProductPicture product={product} />
                         <div className="product-card__badges">
                           {product.popular && (
                             <span className="product-badge product-badge--popular">Популярне</span>
