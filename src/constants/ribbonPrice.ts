@@ -8,7 +8,7 @@ export interface PriceTier {
 }
 
 /** Used until the settings load; the real ones are in the admin panel, group «Ціни на стрічки» */
-const DEFAULTS = {
+export const RIBBON_PRICE_DEFAULTS = {
   price_ribbon: 60,
   price_ribbon_3d: 65,
   price_ribbon_extra_text: 20,
@@ -28,7 +28,7 @@ const DEFAULTS = {
 function buildTiers(
   settings: SettingsStore, plain: number, satin: boolean, modifiers = 0, plainFrom = 1, plainBulk?: number,
 ): PriceTier[] {
-  const get = (key: keyof typeof DEFAULTS) => settings.getNumber(key, DEFAULTS[key])
+  const get = (key: keyof typeof RIBBON_PRICE_DEFAULTS) => settings.getNumber(key, RIBBON_PRICE_DEFAULTS[key])
   const key = satin ? 'price_satin_named' : 'price_ribbon_named'
   const namedFrom = Math.trunc(get(`${key}_bulk_from`))
   return [...new Set([1, plainFrom, namedFrom])].filter(f => f >= 1).sort((a, b) => a - b).map(from => {
@@ -44,7 +44,7 @@ export function designedRibbonTiers(
   settings: SettingsStore,
   { material, printType, extraText, modifiers = 0 }: { material: string; printType: string; extraText: boolean; modifiers?: number },
 ): PriceTier[] {
-  const get = (key: keyof typeof DEFAULTS) => settings.getNumber(key, DEFAULTS[key])
+  const get = (key: keyof typeof RIBBON_PRICE_DEFAULTS) => settings.getNumber(key, RIBBON_PRICE_DEFAULTS[key])
   if (material === 'satin') {
     return buildTiers(settings, get('price_satin'), true, modifiers, Math.trunc(get('price_satin_bulk_from')), get('price_satin_bulk'))
   }

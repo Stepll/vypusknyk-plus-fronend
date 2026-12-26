@@ -99,6 +99,7 @@ function AppInner() {
           <Route path="/privacy" element={<InfoPage />} />
           <Route path="/terms" element={<InfoPage />} />
           <Route path="/delivery" element={<InfoPage />} />
+          <Route path="/faq" element={<InfoPage />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>

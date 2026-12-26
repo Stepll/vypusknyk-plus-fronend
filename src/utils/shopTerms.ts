@@ -1,3 +1,4 @@
+import { RIBBON_PRICE_DEFAULTS } from '../constants/ribbonPrice'
 import type SettingsStore from '../stores/SettingsStore'
 
 /** Working days to make an order, longer while the peak season mode is on */
@@ -38,9 +39,20 @@ export function paymentNote(slug: string, total: number, settings: SettingsStore
   ].join(' ')
 }
 
-/** Texts from the admin panel may contain {{production_days}} and {{free_delivery_threshold}} */
+/**
+ * Texts from the admin panel may contain any public setting, {{production_days}} or {{price_ribbon_named}},
+ * and its price for several pieces: {{price_ribbon_named_bulk*25}}
+ */
 export function fillTerms(text: string, settings: SettingsStore): string {
-  return text
-    .replace(/{{production_days}}/g, String(productionDays(settings)))
-    .replace(/{{free_delivery_threshold}}/g, String(freeDeliveryFrom(settings)))
+  return text.replace(/{{(\w+)(?:\*(\d+))?}}/g, (_, key: string, count?: string) => {
+    const value = termValue(key, settings)
+    return count ? String(Number(value) * Number(count)) : value
+  })
+}
+
+function termValue(key: string, settings: SettingsStore): string {
+  if (key === 'production_days') return String(productionDays(settings))
+  if (key === 'free_delivery_threshold') return String(freeDeliveryFrom(settings))
+  const defaults: Record<string, number> = RIBBON_PRICE_DEFAULTS
+  return settings.get(key, String(defaults[key] ?? ''))
 }

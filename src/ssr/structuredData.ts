@@ -81,6 +81,20 @@ export function faqSchema(items: { q: string; a: string }[], settings: SettingsS
   }
 }
 
+/** Questions of an information page: every «### Question» with the text up to the next heading */
+export function faqItems(markdown: string): { q: string; a: string }[] {
+  return markdown.split(/^(?=#{1,3} )/m).flatMap(part => {
+    const [, q, body] = part.match(/^### (.+)\n([\s\S]*)/) ?? []
+    const a = body
+      ?.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+      .replace(/\*\*/g, '')
+      .replace(/^(?:- |-{3,}$)/gm, '')
+      .replace(/\n+/g, '\n')
+      .trim()
+    return q && a ? [{ q: q.trim(), a }] : []
+  })
+}
+
 export function schemaScript(items: Schema[]): string {
   const json = JSON.stringify({ '@context': 'https://schema.org', '@graph': items }).replace(/</g, '\\u003c')
   return `<script type="application/ld+json">${json}</script>`

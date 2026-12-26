@@ -20,6 +20,7 @@ const PAGES: Record<string, PageData> = {
   '/about': { other: [pageContentPath('about')] },
   '/contacts': { other: [pageContentPath('contacts')] },
   '/delivery': { main: infoPagePath('delivery'), other: [] },
+  '/faq': { main: infoPagePath('faq'), other: [] },
   '/privacy': { main: infoPagePath('privacy'), other: [] },
   '/terms': { main: infoPagePath('terms'), other: [] },
 }

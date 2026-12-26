@@ -5,12 +5,12 @@ import { createCache, extractStyle, StyleProvider } from '@ant-design/cssinjs'
 import App from './App'
 import { productPath } from './api/products'
 import type { ProductResponse } from './api/types'
-import type { InfoPageData } from './api/info-pages'
+import { infoPagePath, type InfoPageData } from './api/info-pages'
 import { pageContentPath } from './api/page-content'
 import { PAGE_META, fullMeta, type PageMeta } from './constants/pageMeta'
 import { setInitialData } from './ssr/initialData'
 import { pageData } from './ssr/pageData'
-import { breadcrumbSchema, faqSchema, productSchema, schemaScript, shopSchema } from './ssr/structuredData'
+import { breadcrumbSchema, faqItems, faqSchema, productSchema, schemaScript, shopSchema } from './ssr/structuredData'
 import { settingsPath } from './stores/SettingsStore'
 import rootStore from './stores/RootStore'
 import type { AboutContent } from './pages/About/About'
@@ -72,6 +72,9 @@ function schemaTag(siteUrl: string, path: string, title: string, answers: Record
   const items = [breadcrumbSchema(siteUrl, [[title, path]])]
   const about = answers[pageContentPath('about')] as AboutContent | undefined
   if (about?.faq?.items.length) items.push(faqSchema(about.faq.items, settings))
+  const info = path === '/faq' && answers[infoPagePath('faq')] as InfoPageData | undefined
+  const questions = info ? faqItems(info.content) : []
+  if (questions.length) items.push(faqSchema(questions, settings))
   return schemaScript(items)
 }
 

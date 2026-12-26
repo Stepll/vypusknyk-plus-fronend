@@ -95,6 +95,7 @@ export default observer(function Footer() {
           <div className="footer__col">
             <p className="footer__col-title">Інформація</p>
             <nav className="footer__nav">
+              <Link to="/faq" className="footer__nav-link">Питання та відповіді</Link>
               <Link to="/privacy" className="footer__nav-link">Політика конфіденційності</Link>
               <Link to="/terms" className="footer__nav-link">Умови використання</Link>
               <Link to="/delivery" className="footer__nav-link">Доставка та оплата</Link>

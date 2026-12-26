@@ -200,6 +200,7 @@ const About = observer(function About() {
           <AnimatedSection direction="left">
             <p className="section-label">{faq.sectionLabel}</p>
             <h2 className="about-section-title">{faq.title}</h2>
+            <Link to="/faq">Усі питання та відповіді</Link>
           </AnimatedSection>
           <div className="about-faq__list">
             {faq.items.map((item, i) => (

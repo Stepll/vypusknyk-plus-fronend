@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
-import { useLocation } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { observer } from 'mobx-react-lite'
-import ReactMarkdown from 'react-markdown'
+import ReactMarkdown, { type Components } from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { getInfoPage, infoPagePath, type InfoPageData } from '../../api/info-pages'
 import { initialData } from '../../ssr/initialData'
@@ -9,6 +9,11 @@ import { usePageMeta } from '../../hooks/usePageMeta'
 import { useRootStore } from '../../stores/RootStore'
 import { fillTerms } from '../../utils/shopTerms'
 import './InfoPage.css'
+
+const MARKDOWN: Components = {
+  a: ({ href = '', children }) =>
+    href.startsWith('/') ? <Link to={href}>{children}</Link> : <a href={href}>{children}</a>,
+}
 
 const InfoPage = observer(function InfoPage() {
   const { settings } = useRootStore()
@@ -67,7 +72,7 @@ const InfoPage = observer(function InfoPage() {
 
       <div className="info-page__container">
         <div className="info-page__body">
-          <ReactMarkdown remarkPlugins={[remarkGfm]}>{fillTerms(page.content, settings)}</ReactMarkdown>
+          <ReactMarkdown remarkPlugins={[remarkGfm]} components={MARKDOWN}>{fillTerms(page.content, settings)}</ReactMarkdown>
         </div>
       </div>
     </div>

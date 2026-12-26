@@ -80,6 +80,18 @@
   padding-left: 24px;
 }
 
+.info-page__body ul {
+  list-style: disc;
+}
+
+.info-page__body ol {
+  list-style: decimal;
+}
+
+.info-page__body > :first-child {
+  margin-top: 0;
+}
+
 .info-page__body li {
   margin-bottom: 6px;
 }
