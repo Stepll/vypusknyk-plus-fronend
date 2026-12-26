@@ -3,70 +3,18 @@
    ═══════════════════════════════════════════════════════════════ */
 
 .promotions-page {
-  min-height: 100vh;
-}
+     min-height: 100vh;
+   }
 
 /* ─── Hero ────────────────────────────────────────────────────── */
 
 .promo-hero {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(135deg, #c2185b 0%, #e91e8c 45%, #9c27b0 100%);
-  padding: 140px 24px 100px;
+  background: transparent;
+  padding: 120px 24px 64px;
   text-align: center;
-  color: #fff;
-}
-
-.promo-hero__bg {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-
-.promo-hero__float {
-  position: absolute;
-  font-weight: 800;
-  opacity: 0.12;
-  white-space: nowrap;
-  animation: promo-float 6s ease-in-out infinite alternate;
-}
-
-.promo-hero__float--1 {
-  font-size: 80px;
-  top: 15%;
-  left: 8%;
-  animation-delay: 0s;
-  transform: rotate(-15deg);
-}
-
-.promo-hero__float--2 {
-  font-size: 64px;
-  top: 20%;
-  right: 10%;
-  animation-delay: 1.5s;
-  transform: rotate(12deg);
-}
-
-.promo-hero__float--3 {
-  font-size: 90px;
-  bottom: 20%;
-  left: 15%;
-  animation-delay: 0.8s;
-  transform: rotate(-8deg);
-  opacity: 0.15;
-}
-
-.promo-hero__float--4 {
-  font-size: 56px;
-  bottom: 25%;
-  right: 8%;
-  animation-delay: 2s;
-  transform: rotate(20deg);
-}
-
-@keyframes promo-float {
-  from { transform: translateY(0) rotate(var(--r, -15deg)); }
-  to   { transform: translateY(-20px) rotate(var(--r, -15deg)); }
+  color: var(--ink);
 }
 
 .promo-hero__content {
@@ -80,21 +28,12 @@
   gap: 16px;
 }
 
-.promo-hero__eyebrow {
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 2px;
-  text-transform: uppercase;
-  opacity: 0.8;
-  margin: 0;
-}
-
 .promo-hero__title {
-  font-size: clamp(36px, 6vw, 60px);
-  font-weight: 800;
-  line-height: 1.1;
+  font-family: var(--font-hand);
+  font-size: clamp(46px, 7vw, 72px);
+  font-weight: 700;
+  line-height: 1;
   margin: 0;
-  letter-spacing: -0.5px;
 }
 
 .promo-hero__subtitle {
@@ -105,33 +44,15 @@
   margin: 0;
 }
 
-.promo-hero__btn {
-  background: #fff !important;
-  color: #e91e8c !important;
-  border: none !important;
-  font-weight: 700 !important;
-  padding: 0 32px !important;
-  height: 48px !important;
-  border-radius: 24px !important;
-  font-size: 15px !important;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2) !important;
-  transition: transform 0.2s, box-shadow 0.2s !important;
-}
-
-.promo-hero__btn:hover {
-  transform: translateY(-2px) !important;
-  box-shadow: 0 6px 28px rgba(0, 0, 0, 0.28) !important;
-}
-
 /* ─── Section ─────────────────────────────────────────────────── */
 
 .promo-section {
   padding: 72px 24px;
-  background: #fff;
+  background: var(--paper);
 }
 
 .promo-section--dark {
-  background: #fdf2f8;
+  background: var(--soft);
 }
 
 .promo-section__inner {
@@ -145,15 +66,17 @@
 }
 
 .promo-section__title {
-  font-size: 28px;
+  font-family: var(--font-hand);
+  font-size: 37px;
   font-weight: 700;
-  color: #1a1a2e;
+  color: var(--ink);
   margin: 0 0 10px;
+  line-height: 1.05;
 }
 
 .promo-section__subtitle {
-  font-size: 15px;
-  color: #6b7280;
+  font-size: 16px;
+  color: var(--muted);
   margin: 0;
 }
 
@@ -166,11 +89,11 @@
 }
 
 .promo-card {
-  background: #fff;
-  border: 1.5px solid #f3f4f6;
-  border-radius: 16px;
+  background: var(--paper);
+  border: 1.5px solid var(--line);
+  border-radius: 4px;
   padding: 28px;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+  box-shadow: var(--shadow-paper);
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -179,7 +102,7 @@
 
 .promo-card:hover {
   transform: translateY(-4px);
-  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.1);
+  box-shadow: var(--shadow-lift);
 }
 
 .promo-card--upcoming {
@@ -191,12 +114,10 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
-  letter-spacing: 0.8px;
-  text-transform: uppercase;
   padding: 4px 10px;
-  border-radius: 20px;
+  border-radius: 6px;
   align-self: flex-start;
   background: #d1fae5;
   color: #065f46;
@@ -208,22 +129,22 @@
 }
 
 .promo-card__discount {
-  font-size: 40px;
-  font-weight: 900;
-  color: #e91e8c;
-  line-height: 1;
-  letter-spacing: -1px;
+  font-family: var(--font-hand);
+  font-size: 53px;
+  font-weight: 700;
+  color: var(--red);
+  line-height: 1.05;
 }
 
 .promo-card__name {
   font-size: 18px;
   font-weight: 700;
-  color: #1a1a2e;
+  color: var(--text);
 }
 
 .promo-card__desc {
-  font-size: 14px;
-  color: #6b7280;
+  font-size: 15px;
+  color: var(--muted);
   line-height: 1.5;
 }
 
@@ -235,12 +156,12 @@
 }
 
 .promo-card__meta span {
-  font-size: 12px;
-  color: #9ca3af;
-  background: #f9fafb;
+  font-size: 13px;
+  color: var(--muted);
+  background: var(--soft);
   padding: 3px 10px;
-  border-radius: 20px;
-  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  border: 1px solid var(--line);
 }
 
 .promo-card__cta {
@@ -261,11 +182,11 @@
 
 .promo-activate__input {
   flex: 1;
-  border-radius: 12px !important;
+  border-radius: 4px !important;
 }
 
 .promo-activate__btn {
-  border-radius: 12px !important;
+  border-radius: 4px !important;
   font-weight: 600 !important;
   padding: 0 24px !important;
 }
@@ -328,10 +249,8 @@
 .promo-ticket__brand {
   font-size: 10px;
   font-weight: 700;
-  letter-spacing: 2px;
   opacity: 0.7;
   margin-bottom: 10px;
-  text-transform: uppercase;
 }
 
 .promo-ticket__name {
@@ -343,8 +262,7 @@
 
 .promo-ticket__discount {
   font-size: 28px;
-  font-weight: 900;
-  letter-spacing: -0.5px;
+  font-weight: 700;
   opacity: 0.97;
 }
 
@@ -362,12 +280,10 @@
   align-items: center;
   padding: 0 24px;
   height: 28px;
-  -webkit-mask-image:
-    radial-gradient(circle 14px at 0% 50%, transparent 98%, black 100%),
+  -webkit-mask-image: radial-gradient(circle 14px at 0% 50%, transparent 98%, black 100%),
     radial-gradient(circle 14px at 100% 50%, transparent 98%, black 100%);
   -webkit-mask-composite: destination-in;
-  mask-image:
-    radial-gradient(circle 14px at 0% 50%, transparent 98%, black 100%),
+  mask-image: radial-gradient(circle 14px at 0% 50%, transparent 98%, black 100%),
     radial-gradient(circle 14px at 100% 50%, transparent 98%, black 100%);
   mask-composite: intersect;
 }
@@ -389,7 +305,7 @@
 
 .promo-ticket__footer span {
   font-size: 12px;
-  color: rgba(255, 255, 255, 0.8);
+  color: var(--muted);
   background: rgba(255, 255, 255, 0.15);
   padding: 3px 10px;
   border-radius: 20px;
@@ -400,7 +316,7 @@
 .promo-empty {
   text-align: center;
   padding: 48px 24px;
-  color: #9ca3af;
+  color: var(--muted);
 }
 
 .promo-empty__icon {
@@ -410,7 +326,7 @@
 }
 
 .promo-empty__sub {
-  font-size: 13px;
+  font-size: 14px;
   margin-top: 4px;
 }
 
@@ -421,7 +337,7 @@
   flex-direction: column;
   align-items: center;
   gap: 12px;
-  color: #6b7280;
+  color: var(--muted);
 }
 
 .promo-login-cta__icon {
@@ -438,11 +354,11 @@
 }
 
 .task-card {
-  background: #fff;
-  border: 1.5px solid #f3f4f6;
-  border-radius: 16px;
+  background: var(--paper);
+  border: 1.5px solid var(--line);
+  border-radius: 4px;
   padding: 24px;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+  box-shadow: var(--shadow-paper);
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -451,7 +367,7 @@
 
 .task-card:hover {
   transform: translateY(-3px);
-  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.1);
+  box-shadow: var(--shadow-lift);
 }
 
 .task-card--done {
@@ -474,9 +390,9 @@
 }
 
 .task-card__reward-name {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
-  color: #374151;
+  color: var(--text);
   flex: 1;
   white-space: nowrap;
   overflow: hidden;
@@ -484,31 +400,31 @@
 }
 
 .task-card__reward-discount {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   color: var(--task-color);
   background: color-mix(in srgb, var(--task-color) 12%, transparent);
   padding: 2px 8px;
-  border-radius: 20px;
+  border-radius: 6px;
   flex-shrink: 0;
 }
 
 .task-card__name {
   font-size: 17px;
   font-weight: 700;
-  color: #1a1a2e;
+  color: var(--text);
   line-height: 1.3;
 }
 
 .task-card__desc {
-  font-size: 13px;
-  color: #6b7280;
+  font-size: 14px;
+  color: var(--muted);
   line-height: 1.5;
 }
 
 .task-card__meta {
-  font-size: 12px;
-  color: #9ca3af;
+  font-size: 13px;
+  color: var(--muted);
 }
 
 .task-card__meta--deadline {
@@ -522,7 +438,7 @@
 
 .task-card__progress-bar {
   height: 6px;
-  background: #f3f4f6;
+  background: var(--soft);
   border-radius: 99px;
   overflow: hidden;
   margin-bottom: 4px;
@@ -535,8 +451,8 @@
 }
 
 .task-card__progress-label {
-  font-size: 11px;
-  color: #9ca3af;
+  font-size: 13px;
+  color: var(--muted);
   text-align: right;
 }
 
@@ -544,7 +460,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   color: #16a34a;
   margin-top: 4px;

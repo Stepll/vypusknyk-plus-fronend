@@ -9,15 +9,15 @@
 
 .bnd__label {
   display: block;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
-  color: #374151;
+  color: var(--text);
   margin-bottom: 10px;
 }
 
 .bnd__label-hint {
   font-weight: 400;
-  color: #9ca3af;
+  color: var(--muted);
 }
 
 .bnd__position-row {
@@ -27,32 +27,32 @@
 }
 
 .bnd__pos-label {
-  font-size: 14px;
-  color: #9ca3af;
+  font-size: 15px;
+  color: var(--muted);
   transition: color 0.15s;
 }
 
 .bnd__pos-label--active {
   font-weight: 600;
-  color: #e91e8c;
+  color: var(--ink);
 }
 
 .bnd__pos-hint {
-  font-size: 12px;
-  color: #9ca3af;
+  font-size: 13px;
+  color: var(--muted);
   margin: 8px 0 0;
   line-height: 1.5;
 }
 
 .bnd__divider {
   height: 1px;
-  background: #f3f4f6;
+  background: var(--soft);
   margin: 4px 0 20px;
 }
 
 .bnd__count {
-  font-size: 12px;
-  color: #e91e8c;
+  font-size: 13px;
+  color: var(--ink);
   font-weight: 600;
   margin: 6px 0 0;
 }

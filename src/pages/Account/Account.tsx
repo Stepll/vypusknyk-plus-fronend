@@ -28,7 +28,7 @@ function OrderProgress({ status, statuses }: { status: string; statuses: OrderSt
     <div className="ac-order-progress">
       {steps.map((step, i) => {
         const isActive = i <= activeIdx
-        const color = isActive ? activeColor : '#e5e7eb'
+        const color = isActive ? activeColor : '#cfdcee'
         return (
           <div key={step.id} className="ac-order-progress__step">
             {i > 0 && (
@@ -55,8 +55,8 @@ function EmptyState({ text }: { text: string }) {
     <div className="ac-empty">
       <div className="ac-empty__icon">
         <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <rect x="12" y="16" width="40" height="34" rx="6" stroke="#e5e7eb" strokeWidth="2.5" />
-          <path d="M22 28h20M22 36h12" stroke="#e5e7eb" strokeWidth="2.5" strokeLinecap="round" />
+          <rect x="12" y="16" width="40" height="34" rx="6" stroke="#cfdcee" strokeWidth="2.5" />
+          <path d="M22 28h20M22 36h12" stroke="#cfdcee" strokeWidth="2.5" strokeLinecap="round" />
         </svg>
       </div>
       <p className="ac-empty__text">{text}</p>
@@ -304,7 +304,7 @@ const Account = observer(function Account() {
           {tab === 'orders' && (
             <div className="ac-orders">
               {ordersLoading ? (
-                <p style={{ textAlign: 'center', padding: '2rem', color: '#9ca3af' }}>Завантаження...</p>
+                <p style={{ textAlign: 'center', padding: '2rem', color: 'var(--muted)' }}>Завантаження...</p>
               ) : orders.length === 0 ? (
                 <EmptyState text="Поки що тут немає замовлень" />
               ) : (
@@ -436,7 +436,7 @@ const Account = observer(function Account() {
 
                   {auth.savedCertificateDesigns.map(design => (
                     <div key={`cert-${design.id}`} className="ac-design-card">
-                      <div className="ac-design-card__preview" style={{ padding: 8, background: '#f9f9f9' }}>
+                      <div className="ac-design-card__preview" style={{ padding: 8, background: 'var(--soft)' }}>
                         <CertificateEditorPreview
                           templateUrl={null}
                           nativeOrientation="portrait"

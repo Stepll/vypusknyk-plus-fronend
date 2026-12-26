@@ -1,0 +1,41 @@
+.names-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.names-fields__group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.names-fields__class {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.names-fields__label {
+  flex-shrink: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.names-fields__list-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+
+.names-fields__count {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.names-fields .lined-textarea {
+  border: 1px solid var(--line);
+}

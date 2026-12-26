@@ -1,6 +1,6 @@
 .os-page {
   min-height: 100vh;
-  background: linear-gradient(135deg, #ec4899 0%, #9333ea 50%, #4f46e5 100%) !important;
+  background: transparent !important;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -8,9 +8,9 @@
 }
 
 .os-card {
-  background: #ffffff;
-  border-radius: 24px;
-  box-shadow: 0 8px 40px rgba(0, 0, 0, 0.25);
+  background: var(--paper);
+  border-radius: 4px;
+  box-shadow: var(--shadow-lift);
   padding: 48px 40px;
   max-width: 480px;
   width: 100%;
@@ -33,24 +33,24 @@
 }
 
 .os-title {
-  font-size: 28px;
-  font-weight: 800;
-  color: #1a1a2e;
+  font-family: var(--font-hand);
+  font-size: 37px;
+  font-weight: 700;
+  color: var(--ink);
   margin: 0;
-  letter-spacing: -0.5px;
+  line-height: 1.05;
 }
 
 .os-order-number {
   font-size: 18px;
   font-weight: 700;
-  color: #e91e8c;
+  color: var(--ink);
   margin: 4px 0 0;
-  letter-spacing: 1px;
 }
 
 .os-subtitle {
-  font-size: 15px;
-  color: #6b7280;
+  font-size: 16px;
+  color: var(--muted);
   line-height: 1.6;
   margin: 8px 0 0;
   max-width: 340px;
@@ -67,29 +67,29 @@
 
 .os-btn {
   height: 44px !important;
-  border-radius: 999px !important;
+  border-radius: 6px !important;
   font-weight: 700 !important;
   padding: 0 28px !important;
 }
 
 .os-btn--primary {
-  background: #e91e8c !important;
-  border-color: #e91e8c !important;
+  background: var(--ink) !important;
+  border-color: var(--ink) !important;
 }
 
 .os-btn--primary:hover {
-  background: #c2185b !important;
-  border-color: #c2185b !important;
+  background: var(--ink-dark) !important;
+  border-color: var(--ink) !important;
 }
 
 .os-btn--secondary {
-  border-color: #e5e7eb !important;
-  color: #6b7280 !important;
+  border-color: var(--line) !important;
+  color: var(--muted) !important;
 }
 
 .os-btn--secondary:hover {
-  border-color: #e91e8c !important;
-  color: #e91e8c !important;
+  border-color: var(--ink) !important;
+  color: var(--ink) !important;
 }
 
 @media (max-width: 480px) {

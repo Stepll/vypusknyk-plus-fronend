@@ -32,35 +32,32 @@ const GuestOrders = observer(function GuestOrders() {
   }, [auth.isLoggedIn, navigate])
 
   return (
-    <div style={{ minHeight: '100vh', background: '#f9fafb' }}>
+    <div style={{ minHeight: '100vh', background: 'transparent' }}>
       <section style={{
-        background: 'linear-gradient(135deg, #1a1a2e 0%, #2d1b4e 60%, #1a1a2e 100%)',
-        padding: '96px 24px 64px',
+        background: 'transparent',
+        padding: '104px 24px 8px',
         textAlign: 'center',
       }}>
         <div style={{ maxWidth: 560, margin: '0 auto' }}>
-          <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: 3, textTransform: 'uppercase', color: '#e91e8c', marginBottom: 16 }}>
-            Замовлення
-          </p>
-          <h1 style={{ fontSize: 48, fontWeight: 800, color: '#ffffff', letterSpacing: -1.5, margin: '0 0 16px', lineHeight: 1.1 }}>
+          <h1 className="hand-title" style={{ margin: '0 0 12px' }}>
             Мої замовлення
           </h1>
-          <p style={{ fontSize: 16, color: 'rgba(255,255,255,0.55)', lineHeight: 1.7, margin: 0 }}>
+          <p style={{ fontSize: 16, color: 'var(--muted)', lineHeight: 1.6, margin: 0 }}>
             Замовлення з цього пристрою.{' '}
-            <Link to="/auth" style={{ color: '#e91e8c' }}>Увійдіть</Link>, щоб бачити всі замовлення та зберегти їх в акаунті.
+            <Link to="/auth" style={{ color: 'var(--ink)' }}>Увійдіть</Link>, щоб бачити всі замовлення та зберегти їх в акаунті.
           </p>
         </div>
       </section>
 
-      <section style={{ maxWidth: 720, margin: '0 auto', padding: '48px 16px 80px' }}>
+      <section style={{ maxWidth: 720, margin: '0 auto', padding: '32px 16px 80px' }}>
         {loading ? (
-          <div style={{ textAlign: 'center', color: '#9ca3af', padding: '60px 0' }}>
+          <div style={{ textAlign: 'center', color: 'var(--muted)', padding: '60px 0' }}>
             Завантаження...
           </div>
         ) : orders.length === 0 ? (
-          <div style={{ textAlign: 'center', color: '#9ca3af', padding: '60px 0' }}>
+          <div style={{ textAlign: 'center', color: 'var(--muted)', padding: '60px 0' }}>
             <p style={{ fontSize: 18, marginBottom: 16 }}>Замовлень поки немає</p>
-            <Link to="/catalog" style={{ color: '#e91e8c' }}>Перейти до каталогу</Link>
+            <Link to="/catalog" style={{ color: 'var(--ink)' }}>Перейти до каталогу</Link>
           </div>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
@@ -68,16 +65,16 @@ const GuestOrders = observer(function GuestOrders() {
               <div
                 key={order.id}
                 style={{
-                  border: '1px solid #e5e7eb',
+                  border: '1px solid var(--line)',
                   borderRadius: 12,
                   padding: '20px 24px',
-                  background: '#fff',
+                  background: 'var(--paper)',
                 }}
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 8 }}>
                   <div>
                     <span style={{ fontWeight: 700, fontSize: 16 }}>{order.orderNumber}</span>
-                    <span style={{ color: '#6b7280', fontSize: 14, marginLeft: 12 }}>{formatDate(order.date)}</span>
+                    <span style={{ color: 'var(--muted)', fontSize: 14, marginLeft: 12 }}>{formatDate(order.date)}</span>
                   </div>
                   <span style={{
                     padding: '2px 10px',
@@ -91,7 +88,7 @@ const GuestOrders = observer(function GuestOrders() {
                   </span>
                 </div>
 
-                <div style={{ marginTop: 12, fontSize: 14, color: '#374151' }}>
+                <div style={{ marginTop: 12, fontSize: 14, color: 'var(--text)' }}>
                   {order.items.map((item, i) => (
                     <div key={i}>{item.name} × {item.qty}</div>
                   ))}
@@ -100,7 +97,7 @@ const GuestOrders = observer(function GuestOrders() {
                 <div style={{ marginTop: 12, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <span style={{ fontWeight: 700, fontSize: 16 }}>{order.total} грн</span>
                 </div>
-                <div style={{ marginTop: 4, fontSize: 14, color: '#6b7280' }}>
+                <div style={{ marginTop: 4, fontSize: 14, color: 'var(--muted)' }}>
                   {order.paymentName}{order.freeDelivery && ', доставка безкоштовна'}{order.paidAmount > 0 && `, сплачено ${order.paidAmount} грн`}
                 </div>
                 {!isFinalStatus(statuses, order.status) && <PaymentRequisites order={order} />}

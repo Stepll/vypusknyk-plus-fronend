@@ -26,8 +26,8 @@ export default function VerifyEmail() {
 
   if (status === 'loading') {
     return (
-      <div style={{ minHeight: '100vh', background: 'linear-gradient(135deg, #ec4899 0%, #9333ea 50%, #4f46e5 100%)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <div style={{ textAlign: 'center', color: '#fff' }}>
+      <div style={{ minHeight: '100vh', background: 'transparent', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <div style={{ textAlign: 'center', color: 'var(--ink)' }}>
           <div style={{ fontSize: 40, marginBottom: 16 }}>⏳</div>
           <p style={{ fontSize: 16 }}>Перевіряємо посилання...</p>
         </div>
@@ -38,19 +38,19 @@ export default function VerifyEmail() {
   const isSuccess = status === 'success'
 
   return (
-    <div style={{ minHeight: '100vh', background: 'linear-gradient(135deg, #ec4899 0%, #9333ea 50%, #4f46e5 100%)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px 16px' }}>
+    <div style={{ minHeight: '100vh', background: 'transparent', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px 16px' }}>
       <motion.div
         initial={{ opacity: 0, y: 32, scale: 0.96 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
         style={{
-          background: '#fff',
+          background: 'var(--paper)',
           borderRadius: 20,
           padding: '48px 40px',
           maxWidth: 440,
           width: '100%',
           textAlign: 'center',
-          boxShadow: '0 4px 40px rgba(0,0,0,0.08)',
+          boxShadow: 'var(--shadow-lift)',
         }}
       >
         <motion.div
@@ -78,7 +78,7 @@ export default function VerifyEmail() {
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.22, duration: 0.3 }}
-          style={{ fontSize: 22, fontWeight: 700, color: '#1a1a2e', marginBottom: 12 }}
+          style={{ fontSize: 22, fontWeight: 700, color: 'var(--ink)', marginBottom: 12 }}
         >
           {isSuccess ? 'Email підтверджено!' : 'Посилання недійсне'}
         </motion.h2>
@@ -87,7 +87,7 @@ export default function VerifyEmail() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.28, duration: 0.3 }}
-          style={{ color: '#8c8c8c', fontSize: 15, marginBottom: 32, lineHeight: 1.6 }}
+          style={{ color: 'var(--muted)', fontSize: 15, marginBottom: 32, lineHeight: 1.6 }}
         >
           {isSuccess
             ? 'Ваш акаунт успішно активовано. Тепер ви можете користуватись усіма функціями.'

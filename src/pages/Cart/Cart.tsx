@@ -5,10 +5,8 @@ import PeakSeasonBanner from '../../components/ui/PeakSeasonBanner'
 import { observer } from 'mobx-react-lite'
 import { useRootStore } from '../../stores/RootStore'
 import { cartItemTotal, CartItem } from '../../stores/CartStore'
-import { countNames } from '../../components/ui/NamesDrawer'
+import PriceBreakdown from '../../components/cart/PriceBreakdown'
 import './Cart.css'
-
-const NAMED_PRICE_EXTRA = 20
 
 const COLOR_LABELS: Record<string, string> = {
   'blue-yellow': 'Синьо-жовтий', blue: 'Синій', red: 'Червоний', white: 'Білий',
@@ -16,33 +14,6 @@ const COLOR_LABELS: Record<string, string> = {
 }
 const MATERIAL_LABELS: Record<string, string> = { atlas: 'Атлас', silk: 'Шовк', satin: 'Сатин' }
 const PRINT_LABELS: Record<string, string> = { foil: 'Фольга', film: 'Плівка', '3d': '3Д' }
-
-function ItemPriceBreakdown({ item }: { item: CartItem }) {
-  if (!item.namesData) {
-    return (
-      <p className="cart-item__breakdown">
-        {item.qty} шт × {item.basePrice} грн
-      </p>
-    )
-  }
-
-  const namedCount = countNames(item.namesData.groups)
-  const named = Math.min(namedCount, item.qty)
-  const regular = item.qty - named
-
-  return (
-    <div className="cart-item__breakdown">
-      {named > 0 && (
-        <span>
-          {named} іменних × {item.basePrice + NAMED_PRICE_EXTRA} грн
-        </span>
-      )}
-      {regular > 0 && (
-        <span>{regular} × {item.basePrice} грн</span>
-      )}
-    </div>
-  )
-}
 
 function NamesDetails({ item }: { item: CartItem }) {
   if (!item.namesData) return null
@@ -91,7 +62,7 @@ const Cart = observer(function Cart() {
             <nav className="cart-breadcrumbs">
               <Link to="/" className="cart-breadcrumbs__link">Головна</Link>
               <span className="cart-breadcrumbs__sep">/</span>
-              <span className="cart-breadcrumbs__current">Корзина</span>
+              <span className="cart-breadcrumbs__current">Кошик</span>
             </nav>
           </div>
         </div>
@@ -100,26 +71,26 @@ const Cart = observer(function Cart() {
             <div className="cart-empty__illustration">
               <svg viewBox="0 0 240 220" fill="none" xmlns="http://www.w3.org/2000/svg">
                 {/* Bag body */}
-                <rect x="40" y="80" width="160" height="110" rx="18" fill="#f3f4f6" />
-                <rect x="40" y="80" width="160" height="110" rx="18" stroke="#e5e7eb" strokeWidth="2" />
+                <rect x="40" y="80" width="160" height="110" rx="18" fill="#e9f0fa" />
+                <rect x="40" y="80" width="160" height="110" rx="18" stroke="#cfdcee" strokeWidth="2" />
                 {/* Bag handle */}
-                <path d="M85 80 C85 50 155 50 155 80" stroke="#d1d5db" strokeWidth="6" strokeLinecap="round" fill="none" />
+                <path d="M85 80 C85 50 155 50 155 80" stroke="#a9bddb" strokeWidth="6" strokeLinecap="round" fill="none" />
                 {/* Ribbon on bag */}
-                <rect x="100" y="118" width="40" height="12" rx="4" fill="#fce7f3" />
-                <rect x="116" y="108" width="8" height="32" rx="4" fill="#fce7f3" />
+                <rect x="100" y="118" width="40" height="12" rx="4" fill="#e9f0fa" />
+                <rect x="116" y="108" width="8" height="32" rx="4" fill="#e9f0fa" />
                 {/* Little star decorations */}
-                <path d="M30 55 L32 49 L34 55 L40 55 L35 59 L37 65 L32 61 L27 65 L29 59 L24 55 Z" fill="#ede9fe" />
-                <path d="M195 42 L196.5 38 L198 42 L202 42 L199 44.5 L200 48.5 L196.5 46 L193 48.5 L194 44.5 L191 42 Z" fill="#fce7f3" />
-                <circle cx="208" cy="72" r="5" fill="#ede9fe" opacity="0.7" />
-                <circle cx="28" cy="100" r="4" fill="#fce7f3" opacity="0.6" />
+                <path d="M30 55 L32 49 L34 55 L40 55 L35 59 L37 65 L32 61 L27 65 L29 59 L24 55 Z" fill="#cfdcee" />
+                <path d="M195 42 L196.5 38 L198 42 L202 42 L199 44.5 L200 48.5 L196.5 46 L193 48.5 L194 44.5 L191 42 Z" fill="#e9f0fa" />
+                <circle cx="208" cy="72" r="5" fill="#cfdcee" opacity="0.7" />
+                <circle cx="28" cy="100" r="4" fill="#e9f0fa" opacity="0.6" />
                 {/* Dashed lines suggesting empty */}
-                <line x1="72" y1="130" x2="100" y2="130" stroke="#e5e7eb" strokeWidth="2.5" strokeLinecap="round" strokeDasharray="6 5" />
-                <line x1="140" y1="130" x2="168" y2="130" stroke="#e5e7eb" strokeWidth="2.5" strokeLinecap="round" strokeDasharray="6 5" />
-                <line x1="72" y1="152" x2="168" y2="152" stroke="#e5e7eb" strokeWidth="2.5" strokeLinecap="round" strokeDasharray="6 5" />
-                <line x1="90" y1="170" x2="150" y2="170" stroke="#e5e7eb" strokeWidth="2" strokeLinecap="round" strokeDasharray="6 5" />
+                <line x1="72" y1="130" x2="100" y2="130" stroke="#cfdcee" strokeWidth="2.5" strokeLinecap="round" strokeDasharray="6 5" />
+                <line x1="140" y1="130" x2="168" y2="130" stroke="#cfdcee" strokeWidth="2.5" strokeLinecap="round" strokeDasharray="6 5" />
+                <line x1="72" y1="152" x2="168" y2="152" stroke="#cfdcee" strokeWidth="2.5" strokeLinecap="round" strokeDasharray="6 5" />
+                <line x1="90" y1="170" x2="150" y2="170" stroke="#cfdcee" strokeWidth="2" strokeLinecap="round" strokeDasharray="6 5" />
               </svg>
             </div>
-            <h2 className="cart-empty__title">Корзина порожня</h2>
+            <h2 className="cart-empty__title">Кошик порожній</h2>
             <p className="cart-empty__text">Додайте товари зі каталогу, щоб оформити замовлення</p>
             <Link to="/catalog">
               <Button type="primary" className="cart-empty__btn">Перейти до каталогу</Button>
@@ -137,7 +108,7 @@ const Cart = observer(function Cart() {
           <nav className="cart-breadcrumbs">
             <Link to="/" className="cart-breadcrumbs__link">Головна</Link>
             <span className="cart-breadcrumbs__sep">/</span>
-            <span className="cart-breadcrumbs__current">Корзина</span>
+            <span className="cart-breadcrumbs__current">Кошик</span>
           </nav>
         </div>
       </div>
@@ -149,7 +120,7 @@ const Cart = observer(function Cart() {
           {/* Items */}
           <div className="cart-items">
             <h1 className="cart-title">
-              Корзина
+              Кошик
               <span className="cart-title__count">{cart.totalQty} шт</span>
             </h1>
 
@@ -161,7 +132,7 @@ const Cart = observer(function Cart() {
                   <div className="cart-item__header">
                     <div>
                       <h3 className="cart-item__name">{item.productName}</h3>
-                      <ItemPriceBreakdown item={item} />
+                      <PriceBreakdown item={item} className="cart-item__breakdown" />
                     </div>
                     <button
                       className="cart-item__remove"
@@ -269,7 +240,7 @@ const Cart = observer(function Cart() {
                     <span className="cart-summary__row-name">{item.productName}</span>
                     <span className="cart-summary__row-price">{cartItemTotal(item)} грн</span>
                   </div>
-                  <span className="cart-summary__row-qty">{item.qty} шт × {item.basePrice} грн</span>
+                  <PriceBreakdown item={item} className="cart-summary__row-qty" />
                   {item.ribbonCustomization && (
                     <div className="cart-summary__ribbon-params">
                       <span>{COLOR_LABELS[item.ribbonCustomization.color] ?? item.ribbonCustomization.color}</span>
@@ -302,7 +273,7 @@ const Cart = observer(function Cart() {
                     Оформити замовлення
                   </Button>
                   {belowMin && (
-                    <p style={{ margin: '8px 0 0', fontSize: 13, color: '#ef4444', textAlign: 'center' }}>
+                    <p style={{ margin: '8px 0 0', fontSize: 13, color: 'var(--red)', textAlign: 'center' }}>
                       Мінімальна сума замовлення — {minAmount} грн
                     </p>
                   )}

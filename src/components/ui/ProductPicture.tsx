@@ -1,6 +1,10 @@
 import { useId } from 'react'
 import type { Product, RibbonColor } from '../../types/product'
 import { GRADUATION_YEAR } from '../../constants/graduation'
+import {
+  RIBBON_H, MAIN_FONT, EMBLEM_SCALE, EMBLEM_GAP, MAIN_Y,
+} from '../../constants/ribbonLayout'
+import { EmblemShape } from './RibbonEditorPreview'
 import './ProductPicture.css'
 
 const GOLD = '#c9a84c'
@@ -10,8 +14,8 @@ const GOLD_LIGHT = '#e3c876'
 const RIBBON: Record<RibbonColor, { fill: string; text: string }> = {
   coral:         { fill: '#ff6b5b', text: '#ffffff' },
   'blue-yellow': { fill: '#1a56a0', text: '#ffffff' },
-  white:         { fill: '#ffffff', text: '#1a1a2e' },
-  gold:          { fill: GOLD,      text: '#1a1a2e' },
+  white:         { fill: '#ffffff', text: '#1d2540' },
+  gold:          { fill: GOLD,      text: '#1d2540' },
   red:           { fill: '#c62828', text: '#ffffff' },
   green:         { fill: '#2e7d32', text: '#ffffff' },
   purple:        { fill: '#6d28d9', text: '#ffffff' },
@@ -26,8 +30,16 @@ function Ribbon({ name, color = 'blue-yellow' }: { name: string; color?: RibbonC
   const { fill, text } = RIBBON[color] ?? RIBBON['blue-yellow']
   const inscription = /переможець/i.test(name) ? 'Переможець' : `Випускник ${GRADUATION_YEAR}`
 
+  const scale = 0.44
+  const emblemW = 48 * EMBLEM_SCALE
+  const textW = inscription.length * MAIN_FONT * 0.65
+  const left = (400 / scale - emblemW - EMBLEM_GAP - textW) / 2
+  const outline = color === 'blue-yellow'
+    ? { stroke: '#123f78', strokeWidth: 9, strokeLinejoin: 'round', paintOrder: 'stroke' } as const
+    : {}
+
   return (
-    <g transform="rotate(-7 200 130)">
+    <g transform={`rotate(-7 200 130) translate(0 ${130 - (RIBBON_H * scale) / 2}) scale(${scale})`}>
       <defs>
         <linearGradient id={sheen} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#ffffff" stopOpacity="0.28" />
@@ -35,14 +47,22 @@ function Ribbon({ name, color = 'blue-yellow' }: { name: string; color?: RibbonC
           <stop offset="1" stopColor="#000000" stopOpacity="0.16" />
         </linearGradient>
       </defs>
-      <rect x="-400" y="92" width="1200" height="88" fill="#1a1a2e" opacity="0.12" />
-      <rect x="-400" y="86" width="1200" height="88" fill={fill} />
-      {color === 'blue-yellow' && <rect x="-400" y="130" width="1200" height="44" fill="#ffd500" />}
-      <rect x="-400" y="86" width="1200" height="88" fill={`url(#${sheen})`} />
+      <rect x="-900" y="12" width="2700" height={RIBBON_H} fill="#1d2540" opacity="0.14" />
+      <rect x="-900" y="0" width="2700" height={RIBBON_H} fill={fill} />
+      {color === 'blue-yellow' && <rect x="-900" y={RIBBON_H / 2} width="2700" height={RIBBON_H / 2} fill="#ffd500" />}
+      <rect x="-900" y="0" width="2700" height={RIBBON_H} fill={`url(#${sheen})`} />
+      <g
+        transform={`translate(${left} ${(RIBBON_H - 52 * EMBLEM_SCALE) / 2}) scale(${EMBLEM_SCALE})`}
+        {...outline}
+        strokeWidth={4}
+      >
+        <EmblemShape k={0} color={text} opacity={1} />
+      </g>
       <text
-        x="200" y="144" textAnchor="middle" fontSize="42" fontWeight="700" fontStyle="italic"
+        x={left + emblemW + EMBLEM_GAP} y={MAIN_Y}
+        fontSize={MAIN_FONT} fontWeight="700" fontStyle="italic"
         fontFamily="Georgia, 'Times New Roman', serif" fill={text}
-        {...(color === 'blue-yellow' && { stroke: '#123f78', strokeWidth: 5, strokeLinejoin: 'round', paintOrder: 'stroke' })}
+        {...outline}
       >
         {inscription}
       </text>
@@ -67,11 +87,11 @@ function Medal() {
 function Certificate({ title }: { title: string }) {
   return (
     <g>
-      <rect x="84" y="44" width="240" height="172" rx="3" fill="#1a1a2e" opacity="0.12" />
+      <rect x="84" y="44" width="240" height="172" rx="3" fill="#1d2540" opacity="0.12" />
       <rect x="80" y="38" width="240" height="172" rx="3" fill="#ffffff" />
       <rect x="89" y="47" width="222" height="154" fill="none" stroke={GOLD} strokeWidth="5" />
       <rect x="97" y="55" width="206" height="138" fill="none" stroke={GOLD_LIGHT} strokeWidth="1.5" />
-      <text x="200" y="98" textAnchor="middle" fontSize="27" fontWeight="700" fontFamily="Georgia, 'Times New Roman', serif" fill="#1a1a2e">
+      <text x="200" y="98" textAnchor="middle" fontSize="27" fontWeight="700" fontFamily="Georgia, 'Times New Roman', serif" fill="#1d2540">
         {title}
       </text>
       <g fill="#cbd2dd">

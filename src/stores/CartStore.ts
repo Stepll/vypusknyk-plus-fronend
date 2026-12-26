@@ -1,7 +1,7 @@
 import { makeAutoObservable, reaction, runInAction, toJS } from 'mobx'
 import { getCartState, quoteItems, saveCartState } from '../api/cart'
 import type { OrderItemPayload } from '../api/orders'
-import { NamesData, countNames } from '../components/ui/NamesDrawer'
+import { countNames, type NamesData } from '../utils/names'
 
 export const NAMED_PRICE_EXTRA = 20
 

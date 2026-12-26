@@ -1,19 +1,15 @@
-import { useRef, useState, useEffect } from 'react'
-import { Link } from 'react-router-dom'
-import {
-  motion,
-  useScroll,
-  useTransform,
-  AnimatePresence,
-  useMotionValueEvent,
-} from 'framer-motion'
+import { useState, useEffect } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 import { Button } from 'antd'
-import RibbonPreview, { ColorVariant } from '../../components/ui/RibbonPreview'
-import AnimatedSection from '../../components/ui/AnimatedSection'
+import RibbonEditorPreview, { type RibbonEditorPreviewProps } from '../../components/ui/RibbonEditorPreview'
+import LinedTextarea from '../../components/ui/LinedTextarea'
 import CountUp from '../../components/ui/CountUp'
-import TiltCard from '../../components/ui/TiltCard'
 import { getPageContent, pageContentPath } from '../../api/page-content'
 import { initialData } from '../../ssr/initialData'
+import { GRADUATION_YEAR } from '../../constants/graduation'
+import { NAMED_RIBBON_FROM } from '../../constants/ribbonPrice'
+import { splitNames } from '../../utils/names'
+import { plural } from '../../utils/plural'
 import './Home.css'
 
 // ─── CMS Types ───────────────────────────────────────────────────────────────
@@ -26,8 +22,6 @@ interface HomeContent {
   banner: { title: string; subtitle: string; buttonText: string }
   testimonials: { sectionLabel: string; sectionTitle: string; items: { name: string; role: string; text: string }[] }
 }
-
-const GALLERY_COLORS = ['#f5f5f5', '#1a56a0', '#ff6b5b', '#1e3a8a', '#c9a84c', '#e8e8e8']
 
 const DEFAULT: HomeContent = {
   hero: {
@@ -80,204 +74,95 @@ const DEFAULT: HomeContent = {
   },
 }
 
-// ─── Scroll ribbon scene ──────────────────────────────────────────────────────
+// ─── Class list ───────────────────────────────────────────────────────────────
 
-const SCROLL_NAMES = [
-  'Олена Петренко', 'Максим Коваленко', 'Вікторія Шевченко', 'Андрій Мельник',
-  'Софія Бондаренко', 'Дмитро Ткаченко', 'Юлія Василенко', 'Богдан Гончаренко',
-]
-const SCROLL_VARIANTS: ColorVariant[] = ['coral', 'blue-yellow', 'white', 'gold']
+type RibbonLook = Pick<RibbonEditorPreviewProps, 'color' | 'fill' | 'textColor' | 'extraTextColor'>
 
-interface Step { at: number; nameIdx?: number; colorIdx?: number; emblemIdx?: number }
-const STEPS: Step[] = [
-  { at: 0.22, nameIdx: 0 }, { at: 0.30, colorIdx: 1 }, { at: 0.37, nameIdx: 1 },
-  { at: 0.43, emblemIdx: 1 }, { at: 0.49, nameIdx: 2 }, { at: 0.55, colorIdx: 2 },
-  { at: 0.60, nameIdx: 3 }, { at: 0.66, emblemIdx: 2 }, { at: 0.71, colorIdx: 3 },
-  { at: 0.76, nameIdx: 4 }, { at: 0.81, emblemIdx: 3 }, { at: 0.86, nameIdx: 5 },
+const SAMPLE_NAMES = ['Марія Іваненко', 'Максим Коваленко', 'Вікторія Шевченко', 'Андрій Мельник', 'Олена Петренко']
+
+const LIST_LOOKS: RibbonLook[] = [
+  { color: 'blue' },
+  { color: 'burgundy', textColor: 'gold', extraTextColor: 'yellow' },
+  { color: 'red' },
+  { color: 'blue', textColor: 'gold', extraTextColor: 'yellow' },
+  { color: 'burgundy' },
 ]
 
-const SHAPE_H = 4800
-const SHAPE_W = 420
+/** Names typed here become ribbons at once and go on to the constructor */
+function ClassListOrder({ buttons }: { buttons: HomeContent['hero'] }) {
+  const [list, setList] = useState('')
+  const navigate = useNavigate()
 
-function buildLeftPath(): string {
-  const BASE = 260
-  const segs: string[] = []
-  for (let y = 0; y <= SHAPE_H; y += 8) {
-    const grow = BASE * (1 - Math.exp(-y / 230))
-    const wave = 90 * Math.sin(y / 190) + 55 * Math.sin(y / 120 + 1.4) + 35 * Math.sin(y / 76 + 2.9) + 20 * Math.sin(y / 44 + 0.8)
-    const x = Math.max(0, grow + wave)
-    segs.push(`L ${x.toFixed(1)},${y}`)
-  }
-  const rightEdge = [...segs].reverse().join(' ')
-  return `M 0,0 L 0,${SHAPE_H} ${segs[segs.length - 1]} ${rightEdge} Z`
-}
+  const names = splitNames(list)
+  const shown = (names.length > 0 ? names : SAMPLE_NAMES).slice(0, LIST_LOOKS.length)
+  const hidden = names.length - shown.length
 
-function buildRightPath(): string {
-  const BASE = 250
-  const segs: string[] = []
-  for (let y = 0; y <= SHAPE_H; y += 8) {
-    const grow = BASE * (1 - Math.exp(-y / 270))
-    const wave = 80 * Math.sin(y / 205 + 0.7) + 50 * Math.sin(y / 126 + 2.2) + 38 * Math.sin(y / 70 + 1.6) + 22 * Math.sin(y / 50 + 3.5)
-    const x = SHAPE_W - Math.max(0, grow + wave)
-    segs.push(`L ${x.toFixed(1)},${y}`)
-  }
-  const rightEdge = [...segs].reverse().join(' ')
-  return `M ${SHAPE_W},0 L ${SHAPE_W},${SHAPE_H} ${segs[segs.length - 1]} ${rightEdge} Z`
-}
-
-const LEFT_PATH  = buildLeftPath()
-const RIGHT_PATH = buildRightPath()
-
-function StepsProgressLine() {
-  const ref = useRef<HTMLDivElement>(null)
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end center'] })
-  const scaleX = useTransform(scrollYProgress, [0, 1], [0, 1])
   return (
-    <div ref={ref} className="steps-line-wrap">
-      <div className="steps-line-track">
-        <motion.div className="steps-line-fill" style={{ scaleX }} />
+    <div className="class-order">
+      <div className="class-order__sheet paper taped">
+        <label className="class-order__label" htmlFor="home-class-list">
+          Напишіть список класу, кожне ім&apos;я з нового рядка
+        </label>
+        <LinedTextarea
+          id="home-class-list"
+          value={list}
+          onChange={setList}
+          placeholder={SAMPLE_NAMES.join('\n')}
+          minRows={7}
+          maxRows={12}
+        />
+        <div className="class-order__total">
+          <p aria-live="polite">
+            <span className="class-order__sum">від {NAMED_RIBBON_FROM * Math.max(names.length, 1)} грн</span>
+            {names.length > 0
+              ? `за ${names.length} ${plural(names.length, ['іменну стрічку', 'іменні стрічки', 'іменних стрічок'])}`
+              : 'за іменну стрічку'}
+          </p>
+          <Button
+            type="primary"
+            className="notebook-btn"
+            onClick={() => navigate('/constructor/ribbon', { state: { names: names.join('\n') } })}
+          >
+            Обрати дизайн
+          </Button>
+        </div>
       </div>
-    </div>
-  )
-}
 
-interface SceneProps { hero: HomeContent['hero'] }
-
-function ScrollRibbonScene({ hero }: SceneProps) {
-  const containerRef = useRef<HTMLDivElement>(null)
-  const textRef = useRef<HTMLDivElement>(null)
-  const scrollHintRef = useRef<HTMLDivElement>(null)
-
-  const { scrollYProgress } = useScroll({ target: containerRef, offset: ['start start', 'end end'] })
-
-  const ribbonY = useTransform(scrollYProgress, [0, 0.18], [200, -60])
-  // The ribbon grows, but never past the screen edges
-  const ribbonScale = useTransform(scrollYProgress, (v) => {
-    const t = Math.min(Math.max((v - 0.04) / 0.14, 0), 1)
-    if (t === 0) return 1
-    const maxScale = Math.min(Math.max((window.innerWidth - 48) / 700, 1), 1.55)
-    return 1 + (maxScale - 1) * t
-  })
-  const circleY1 = useTransform(scrollYProgress, [0, 1], ['0vh', '-65vh'])
-  const circleY2 = useTransform(scrollYProgress, [0, 1], ['0vh', '-90vh'])
-  const circleY3 = useTransform(scrollYProgress, [0, 1], ['0vh', '-55vh'])
-  const circleY4 = useTransform(scrollYProgress, [0, 1], ['0vh', '-75vh'])
-  const shapeY       = useTransform(scrollYProgress, [0, 1], ['50vh', '-310vh'])
-  const shapeOpacity = useTransform(scrollYProgress, [0, 0.05, 0.88, 1.0], [0, 1, 1, 0])
-  const phaseLabelOpacity = useTransform(scrollYProgress, [0.20, 0.25], [0, 1])
-
-  const [currentName, setCurrentName] = useState("Ваше ім'я")
-  const [currentVariant, setCurrentVariant] = useState<ColorVariant>('coral')
-  const [emblemKey, setEmblemKey] = useState(0)
-  const [phaseLabel, setPhaseLabel] = useState('')
-
-  useMotionValueEvent(scrollYProgress, 'change', (v) => {
-    const tOpacity = Math.max(0, 1 - v / 0.06)
-    const tY = -80 * Math.min(v / 0.06, 1)
-    if (textRef.current) {
-      textRef.current.style.opacity = String(tOpacity)
-      textRef.current.style.transform = `translateY(${tY}px)`
-    }
-    if (scrollHintRef.current) {
-      scrollHintRef.current.style.opacity = String(Math.max(0, 1 - v / 0.04))
-    }
-
-    let name = "Ваше ім'я"
-    let colorIdx = 0
-    let emblem = 0
-    let label = ''
-
-    for (const step of STEPS) {
-      if (v >= step.at) {
-        if (step.nameIdx  !== undefined) name     = SCROLL_NAMES[step.nameIdx]
-        if (step.colorIdx !== undefined) colorIdx = step.colorIdx
-        if (step.emblemIdx !== undefined) emblem  = step.emblemIdx
-      }
-    }
-
-    const lastStep = [...STEPS].reverse().find((s) => v >= s.at)
-    if (lastStep) {
-      if (lastStep.nameIdx !== undefined) label = "Будь-яке ім'я"
-      else if (lastStep.colorIdx !== undefined) label = 'Будь-який колір'
-      else if (lastStep.emblemIdx !== undefined) label = 'Будь-яка емблема'
-    }
-
-    setCurrentName(name)
-    setCurrentVariant(SCROLL_VARIANTS[colorIdx])
-    setEmblemKey(emblem)
-    setPhaseLabel(label)
-  })
-
-  return (
-    <div className="scroll-scene" ref={containerRef}>
-      <div className="scroll-scene__sticky">
-        <div className="scroll-scene__bg">
-          <div className="scroll-scene__blob scroll-scene__blob--pink" />
-          <div className="scroll-scene__blob scroll-scene__blob--indigo" />
-          <div className="scroll-scene__blob scroll-scene__blob--center" />
-        </div>
-
-        <motion.div className="scroll-scene__circle scroll-scene__circle--1" style={{ y: circleY1 }} />
-        <motion.div className="scroll-scene__circle scroll-scene__circle--2" style={{ y: circleY2 }} />
-        <motion.div className="scroll-scene__circle scroll-scene__circle--3" style={{ y: circleY3 }} />
-        <motion.div className="scroll-scene__circle scroll-scene__circle--4" style={{ y: circleY4 }} />
-
-        <motion.div className="scroll-scene__shapes" style={{ y: shapeY, opacity: shapeOpacity }}>
-          <svg className="scroll-scene__shape-svg scroll-scene__shape-svg--left" viewBox={`0 0 ${SHAPE_W} ${SHAPE_H}`} preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
-            <path d={LEFT_PATH} />
-          </svg>
-          <svg className="scroll-scene__shape-svg scroll-scene__shape-svg--right" viewBox={`0 0 ${SHAPE_W} ${SHAPE_H}`} preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
-            <path d={RIGHT_PATH} />
-          </svg>
-        </motion.div>
-
-        <div ref={textRef} className="scroll-scene__text">
-          <motion.h1 className="scroll-scene__title" initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35, delay: 0.05 }}>
-            {hero.title}
-            <span className="scroll-scene__title-accent">{hero.titleAccent}</span>
-          </motion.h1>
-
-          <motion.p className="scroll-scene__subtitle" initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35, delay: 0.15 }}>
-            {hero.subtitle}
-          </motion.p>
-
-          <motion.div className="scroll-scene__actions" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, delay: 0.25 }}>
-            <Link to="/catalog">
-              <Button className="scroll-scene__btn-primary">{hero.button1Text}</Button>
-            </Link>
-            <Link to="/constructor">
-              <Button className="scroll-scene__btn-secondary">{hero.button2Text}</Button>
-            </Link>
-          </motion.div>
-        </div>
-
-        <motion.div className="scroll-scene__ribbon-outer" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.4, delay: 0.3 }}>
-          <motion.div className="scroll-scene__ribbon-inner" style={{ y: ribbonY, scale: ribbonScale }}>
-            <RibbonPreview name={currentName} variant={currentVariant} emblemKey={emblemKey} />
-          </motion.div>
-        </motion.div>
-
-        <motion.div className="scroll-scene__phase-label" style={{ opacity: phaseLabelOpacity }}>
-          <AnimatePresence mode="wait">
-            {phaseLabel && (
-              <motion.span key={phaseLabel} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.15 }}>
-                {phaseLabel}
-              </motion.span>
-            )}
-          </AnimatePresence>
-        </motion.div>
-
-        <div ref={scrollHintRef} className="scroll-scene__scroll-hint">
-          <motion.div animate={{ y: [0, 10, 0] }} transition={{ repeat: Infinity, duration: 1.5 }}>
-            <div className="scroll-hint__mouse"><div className="scroll-hint__dot" /></div>
-          </motion.div>
+      <div className="class-order__ribbons">
+        {shown.map((name, i) => (
+          <div key={i} className="class-order__ribbon">
+            <RibbonEditorPreview
+              {...LIST_LOOKS[i]}
+              mainText={`Випуск ${GRADUATION_YEAR}`}
+              names={[name]}
+              className="11-А"
+              school="Ліцей №42"
+              tight
+            />
+          </div>
+        ))}
+        {hidden > 0 && (
+          <p className="class-order__more">і ще {hidden} {plural(hidden, ['стрічка', 'стрічки', 'стрічок'])}</p>
+        )}
+        <div className="class-order__links">
+          <Link to="/catalog">{buttons.button1Text}</Link>
+          <Link to="/constructor">{buttons.button2Text}</Link>
         </div>
       </div>
     </div>
   )
 }
 
-const TESTIMONIAL_DIRECTIONS = ['left', 'up', 'right'] as const
+// ─── Gallery ──────────────────────────────────────────────────────────────────
+
+const GALLERY_LOOKS: RibbonLook[] = [
+  { color: 'white', textColor: 'gold' },
+  { color: 'blue-yellow' },
+  { fill: '#ff6b5b' },
+  { color: 'blue', textColor: 'gold' },
+  { color: 'gold', textColor: 'black' },
+  { color: 'white', textColor: 'black' },
+]
 
 // ─── Home ─────────────────────────────────────────────────────────────────────
 
@@ -293,121 +178,87 @@ export default function Home() {
   return (
     <div className="home">
 
-      <ScrollRibbonScene hero={hero} />
-
-      {/* ── Stats ── */}
-      <section className="stats">
+      <section className="home-hero">
         <div className="container">
-          <div className="stats__grid">
-            {stats.map((stat, i) => (
-              <AnimatedSection key={stat.label} delay={i * 0.15} direction="up">
-                <div className="stat-card">
-                  <div className="stat-card__value">
-                    <CountUp to={stat.value} suffix={stat.suffix} />
-                  </div>
-                  <div className="stat-card__label">{stat.label}</div>
+          <h1 className="home-hero__title">{hero.title} {hero.titleAccent}</h1>
+          <p className="home-hero__subtitle">{hero.subtitle}</p>
+          <ClassListOrder buttons={hero} />
+        </div>
+      </section>
+
+      <section className="home-gallery">
+        <div className="container">
+          <h2 className="hand-title">{gallery.sectionTitle}</h2>
+          <p className="home-lead">{gallery.sectionLabel}</p>
+          <div className="home-gallery__grid">
+            {gallery.items.map((item, i) => (
+              <figure key={i} className="home-gallery__card paper taped">
+                <div className="home-gallery__picture">
+                  {item.imageUrl
+                    ? <img src={item.imageUrl} alt={item.label} loading="lazy" />
+                    : <RibbonEditorPreview {...(GALLERY_LOOKS[i] ?? {})} tight />}
                 </div>
-              </AnimatedSection>
+                <figcaption>{item.label}</figcaption>
+              </figure>
             ))}
           </div>
         </div>
       </section>
 
-      {/* ── How it works ── */}
-      <section className="how-it-works">
+      <section className="home-steps">
         <div className="container">
-          <AnimatedSection className="text-center">
-            <p className="section-label">{howItWorks.sectionLabel}</p>
-            <h2 className="section-title">{howItWorks.sectionTitle}</h2>
-          </AnimatedSection>
-
-          <div className="steps__grid">
-            {howItWorks.steps.map((item, i) => {
-              const direction = i === 0 ? 'left' : i === 3 ? 'right' : 'up'
-              return (
-                <AnimatedSection key={item.step} delay={i * 0.15} direction={direction}>
-                  <div className="step">
-                    <div className="step__number">{item.step}</div>
-                    <h3 className="step__title">{item.title}</h3>
-                    <p className="step__desc">{item.desc}</p>
-                  </div>
-                </AnimatedSection>
-              )
-            })}
-          </div>
-
-          <StepsProgressLine />
+          <h2 className="hand-title">{howItWorks.sectionTitle}</h2>
+          <p className="home-lead">{howItWorks.sectionLabel}</p>
+          <ol className="home-steps__grid">
+            {howItWorks.steps.map((item, i) => (
+              <li key={i} className="home-step">
+                <span className="home-step__number" aria-hidden="true">{i + 1}</span>
+                <h3 className="home-step__title">{item.title}</h3>
+                <p>{item.desc}</p>
+              </li>
+            ))}
+          </ol>
         </div>
       </section>
 
-      {/* ── Gallery ── */}
-      <section className="gallery">
-        <div className="container">
-          <AnimatedSection className="text-center">
-            <p className="section-label">{gallery.sectionLabel}</p>
-            <h2 className="section-title">{gallery.sectionTitle}</h2>
-          </AnimatedSection>
-
-          <div className="gallery__grid">
-            {gallery.items.map((item, i) => {
-              const isEvenRow = Math.floor(i / 3) % 2 === 0
-              return (
-                <AnimatedSection key={i} delay={i * 0.08} direction={isEvenRow ? 'up' : 'down'}>
-                  <TiltCard>
-                    {item.imageUrl ? (
-                      <div className="gallery-card" style={{ padding: 0, overflow: 'hidden' }}>
-                        <img src={item.imageUrl} alt={item.label} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                        <span className="gallery-card__label">{item.label}</span>
-                      </div>
-                    ) : (
-                      <div className="gallery-card" style={{ background: GALLERY_COLORS[i] ?? '#f0f0f0' }}>
-                        <div className="gallery-card__ribbon-line" />
-                        <span className="gallery-card__label">{item.label}</span>
-                      </div>
-                    )}
-                  </TiltCard>
-                </AnimatedSection>
-              )
-            })}
-          </div>
-        </div>
+      <section className="home-stats">
+        <dl className="container home-stats__grid">
+          {stats.map(stat => (
+            <div key={stat.label} className="home-stat">
+              <dd><CountUp to={stat.value} suffix={stat.suffix} /></dd>
+              <dt>{stat.label}</dt>
+            </div>
+          ))}
+        </dl>
       </section>
 
-      {/* ── Banner ── */}
-      <section className="banner">
+      <section className="home-notes">
         <div className="container">
-          <AnimatedSection direction="fade">
-            <h2 className="banner__title">{banner.title}</h2>
-            <p className="banner__subtitle">{banner.subtitle}</p>
-            <motion.div initial={{ scale: 0.95, opacity: 0 }} whileInView={{ scale: 1, opacity: 1 }} viewport={{ once: true }} transition={{ duration: 0.4, delay: 0.2 }} whileTap={{ scale: 0.97 }}>
-              <Link to="/catalog">
-                <Button className="banner__btn">{banner.buttonText}</Button>
-              </Link>
-            </motion.div>
-          </AnimatedSection>
-        </div>
-      </section>
-
-      {/* ── Testimonials ── */}
-      <section className="testimonials">
-        <div className="container">
-          <AnimatedSection className="text-center">
-            <p className="section-label">{testimonials.sectionLabel}</p>
-            <h2 className="section-title">{testimonials.sectionTitle}</h2>
-          </AnimatedSection>
-
-          <div className="testimonials__grid">
-            {testimonials.items.map((t, i) => (
-              <AnimatedSection key={t.name} delay={i * 0.1} direction={TESTIMONIAL_DIRECTIONS[i % 3]}>
-                <div className="testimonial-card">
-                  <div className="testimonial-card__quote">"</div>
-                  <p className="testimonial-card__text">{t.text}</p>
-                  <p className="testimonial-card__name">{t.name}</p>
-                  <p className="testimonial-card__role">{t.role}</p>
-                </div>
-              </AnimatedSection>
+          <h2 className="hand-title">{testimonials.sectionTitle}</h2>
+          <p className="home-lead">{testimonials.sectionLabel}</p>
+          <div className="home-notes__grid">
+            {testimonials.items.map(t => (
+              <blockquote key={t.name} className="home-note paper taped">
+                <p className="home-note__text">{t.text}</p>
+                <footer>
+                  <strong>{t.name}</strong>
+                  <span>{t.role}</span>
+                </footer>
+              </blockquote>
             ))}
           </div>
+        </div>
+      </section>
+
+      <section className="home-banner">
+        <div className="container home-banner__inner">
+          <div>
+            <h2 className="hand-title">{banner.title}</h2>
+            <p>{banner.subtitle}</p>
+          </div>
+          <Link to="/constructor/ribbon">
+            <Button type="primary" className="notebook-btn">{banner.buttonText}</Button>
+          </Link>
         </div>
       </section>
 

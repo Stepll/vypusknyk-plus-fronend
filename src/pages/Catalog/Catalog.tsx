@@ -11,7 +11,8 @@ import { getPageContent, pageContentPath } from '../../api/page-content'
 import { initialData } from '../../ssr/initialData'
 import { productColor } from '../../utils/productColor'
 import ProductPicture from '../../components/ui/ProductPicture'
-import { GRADUATION_YEAR } from '../../constants/graduation'
+import RibbonEditorPreview from '../../components/ui/RibbonEditorPreview'
+import { plural } from '../../utils/plural'
 import './Catalog.css'
 
 interface CatalogPromo { label: string; title: string; desc: string; buttonText: string; hint: string }
@@ -35,7 +36,7 @@ const COLOR_HEX: Record<string, string> = {
   gold: '#c9a84c',
   red: '#e53935',
   green: '#43a047',
-  purple: '#7c3aed',
+  purple: '#6d28d9',
   black: '#222222',
 }
 
@@ -48,40 +49,7 @@ const SORT_OPTIONS: { value: SortOption; label: string }[] = [
 
 const ALL_COLORS: RibbonColor[] = ['coral', 'blue-yellow', 'white', 'gold', 'red', 'green', 'purple', 'black']
 
-const PROMO_NAMES = [
-  'Марія Іваненко',
-  'Олена Петренко',
-  'Максим Коваленко',
-  'Вікторія Шевченко',
-  'Андрій Мельник',
-  'Богдан Гончаренко',
-  'Анастасія Лисенко',
-  'Дмитро Ткаченко',
-]
-
-function CyclingName() {
-  const [index, setIndex] = useState(0)
-
-  useEffect(() => {
-    const id = setInterval(() => setIndex(i => (i + 1) % PROMO_NAMES.length), 2000)
-    return () => clearInterval(id)
-  }, [])
-
-  return (
-    <AnimatePresence mode="wait">
-      <motion.span
-        key={index}
-        className="ribbon-demo__name"
-        initial={{ opacity: 0, y: 8 }}
-        animate={{ opacity: 1, y: 0 }}
-        exit={{ opacity: 0, y: -8 }}
-        transition={{ duration: 0.3 }}
-      >
-        {PROMO_NAMES[index]}
-      </motion.span>
-    </AnimatePresence>
-  )
-}
+const PROMO_NAMES = ['Марія Іваненко', 'Олена Петренко', 'Максим Коваленко', 'Вікторія Шевченко', 'Андрій Мельник']
 
 const toProducts = (res?: PagedResponse<ProductResponse>): Product[] =>
   (res?.items ?? []).map(p => ({ ...p, color: productColor(p) }))
@@ -155,38 +123,9 @@ export default function Catalog() {
   return (
     <div className="catalog-page">
 
-      {/* ── Constructor promo ── */}
-      <section className="constructor-promo">
-        <div className="catalog-container">
-          <div className="constructor-promo__inner">
-            <div className="constructor-promo__text">
-              <span className="constructor-promo__label">{promo.label}</span>
-              <h1 className="constructor-promo__title">{promo.title}</h1>
-              <p className="constructor-promo__desc">{promo.desc}</p>
-              <div className="constructor-promo__actions">
-                <Link to="/constructor">
-                  <Button className="constructor-promo__btn-primary">{promo.buttonText}</Button>
-                </Link>
-                <span className="constructor-promo__hint">{promo.hint}</span>
-              </div>
-            </div>
-            <div className="constructor-promo__preview">
-              <div className="constructor-promo__ribbon-demo">
-                <div className="ribbon-demo__stripe ribbon-demo__stripe--1" />
-                <div className="ribbon-demo__stripe ribbon-demo__stripe--2" />
-                <div className="ribbon-demo__stripe ribbon-demo__stripe--3" />
-                <div className="ribbon-demo__text-block">
-                  <div className="ribbon-demo__name-wrap">
-                    <CyclingName />
-                  </div>
-                  <span className="ribbon-demo__title">Випускник {GRADUATION_YEAR}</span>
-                  <span className="ribbon-demo__sub">11-А клас · Ліцей №42</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+      <header className="catalog-container catalog-head">
+        <h1 className="hand-title">Каталог</h1>
+      </header>
       <PeakSeasonBanner />
 
       {/* ── Catalog body ── */}
@@ -229,6 +168,8 @@ export default function Catalog() {
                   className={`color-chip ${activeColors.includes(color) ? 'color-chip--active' : ''}`}
                   style={{ background: COLOR_HEX[color] }}
                   title={COLOR_LABELS[color]}
+                  aria-label={COLOR_LABELS[color]}
+                  aria-pressed={activeColors.includes(color)}
                   onClick={() => toggleColor(color)}
                 />
               ))}
@@ -255,7 +196,7 @@ export default function Catalog() {
             <span className="catalog-toolbar__count">
               {loading
                 ? 'Завантаження...'
-                : `${filtered.length} товар${filtered.length === 1 ? '' : filtered.length < 5 ? 'и' : 'ів'}`
+                : `${filtered.length} ${plural(filtered.length, ['товар', 'товари', 'товарів'])}`
               }
             </span>
             <Select
@@ -320,7 +261,7 @@ export default function Catalog() {
                     animate={{ opacity: 1, scale: 1 }}
                     exit={{ opacity: 0, scale: 0.95 }}
                     transition={{ duration: 0.2 }}
-                    className="product-card"
+                    className="product-card paper taped"
                   >
                     <Link to={`/catalog/${product.id}`} className="product-card__link">
                       {/* Photo area */}
@@ -356,6 +297,28 @@ export default function Catalog() {
           )}
         </div>
       </div>
+
+      {/* ── Constructor promo ── */}
+      <section className="constructor-promo">
+        <div className="catalog-container">
+          <div className="constructor-promo__inner">
+            <div className="constructor-promo__text">
+              <span className="constructor-promo__label">{promo.label}</span>
+              <h2 className="constructor-promo__title">{promo.title}</h2>
+              <p className="constructor-promo__desc">{promo.desc}</p>
+              <div className="constructor-promo__actions">
+                <Link to="/constructor">
+                  <Button className="constructor-promo__btn-primary">{promo.buttonText}</Button>
+                </Link>
+                <span className="constructor-promo__hint">{promo.hint}</span>
+              </div>
+            </div>
+            <div className="constructor-promo__preview">
+              <RibbonEditorPreview color="blue" names={PROMO_NAMES} className="11-А" school="Ліцей №42" tight />
+            </div>
+          </div>
+        </div>
+      </section>
     </div>
   )
 }

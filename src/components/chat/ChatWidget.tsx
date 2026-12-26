@@ -57,9 +57,9 @@ const ChatWidget = observer(() => {
           style={{
             position: 'fixed', bottom: 24, right: 24, zIndex: 1000,
             width: 52, height: 52, borderRadius: '50%',
-            background: 'linear-gradient(135deg, #e91e8c 0%, #c2185b 100%)',
+            background: 'var(--ink)',
             border: 'none', cursor: 'pointer',
-            boxShadow: '0 4px 16px rgba(233,30,140,0.4)',
+            boxShadow: '0 6px 16px rgba(29,37,64,0.35)',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
           }}
         >
@@ -85,7 +85,7 @@ const ChatWidget = observer(() => {
         <div style={{
           position: 'fixed', bottom: 24, right: 24, zIndex: 1000,
           width: 340, height: 480,
-          background: '#fff', borderRadius: 16,
+          background: '#fff', borderRadius: 8,
           boxShadow: '0 8px 40px rgba(0,0,0,0.18)',
           display: 'flex', flexDirection: 'column',
           overflow: 'hidden',
@@ -93,7 +93,7 @@ const ChatWidget = observer(() => {
           {/* Header */}
           <div style={{
             padding: '12px 16px',
-            background: 'linear-gradient(135deg, #e91e8c 0%, #c2185b 100%)',
+            background: 'var(--ink)',
             display: 'flex', alignItems: 'center', justifyContent: 'space-between',
             flexShrink: 0,
           }}>
@@ -129,7 +129,7 @@ const ChatWidget = observer(() => {
           <div style={{ flex: 1, overflowY: 'auto', padding: '12px 14px' }}>
             {chat.messages.length === 0 && (
               <div style={{
-                textAlign: 'center', color: '#bfbfbf', fontSize: 13,
+                textAlign: 'center', color: 'var(--muted)', fontSize: 13,
                 marginTop: 40, padding: '0 20px',
               }}>
                 Вітаємо! Як ми можемо вам допомогти?
@@ -148,9 +148,9 @@ const ChatWidget = observer(() => {
                     padding: '8px 12px',
                     borderRadius: isUser ? '16px 16px 4px 16px' : '16px 16px 16px 4px',
                     background: isUser
-                      ? 'linear-gradient(135deg, #e91e8c 0%, #c2185b 100%)'
-                      : '#f5f5f5',
-                    color: isUser ? '#fff' : '#262626',
+                      ? 'var(--ink)'
+                      : 'var(--soft)',
+                    color: isUser ? '#fff' : 'var(--text)',
                     fontSize: 13, lineHeight: 1.5,
                   }}>
                     <div>{msg.text}</div>
@@ -186,7 +186,7 @@ const ChatWidget = observer(() => {
               maxLength={2000}
               placeholder="Написати повідомлення..."
               style={{
-                flex: 1, border: '1px solid #e8e8e8', borderRadius: 20,
+                flex: 1, border: '1px solid var(--line-strong)', borderRadius: 20,
                 padding: '7px 14px', fontSize: 13, outline: 'none',
                 fontFamily: 'inherit',
               }}
@@ -198,14 +198,14 @@ const ChatWidget = observer(() => {
               style={{
                 width: 36, height: 36, borderRadius: '50%', border: 'none',
                 background: canSend
-                  ? 'linear-gradient(135deg, #e91e8c 0%, #c2185b 100%)'
+                  ? 'var(--ink)'
                   : '#f0f0f0',
                 cursor: canSend ? 'pointer' : 'default',
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
                 flexShrink: 0,
               }}
             >
-              <svg width="16" height="16" fill={canSend ? 'white' : '#bfbfbf'} viewBox="0 0 24 24">
+              <svg width="16" height="16" fill={canSend ? 'white' : 'var(--muted)'} viewBox="0 0 24 24">
                 <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
               </svg>
             </button>

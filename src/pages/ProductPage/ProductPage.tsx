@@ -7,15 +7,16 @@ import { Product } from '../../types/product'
 import { getProduct, getProducts, productPath, productsPath } from '../../api/products'
 import type { PagedResponse, ProductResponse } from '../../api/types'
 import { initialData } from '../../ssr/initialData'
-import NamesDrawer, { NamesData, countNames } from '../../components/ui/NamesDrawer'
+import NamesDrawer from '../../components/ui/NamesDrawer'
+import { countNames, type NamesData } from '../../utils/names'
 import { useRootStore } from '../../stores/RootStore'
 import { freeDeliveryFrom, productionDays } from '../../utils/shopTerms'
 import { productColor } from '../../utils/productColor'
 import ProductPicture from '../../components/ui/ProductPicture'
 import { usePageMeta } from '../../hooks/usePageMeta'
+import { NAMED_PRICE_EXTRA } from '../../stores/CartStore'
 import './ProductPage.css'
 
-const NAMED_PRICE_EXTRA = 20
 
 const CATEGORY_SPECS: Record<string, { label: string; value: string }[]> = {
   'Стрічки': [

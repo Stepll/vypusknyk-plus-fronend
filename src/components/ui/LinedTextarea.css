@@ -1,0 +1,38 @@
+/* A ruled notebook page with a red margin. One line of the page is one line of text */
+.lined-textarea {
+  --rule: 36px;
+  --margin: 44px;
+
+  display: block;
+  width: 100%;
+  padding: 0 14px 0 calc(var(--margin) + 14px);
+  border: none;
+  border-radius: 0;
+  resize: none;
+  font-family: var(--font-hand);
+  font-size: 27px;
+  font-weight: 600;
+  line-height: var(--rule);
+  color: var(--ink);
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(
+      90deg,
+      transparent var(--margin),
+      var(--red) var(--margin),
+      var(--red) calc(var(--margin) + 2px),
+      transparent calc(var(--margin) + 2px)
+    ),
+    repeating-linear-gradient(transparent 0 calc(var(--rule) - 2px), var(--line) calc(var(--rule) - 2px) var(--rule));
+  background-attachment: local;
+}
+
+.lined-textarea::placeholder {
+  color: var(--muted);
+  opacity: 0.75;
+}
+
+.lined-textarea:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 0;
+}

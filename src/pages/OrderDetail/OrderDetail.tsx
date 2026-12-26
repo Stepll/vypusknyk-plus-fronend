@@ -14,13 +14,13 @@ function formatDate(iso: string): string {
 function OrderProgress({ status, statuses }: { status: string; statuses: OrderStatusResponse[] }) {
   const current = statuses.find(s => s.name === status)
   const activeStep = current?.sortOrder ?? 0
-  const color = current?.color ?? '#e5e7eb'
+  const color = current?.color ?? '#cfdcee'
 
   return (
     <div className="od-progress">
       {statusSteps(statuses, status).map((s, i) => {
         const isActive = s.sortOrder <= activeStep
-        const dotColor = isActive ? color : '#e5e7eb'
+        const dotColor = isActive ? color : '#cfdcee'
         return (
           <div key={s.id} className="od-progress__step">
             {i > 0 && (
@@ -31,10 +31,10 @@ function OrderProgress({ status, statuses }: { status: string; statuses: OrderSt
                 className="od-progress__dot"
                 style={isActive
                   ? { background: dotColor, boxShadow: `0 0 0 3px ${dotColor}33` }
-                  : { background: '#e5e7eb' }
+                  : { background: '#cfdcee' }
                 }
               />
-              <span className="od-progress__label" style={{ color: isActive ? color : '#9ca3af' }}>
+              <span className="od-progress__label" style={{ color: isActive ? color : 'var(--muted)' }}>
                 {s.name}
               </span>
             </div>

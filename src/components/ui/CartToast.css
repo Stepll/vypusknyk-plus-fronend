@@ -15,12 +15,12 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  background: #ffffff;
-  color: #1a1a2e;
+  background: var(--paper);
+  color: var(--text);
   padding: 12px 18px 12px 14px;
-  border-radius: 999px;
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.18);
-  font-size: 14px;
+  border-radius: 6px;
+  box-shadow: var(--shadow-lift);
+  font-size: 15px;
   font-weight: 600;
   pointer-events: all;
   animation: cart-toast-in 0.25s ease;
@@ -60,7 +60,7 @@
 .cart-toast__close {
   background: none;
   border: none;
-  color: #9ca3af;
+  color: var(--muted);
   font-size: 18px;
   line-height: 1;
   cursor: pointer;
@@ -73,5 +73,5 @@
 }
 
 .cart-toast__close:hover {
-  color: #1a1a2e;
+  color: var(--text);
 }

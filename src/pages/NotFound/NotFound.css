@@ -1,6 +1,6 @@
 .nf-page {
   min-height: 100vh;
-  background: linear-gradient(135deg, #1a1a2e 0%, #2d1b4e 60%, #1a1a2e 100%);
+  background: transparent;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -39,16 +39,17 @@
 /* ── Text ────────────────────────────────────────────────────────────────── */
 
 .nf-title {
-  font-size: 26px;
-  font-weight: 800;
-  color: #ffffff;
+  font-family: var(--font-hand);
+  font-size: 34px;
+  font-weight: 700;
+  color: var(--ink);
   margin: 0;
-  letter-spacing: -0.4px;
+  line-height: 1.05;
 }
 
 .nf-subtitle {
   font-size: 16px;
-  color: rgba(255, 255, 255, 0.55);
+  color: var(--muted);
   margin: 0;
   line-height: 1.6;
 }
@@ -57,21 +58,23 @@
 
 .nf-btn {
   height: 46px !important;
-  border-radius: 999px !important;
-  font-size: 15px !important;
+  border-radius: 6px !important;
+  font-size: 16px !important;
   font-weight: 700 !important;
   padding: 0 32px !important;
-  background: #e91e8c !important;
-  border-color: #e91e8c !important;
+  background: var(--ink) !important;
+  border-color: var(--ink) !important;
 }
 
 .nf-btn:hover {
-  background: #c2185b !important;
-  border-color: #c2185b !important;
+  background: var(--ink-dark) !important;
+  border-color: var(--ink) !important;
 }
 
 @media (max-width: 480px) {
   .nf-title {
-    font-size: 20px;
+    font-family: var(--font-hand);
+    font-size: 26px;
+    line-height: 1.05;
   }
 }

@@ -32,18 +32,18 @@ export default function CertificateNamesDrawer({ open, onClose, data, onChange }
       placement="right"
       open={open}
       onClose={onClose}
-      width={440}
+      size={440}
     >
       <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-        <p style={{ margin: 0, fontSize: 14, color: '#6b7280', lineHeight: 1.6 }}>
+        <p style={{ margin: 0, fontSize: 14, color: 'var(--muted)', lineHeight: 1.6 }}>
           Вкажіть імена отримувачів — кожне з нового рядка. Ім'я відображатиметься у центрі грамоти.
           Кількість грамот дорівнюватиме кількості імен.
         </p>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <label style={{ fontSize: 13, fontWeight: 700, color: '#374151' }}>
+          <label style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)' }}>
             Імена
-            <span style={{ fontWeight: 400, color: '#9ca3af' }}> — кожне з нового рядка</span>
+            <span style={{ fontWeight: 400, color: 'var(--muted)' }}> — кожне з нового рядка</span>
           </label>
           <TextArea
             value={data.names}
@@ -52,7 +52,7 @@ export default function CertificateNamesDrawer({ open, onClose, data, onChange }
             autoSize={{ minRows: 8, maxRows: 20 }}
           />
           {count > 0 && (
-            <p style={{ margin: 0, fontSize: 13, color: '#e91e8c', fontWeight: 600 }}>
+            <p style={{ margin: 0, fontSize: 13, color: 'var(--ink)', fontWeight: 600 }}>
               {count} {count === 1 ? 'грамота' : count < 5 ? 'грамоти' : 'грамот'}
             </p>
           )}

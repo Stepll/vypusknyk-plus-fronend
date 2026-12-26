@@ -37,7 +37,7 @@ export default function BadgeNamesDrawer({ open, onClose, data, onChange }: Prop
       placement="right"
       open={open}
       onClose={onClose}
-      width={440}
+      size={440}
     >
       <div className="bnd">
         <div className="bnd__field">

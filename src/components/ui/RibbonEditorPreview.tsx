@@ -1,4 +1,4 @@
-import { useId, useRef, useState, useEffect, useCallback } from 'react'
+import { useId, useRef, useState, useEffect, useCallback, type CSSProperties } from 'react'
 import {
   RIBBON_COLORS,
   FONTS,
@@ -7,6 +7,9 @@ import {
   ExtraTextColor,
   Font,
 } from '../../constants/ribbonRules'
+import {
+  RIBBON_H, MAIN_FONT, SUB_FONT, EMBLEM_SCALE, EMBLEM_GAP, NAME_Y, MAIN_Y, MAIN_Y_WITH_NAME, BOTTOM_Y,
+} from '../../constants/ribbonLayout'
 import { GRADUATION_YEAR } from '../../constants/graduation'
 import './RibbonEditorPreview.css'
 
@@ -115,7 +118,7 @@ function EmblemFromUrl({ url, color, opacity = 0.92 }: EmblemFromUrlProps) {
 
 // ─── Emblem shapes (native viewBox 0 0 48 52) ────────────────────────────────
 
-function EmblemShape({ k, color, opacity = 0.92 }: { k: number; color: string; opacity?: number }) {
+export function EmblemShape({ k, color, opacity = 0.92 }: { k: number; color: string; opacity?: number }) {
   const p = { fill: color, fillOpacity: opacity }
   switch (k) {
     case 0: return (
@@ -163,17 +166,14 @@ export function EmblemIcon({ emblemKey, svgUrl }: { emblemKey: number; svgUrl?: 
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
-const RIBBON_H   = 140
-const RY         = 10     // ribbon top offset (room for shadow)
-const VBH        = RIBBON_H + 24
-const MAIN_FONT  = 78
-const SUB_FONT   = 24
-const EMB_SCALE  = 1.7
-const EMB_W      = 48 * EMB_SCALE
-const EMB_H      = 52 * EMB_SCALE
-const GAP        = 14
+const RY         = 6      // space above the ribbon
+const VBH        = RIBBON_H + 18
+const EMB_W      = EMB_NATIVE_W * EMBLEM_SCALE
+const EMB_H      = EMB_NATIVE_H * EMBLEM_SCALE
 const SIDE_PAD   = 50
+const TIGHT_PAD  = 22     // side space when the ribbon is cropped to its inscription
 const BASE_VBW   = 1000
+const CHAR_W     = 0.52   // average width of a letter in the secondary inscriptions, in font sizes
 
 // ─── Component ────────────────────────────────────────────────────────────────
 
@@ -185,12 +185,16 @@ export interface RibbonEditorPreviewProps {
   className?:      string
   names?:          string[]
   color?:          RibbonColor
+  /** A ribbon colour that the constructor does not have */
+  fill?:           string
   textColor?:      TextColor
   extraTextColor?: ExtraTextColor
   font?:           Font
   fontFamily?:     string
   emblemKey?:      number
   emblems?:        EmblemEntry[]
+  /** Crop the empty ends so the inscription is as large as the place allows. Always so on phones */
+  tight?:          boolean
 }
 
 export default function RibbonEditorPreview({
@@ -199,12 +203,14 @@ export default function RibbonEditorPreview({
   className: classNameProp,
   names,
   color          = 'blue-yellow',
+  fill,
   textColor      = 'white',
   extraTextColor = 'white',
   font           = 'classic',
   fontFamily:    fontFamilyProp,
   emblemKey      = 0,
   emblems,
+  tight          = false,
 }: RibbonEditorPreviewProps) {
   const uid     = useId().replace(/:/g, '')
   const sheenId = `rep-sheen-${uid}`
@@ -213,11 +219,12 @@ export default function RibbonEditorPreview({
   const mainTextRef = useRef<SVGTextElement>(null)
   const [measuredW, setMeasuredW] = useState(0)
 
-  // ─── Cycling names animation ──────────────────────────────────────────
+  // ─── Cycling names ────────────────────────────────────────────────────
   const validNames = (names ?? []).filter(n => n.trim().length > 0)
   const [nameIdx, setNameIdx] = useState(0)
 
   useEffect(() => {
+    setNameIdx(0)
     if (validNames.length <= 1) return
     const timer = setInterval(() => {
       setNameIdx(prev => (prev + 1) % validNames.length)
@@ -225,12 +232,15 @@ export default function RibbonEditorPreview({
     return () => clearInterval(timer)
   }, [validNames.length])
 
-  // Reset index when names list changes significantly
-  useEffect(() => {
-    setNameIdx(0)
-  }, [validNames.length])
+  const currentName = validNames.length > 0 ? validNames[nameIdx % validNames.length].trim() : undefined
 
-  const currentName = validNames.length > 0 ? validNames[nameIdx % validNames.length] : undefined
+  // ─── Colors ───────────────────────────────────────────────────────────
+  const isBlueYellow = !fill && color === 'blue-yellow'
+  const ribbonHex  = fill ?? getRibbonHex(color)
+  const shadowHex  = darkenHex(ribbonHex, 30)
+  const textHex    = TEXT_HEX[textColor]
+  const extraHex   = EXTRA_HEX[extraTextColor]
+  const fontFamily = fontFamilyProp ?? getFontFamily(font)
 
   // ─── Measure text width ───────────────────────────────────────────────
   const measure = useCallback(() => {
@@ -239,70 +249,71 @@ export default function RibbonEditorPreview({
     }
   }, [])
 
-  useEffect(() => { measure() }, [mainText, font, measure])
+  useEffect(() => {
+    measure()
+    // A web font may arrive after the first draw
+    document.fonts?.ready.then(measure)
+  }, [mainText, fontFamily, measure])
 
-  // ─── Colors ───────────────────────────────────────────────────────────
-  const ribbonHex  = getRibbonHex(color)
-  const shadowHex  = darkenHex(ribbonHex, 18)
-  const textHex    = TEXT_HEX[textColor]
-  const extraHex   = EXTRA_HEX[extraTextColor]
-  const fontFamily   = fontFamilyProp ?? getFontFamily(font)
   const emblemEntry    = emblems?.find(e => e.sortOrder === emblemKey)
   const emblemSvgLeft  = emblemEntry?.svgUrlLeft  ?? null
   const emblemSvgRight = emblemEntry?.svgUrlRight ?? null
 
-  const isBlueYellow = color === 'blue-yellow'
-  const is3D            = emblemKey === 5
-  const hasRightEmblem  = emblemSvgRight !== null || is3D
-  const hasName      = Boolean(currentName?.trim())
-  const hasClass     = Boolean(classNameProp?.trim())
-  const hasSchool    = Boolean(school?.trim())
+  const is3D           = emblemKey === 5
+  const hasRightEmblem = emblemSvgRight !== null || is3D
+  const className      = classNameProp?.trim()
+  const schoolName     = school?.trim()
 
   // ─── Layout ───────────────────────────────────────────────────────────
   const textW = measuredW > 0 ? measuredW : mainText.length * MAIN_FONT * 0.58
-  const contentW = EMB_W + GAP + textW + (hasRightEmblem ? GAP + EMB_W : 0)
+  const contentW = EMB_W + EMBLEM_GAP + textW + (hasRightEmblem ? EMBLEM_GAP + EMB_W : 0)
   const vbw = Math.max(BASE_VBW, contentW + SIDE_PAD * 2)
   const contentX = (vbw - contentW) / 2
 
-  const embLeftX  = contentX
   const embY      = RY + (RIBBON_H - EMB_H) / 2
-  const textLeftX = contentX + EMB_W + GAP          // left edge of main text
-  const textCX    = textLeftX + textW / 2            // center of main text
-  const embRightX = contentX + EMB_W + GAP + textW + GAP
+  const textLeftX = contentX + EMB_W + EMBLEM_GAP
+  const textCX    = textLeftX + textW / 2
+  const embRightX = textLeftX + textW + EMBLEM_GAP
 
-  // Main text Y — vertical center
-  const mainY = RY + (hasName ? 100 : 95)
-
-  // Name: spans from ~2nd char to ~end of "Випускник" part
-  // Roughly: from textLeftX + 8% of textW to textLeftX + 65% of textW → center at ~36.5%
-  const nameX = textLeftX + textW * 0.365
-
-  // Class (bottom-left): from start of main text to ~32%
-  // Center at ~14%
+  // The name stands over the first word, the class under its beginning
+  const nameX  = textLeftX + textW * 0.365
   const classX = textLeftX + textW * 0.14
 
-  // School (bottom-right): from ~40% to end of main text
-  // Center at ~55%
-  const schoolX = textLeftX + textW * 0.55
+  // The school takes the rest of the bottom line. A long one gets smaller, but never larger than the name
+  const schoolStart = textW * (className ? 0.31 : 0.02)
+  const schoolRoom  = textW - schoolStart
+  const schoolFont  = schoolName ? Math.max(13, Math.min(SUB_FONT, schoolRoom / (schoolName.length * CHAR_W))) : SUB_FONT
+  const schoolW     = (schoolName?.length ?? 0) * schoolFont * CHAR_W
+  const schoolX     = textLeftX + Math.max(textW * 0.55, schoolStart + schoolW / 2)
 
-  const nameY   = RY + 44
-  const bottomY = RY + 124
+  const secondary = {
+    textAnchor: 'middle',
+    fontSize: SUB_FONT,
+    fontFamily,
+    fontStyle: 'italic',
+    fill: extraHex,
+  } as const
+
+  const ratios = {
+    '--ribbon-full': vbw / VBH,
+    '--ribbon-tight': (contentW + TIGHT_PAD * 2) / VBH,
+  } as CSSProperties
 
   return (
-    <div className="ribbon-editor-wrap">
+    <div className={`ribbon-editor-wrap ${tight ? 'ribbon-editor-wrap--tight' : ''}`} style={ratios}>
       <svg
         viewBox={`0 0 ${vbw} ${VBH}`}
-        width="100%"
-        height="100%"
-        preserveAspectRatio="xMidYMid meet"
-        xmlns="http://www.w3.org/2000/svg"
-        style={{ display: 'block' }}
+        preserveAspectRatio="xMidYMid slice"
+        role="img"
+        aria-label={['Стрічка', mainText, currentName, className, schoolName].filter(Boolean).join(', ')}
       >
         <defs>
-          <linearGradient id={sheenId} x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%"   stopColor="rgba(255,255,255,0.20)" />
-            <stop offset="40%"  stopColor="rgba(255,255,255,0)" />
-            <stop offset="100%" stopColor="rgba(0,0,0,0.12)" />
+          {/* Satin: light along the top edge, shade along the bottom one */}
+          <linearGradient id={sheenId} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0"    stopColor="#ffffff" stopOpacity="0.28" />
+            <stop offset="0.4"  stopColor="#ffffff" stopOpacity="0" />
+            <stop offset="0.62" stopColor="#ffffff" stopOpacity="0.08" />
+            <stop offset="1"    stopColor="#000000" stopOpacity="0.16" />
           </linearGradient>
           {isBlueYellow && (
             <linearGradient id={byId} x1="0" y1="0" x2="0" y2="1">
@@ -312,30 +323,24 @@ export default function RibbonEditorPreview({
           )}
         </defs>
 
-        {/* Drop shadow */}
-        <rect x="6" y={RY + 6} width={vbw - 6} height={RIBBON_H} rx="8" fill={shadowHex} opacity="0.25" />
-
-        {/* Ribbon body — always edge to edge */}
+        <rect x="0" y={RY + 8} width={vbw} height={RIBBON_H} fill={shadowHex} opacity="0.28" />
         <rect
-          x="0" y={RY} width={vbw} height={RIBBON_H} rx="8"
+          x="0" y={RY} width={vbw} height={RIBBON_H}
           fill={isBlueYellow ? `url(#${byId})` : ribbonHex}
           style={{ transition: 'fill 0.25s ease' }}
         />
+        <rect x="0" y={RY} width={vbw} height={RIBBON_H} fill={`url(#${sheenId})`} />
 
-        {/* Fabric sheen */}
-        <rect x="0" y={RY} width={vbw} height={RIBBON_H} rx="8" fill={`url(#${sheenId})`} />
-
-        {/* Emblem — left */}
-        <g transform={`translate(${embLeftX}, ${embY}) scale(${EMB_SCALE})`}>
+        <g transform={`translate(${contentX}, ${embY}) scale(${EMBLEM_SCALE})`}>
           {emblemSvgLeft
             ? <EmblemFromUrl url={emblemSvgLeft} color={textHex} />
             : <EmblemShape k={emblemKey} color={textHex} />}
         </g>
 
-        {/* Emblem — right (3D only, mirrored) */}
+        {/* Right emblem is a mirror of the left one */}
         {hasRightEmblem && (
           <g
-            transform={`translate(${embRightX + EMB_W}, ${embY}) scale(${-EMB_SCALE}, ${EMB_SCALE})`}
+            transform={`translate(${embRightX + EMB_W}, ${embY}) scale(${-EMBLEM_SCALE}, ${EMBLEM_SCALE})`}
             opacity="0.78"
           >
             {emblemSvgRight
@@ -344,26 +349,19 @@ export default function RibbonEditorPreview({
           </g>
         )}
 
-        {/* Name — top, aligned to "Випускник" portion */}
-        {hasName && (
+        {currentName && (
           <text
-            x={nameX} y={nameY}
-            textAnchor="middle"
-            fontSize={SUB_FONT}
-            fontFamily={fontFamily}
-            fontStyle="italic"
-            fill={extraHex}
-            opacity="0.90"
-            className="ribbon-editor-name"
+            {...secondary}
+            x={nameX} y={RY + NAME_Y}
+            className={validNames.length > 1 ? 'ribbon-editor-name' : undefined}
           >
             {currentName}
           </text>
         )}
 
-        {/* Main inscription */}
         <text
           ref={mainTextRef}
-          x={textCX} y={mainY}
+          x={textCX} y={RY + (currentName ? MAIN_Y_WITH_NAME : MAIN_Y)}
           textAnchor="middle"
           fontSize={MAIN_FONT}
           fontFamily={fontFamily}
@@ -375,34 +373,9 @@ export default function RibbonEditorPreview({
           {mainText}
         </text>
 
-        {/* Class — bottom-left */}
-        {hasClass && (
-          <text
-            x={classX} y={bottomY}
-            textAnchor="middle"
-            fontSize={SUB_FONT}
-            fontFamily={fontFamily}
-            fontStyle="italic"
-            fill={extraHex}
-            opacity="0.82"
-          >
-            {classNameProp}
-          </text>
-        )}
-
-        {/* School — bottom-right */}
-        {hasSchool && (
-          <text
-            x={schoolX} y={bottomY}
-            textAnchor="middle"
-            fontSize={SUB_FONT}
-            fontFamily={fontFamily}
-            fontStyle="italic"
-            fill={extraHex}
-            opacity="0.82"
-          >
-            {school}
-          </text>
+        {className && <text {...secondary} x={classX} y={RY + BOTTOM_Y}>{className}</text>}
+        {schoolName && (
+          <text {...secondary} fontSize={schoolFont} x={schoolX} y={RY + BOTTOM_Y}>{schoolName}</text>
         )}
       </svg>
     </div>

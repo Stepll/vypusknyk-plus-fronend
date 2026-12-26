@@ -1,9 +1,13 @@
 import { useState, useEffect } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { Button, Input, Tooltip, Select } from 'antd'
 import PeakSeasonBanner from '../../components/ui/PeakSeasonBanner'
+import { EditOutlined } from '@ant-design/icons'
 import { observer } from 'mobx-react-lite'
-import NamesDrawer, { NamesData, countNames } from '../../components/ui/NamesDrawer'
+import NamesFields from '../../components/ui/NamesFields'
+import { countNames, splitNames, type NamesData } from '../../utils/names'
+import { plural } from '../../utils/plural'
+import { RIBBON_BASE_PRICE, SECONDARY_TEXT_PRICE } from '../../constants/ribbonPrice'
 import { useRootStore } from '../../stores/RootStore'
 import { NAMED_PRICE_EXTRA } from '../../stores/CartStore'
 import RibbonEditorPreview, { EmblemIcon } from '../../components/ui/RibbonEditorPreview'
@@ -86,6 +90,8 @@ interface ChipProps {
 function Chip({ active, disabled, disabledReason, onClick, children, className = '' }: ChipProps) {
   const btn = (
     <button
+      type="button"
+      aria-pressed={active}
       className={`rc-chip ${active ? 'rc-chip--active' : ''} ${disabled ? 'rc-chip--disabled' : ''} ${className}`}
       onClick={onClick}
     >
@@ -124,8 +130,11 @@ const RibbonConstructor = observer(function RibbonConstructor() {
   const [designName, setDesignName]   = useState('Мій дизайн стрічки')
   const [editingName, setEditingName] = useState(false)
   const [form, setForm]               = useState<RibbonState>(DEFAULT_RIBBON_STATE)
-  const [namesOpen, setNamesOpen]     = useState(false)
-  const [namesData, setNamesData]     = useState<NamesData>(EMPTY_NAMES)
+  // The home page sends the list typed there
+  const listFromHome = (useLocation().state as { names?: string } | null)?.names
+  const [namesData, setNamesData]     = useState<NamesData>(() => listFromHome
+    ? { school: '', groups: [{ className: '', names: listFromHome }] }
+    : EMPTY_NAMES)
   const [manualQty, setManualQty]     = useState(1)
   const [apiColors, setApiColors]           = useState<RibbonColorResponse[]>(STATIC_COLORS)
   const [apiMaterials, setApiMaterials]     = useState<RibbonMaterialResponse[]>(STATIC_MATERIALS)
@@ -171,13 +180,13 @@ const RibbonConstructor = observer(function RibbonConstructor() {
   }, [])
 
   const namedCount = countNames(namesData.groups)
-  const allNames   = namesData.groups.flatMap(g => g.names.split('\n').map(s => s.trim()).filter(s => s.length > 0))
+  const allNames   = namesData.groups.flatMap(g => splitNames(g.names))
   const firstClass = namesData.groups[0]?.className?.trim() || undefined
 
   // ── Price calculation ──
   const hasSecondaryText = Boolean(form.school.trim()) || Boolean(firstClass) || namedCount > 0
-  const priceBase = 50
-  const priceSecondary = hasSecondaryText ? 20 : 0
+  const priceBase = RIBBON_BASE_PRICE
+  const priceSecondary = hasSecondaryText ? SECONDARY_TEXT_PRICE : 0
   const priceSatin = apiMaterials.find(m => m.slug === form.material)?.priceModifier ?? 0
   const priceColor = apiColors.find(c => c.slug === form.color)?.priceModifier ?? 0
   const price3d = form.printType === '3d' ? 20 : 0
@@ -316,65 +325,26 @@ const RibbonConstructor = observer(function RibbonConstructor() {
         designName,
       },
     })
-    toast.show(`${qty} ${qty === 1 ? 'стрічку додано' : qty < 5 ? 'стрічки додано' : 'стрічок додано'} до кошика`)
+    toast.show(`${qty} ${plural(qty, ['стрічку', 'стрічки', 'стрічок'])} додано до кошика`)
   }
 
   return (
     <div className="rc-page">
-
-      {/* Top band */}
-      <div className="rc-top-band">
-        <div className="rc-container">
-          <nav className="rc-breadcrumbs">
-            <Link to="/" className="rc-breadcrumbs__link">Головна</Link>
-            <span className="rc-breadcrumbs__sep">/</span>
-            <Link to="/constructor" className="rc-breadcrumbs__link">Конструктори</Link>
-            <span className="rc-breadcrumbs__sep">/</span>
-            <span className="rc-breadcrumbs__current">Стрічка</span>
-          </nav>
-        </div>
+      <div className="rc-container">
+        <nav className="rc-breadcrumbs">
+          <Link to="/" className="rc-breadcrumbs__link">Головна</Link>
+          <span className="rc-breadcrumbs__sep">/</span>
+          <Link to="/constructor" className="rc-breadcrumbs__link">Конструктори</Link>
+          <span className="rc-breadcrumbs__sep">/</span>
+          <span className="rc-breadcrumbs__current">Стрічка</span>
+        </nav>
+        <h1 className="hand-title rc-title">Дизайн стрічки</h1>
       </div>
       <PeakSeasonBanner />
 
-      <div className="rc-container">
-        <div className="rc-layout">
-
-          {/* ── Preview column ── */}
-          <div className="rc-preview-col">
-            <div className="rc-design-header">
-              <div className="rc-design-name">
-                {editingName ? (
-                  <Input
-                    autoFocus
-                    value={designName}
-                    onChange={e => setDesignName(e.target.value)}
-                    onBlur={() => setEditingName(false)}
-                    onPressEnter={() => setEditingName(false)}
-                    className="rc-design-name__input"
-                  />
-                ) : (
-                  <button className="rc-design-name__btn" onClick={() => setEditingName(true)}>
-                    {designName}
-                    <span className="rc-design-name__edit-icon">✎</span>
-                  </button>
-                )}
-              </div>
-              <div className="rc-design-header__actions">
-                <Button type="primary" className="rc-actions__cart-btn" onClick={handleAddToCart}>
-                  Додати до кошика
-                </Button>
-                <Tooltip title={auth.isLoggedIn ? undefined : 'Увійдіть, щоб зберегти'}>
-                  <Button
-                    className="rc-actions__save-btn"
-                    disabled={!auth.isLoggedIn}
-                    onClick={handleSave}
-                  >
-                    Зберегти
-                  </Button>
-                </Tooltip>
-              </div>
-            </div>
-            <div className="rc-preview-ribbon">
+      {/* Stays on the screen while the form scrolls */}
+      <div className="rc-preview">
+        <div className="rc-container">
               <RibbonEditorPreview
                 mainText={form.mainText}
                 school={form.school || undefined}
@@ -388,8 +358,245 @@ const RibbonConstructor = observer(function RibbonConstructor() {
                 emblemKey={form.emblemKey}
                 emblems={apiEmblems.map(e => ({ sortOrder: e.sortOrder, svgUrlLeft: e.svgUrlLeft, svgUrlRight: e.svgUrlRight }))}
               />
+        </div>
+      </div>
+
+      <div className="rc-container rc-layout">
+
+        <section className="rc-sheet paper">
+          <h2 className="rc-sheet__title">Список класу</h2>
+          <NamesFields
+            groups={namesData.groups}
+            onChange={groups => setNamesData(prev => ({ ...prev, groups }))}
+          />
+
+              <div className="rc-field">
+                <label className="rc-label">Школа</label>
+                <Input
+                  value={form.school}
+                  onChange={e => update({ school: e.target.value })}
+                  placeholder="Назва навчального закладу"
+                  size="large"
+                  maxLength={settings.getNumber('ribbon_max_school_length', 50)}
+                  showCount
+                />
+              </div>
+
+              <div className="rc-field">
+                <label className="rc-label">Колір додаткового напису</label>
+                <div className="rc-color-swatches">
+                  {apiPrintColors.filter(c => c.isForExtraText).map(opt => (
+                    <Tooltip key={opt.slug} title={opt.name}>
+                      <button
+                        className={`rc-color-swatch ${form.extraTextColor === opt.slug ? 'rc-color-swatch--active' : ''}`}
+                        onClick={() => update({ extraTextColor: opt.slug as RibbonState['extraTextColor'] })}
+                        aria-label={opt.name}
+                      >
+                        <span className="rc-color-swatch__dot" style={{ background: opt.hex }} />
+                      </button>
+                    </Tooltip>
+                  ))}
+                </div>
+              </div>
+
+            {/* Comment */}
+            <div className="rc-field">
+              <label className="rc-label">Коментар / уточнення</label>
+              <Input.TextArea
+                value={form.comment}
+                onChange={e => update({ comment: e.target.value })}
+                placeholder="Наприклад: Саша, Женя — жіночого роду"
+                autoSize={{ minRows: 2, maxRows: 4 }}
+              />
             </div>
-            <div className="rc-price-card">
+          <p className="rc-note">Випускник чи Випускниця визначимо за іменем під час виготовлення</p>
+        </section>
+
+        <section className="rc-sheet paper">
+          <h2 className="rc-sheet__title">Вигляд</h2>
+
+            {/* Main text */}
+            <div className="rc-field">
+              <label className="rc-label">Основний напис</label>
+              {(() => {
+                const ftRule = rules.forcedTexts.find(r =>
+                  r.targetField === 'mainText' && getFieldValue(form, r.triggerType) === r.triggerSlug
+                )
+                if (ftRule) {
+                  return (
+                    <Tooltip title={ftRule.message ?? 'Доступні значення обмежені правилами'}>
+                      <Select
+                        value={form.mainText}
+                        options={ftRule.values.map(v => ({ value: v, label: v }))}
+                        onChange={v => update({ mainText: v })}
+                        size="large"
+                        style={{ width: '100%' }}
+                      />
+                    </Tooltip>
+                  )
+                }
+                return (
+                  <Input
+                    value={form.mainText}
+                    onChange={e => update({ mainText: e.target.value })}
+                    placeholder={`Випускник ${GRADUATION_YEAR}`}
+                    size="large"
+                    maxLength={settings.getNumber('ribbon_max_text_length', 30)}
+                    showCount
+                  />
+                )
+              })()}
+            </div>
+
+            {/* Ribbon color */}
+            <div className="rc-field">
+              <label className="rc-label">
+                Колір стрічки: {apiColors.find(c => c.slug === form.color)?.name.toLowerCase()}
+              </label>
+              <div className="rc-color-swatches">
+                {apiColors.map(c => (
+                  <Tooltip key={c.slug} title={c.name}>
+                    <button
+                      className={`rc-color-swatch ${form.color === c.slug ? 'rc-color-swatch--active' : ''}`}
+                      onClick={() => update({ color: c.slug as RibbonState['color'] })}
+                      aria-label={c.name}
+                    >
+                      {c.secondaryHex
+                        ? <FlagSwatch hex={c.hex} secondaryHex={c.secondaryHex} />
+                        : <span className="rc-color-swatch__dot" style={{ background: c.hex }} />
+                      }
+                    </button>
+                  </Tooltip>
+                ))}
+              </div>
+            </div>
+
+            {/* Text color */}
+            <div className="rc-field">
+              <label className="rc-label">Колір напису</label>
+              <div className="rc-color-swatches">
+                {apiPrintColors.filter(c => c.isForMainText).map(opt => {
+                  const status = getOptionStatus('textColor', opt.slug)
+                  return (
+                    <Tooltip key={opt.slug} title={status.disabled ? (status.message ?? 'Недоступно') : opt.name}>
+                      <button
+                        className={`rc-color-swatch ${form.textColor === opt.slug ? 'rc-color-swatch--active' : ''} ${status.disabled ? 'rc-color-swatch--disabled' : ''}`}
+                        onClick={() => status.disabled ? forceSelect('textColor', opt.slug) : update({ textColor: opt.slug as RibbonState['textColor'] })}
+                        aria-label={opt.name}
+                      >
+                        <span className="rc-color-swatch__dot" style={{ background: opt.hex }} />
+                      </button>
+                    </Tooltip>
+                  )
+                })}
+              </div>
+            </div>
+
+            {/* Emblem */}
+            <div className="rc-field">
+              <label className="rc-label">Емблема</label>
+              <div className="rc-emblem-swatches">
+                {apiEmblems.map(e => {
+                  const status = getOptionStatus('emblem', e.slug)
+                  return (
+                    <Tooltip key={e.sortOrder} title={status.disabled ? (status.message ?? 'Недоступно') : e.name}>
+                      <button
+                        className={`rc-emblem-swatch ${form.emblemKey === e.sortOrder ? 'rc-emblem-swatch--active' : ''} ${status.disabled ? 'rc-emblem-swatch--disabled' : ''}`}
+                        onClick={() => status.disabled ? forceSelect('emblem', e.slug) : update({ emblemKey: e.sortOrder })}
+                        aria-label={e.name}
+                      >
+                        <EmblemIcon emblemKey={e.sortOrder} svgUrl={e.svgUrlLeft} />
+                      </button>
+                    </Tooltip>
+                  )
+                })}
+              </div>
+            </div>
+
+            {/* Font */}
+            <div className="rc-field">
+              <label className="rc-label">Шрифт</label>
+              <div className="rc-font-swatches">
+                {apiFonts.map(f => {
+                  const status = getOptionStatus('font', f.slug)
+                  return (
+                    <Tooltip key={f.slug} title={status.disabled ? (status.message ?? 'Недоступно') : undefined}>
+                      <button
+                        className={`rc-font-swatch ${form.font === f.slug ? 'rc-font-swatch--active' : ''} ${status.disabled ? 'rc-font-swatch--disabled' : ''}`}
+                        onClick={() => status.disabled ? forceSelect('font', f.slug) : update({ font: f.slug as RibbonState['font'] })}
+                        style={{ fontFamily: f.fontFamily }}
+                      >
+                        <span className="rc-font-swatch__preview">Аб</span>
+                        <span className="rc-font-swatch__label">{f.name}</span>
+                      </button>
+                    </Tooltip>
+                  )
+                })}
+              </div>
+            </div>
+
+            {/* Material */}
+            <div className="rc-field">
+              <label className="rc-label">Матеріал</label>
+              <div className="rc-chips">
+                {apiMaterials.map(m => {
+                  const status = getOptionStatus('material', m.slug)
+                  return (
+                    <Chip
+                      key={m.slug}
+                      active={form.material === m.slug}
+                      disabled={status.disabled}
+                      disabledReason={status.message ?? undefined}
+                      onClick={() => status.disabled ? forceSelect('material', m.slug) : update({ material: m.slug as RibbonState['material'] })}
+                    >
+                      {m.name}
+                    </Chip>
+                  )
+                })}
+              </div>
+            </div>
+
+            {/* Print type */}
+            <div className="rc-field">
+              <label className="rc-label">Тип напису</label>
+              <div className="rc-chips">
+                {apiPrintTypes.map(opt => {
+                  const status = getOptionStatus('printType', opt.slug)
+                  return (
+                    <Chip
+                      key={opt.slug}
+                      active={form.printType === opt.slug}
+                      disabled={status.disabled}
+                      disabledReason={status.message ?? undefined}
+                      onClick={() => status.disabled ? forceSelect('printType', opt.slug) : update({ printType: opt.slug as RibbonState['printType'] })}
+                    >
+                      {opt.name}
+                    </Chip>
+                  )
+                })}
+              </div>
+            </div>
+        </section>
+
+        <aside className="rc-sheet rc-sheet--total paper taped">
+          <h2 className="rc-sheet__title">Разом</h2>
+              <div className="rc-design-name">
+                {editingName ? (
+                  <Input
+                    autoFocus
+                    value={designName}
+                    onChange={e => setDesignName(e.target.value)}
+                    onBlur={() => setEditingName(false)}
+                    onPressEnter={() => setEditingName(false)}
+                    className="rc-design-name__input"
+                  />
+                ) : (
+                  <button type="button" className="rc-design-name__btn" aria-label="Змінити назву дизайну" onClick={() => setEditingName(true)}>
+                    {designName}
+                    <EditOutlined aria-hidden="true" />
+                  </button>
+                )}
+              </div>
               <div className="rc-price-card__rows">
                 <div className="rc-price-card__row">
                   <span>Стрічка</span>
@@ -462,245 +669,18 @@ const RibbonConstructor = observer(function RibbonConstructor() {
                   <span className="rc-price-card__sum">{total} грн</span>
                 </div>
               )}
-            </div>
-            <p className="rc-preview-note">Реальні стрічки можуть незначно відрізнятись від превью в конструкторі</p>
-            <p className="rc-preview-note">Випускник/Випускниця буде визначено на етапі виробництва по роду імені</p>
-          </div>
-
-          {/* ── Form column ── */}
-          <div className="rc-form-col">
-
-            {/* 1. Main text */}
-            <div className="rc-field">
-              <label className="rc-label">Основний напис</label>
-              {(() => {
-                const ftRule = rules.forcedTexts.find(r =>
-                  r.targetField === 'mainText' && getFieldValue(form, r.triggerType) === r.triggerSlug
-                )
-                if (ftRule) {
-                  return (
-                    <Tooltip title={ftRule.message ?? 'Доступні значення обмежені правилами'}>
-                      <Select
-                        value={form.mainText}
-                        options={ftRule.values.map(v => ({ value: v, label: v }))}
-                        onChange={v => update({ mainText: v })}
-                        size="large"
-                        style={{ width: '100%' }}
-                      />
-                    </Tooltip>
-                  )
-                }
-                return (
-                  <Input
-                    value={form.mainText}
-                    onChange={e => update({ mainText: e.target.value })}
-                    placeholder={`Випускник ${GRADUATION_YEAR}`}
-                    size="large"
-                    maxLength={settings.getNumber('ribbon_max_text_length', 30)}
-                    showCount
-                  />
-                )
-              })()}
-            </div>
-
-            {/* 2. Additional inscription block */}
-            <div className="rc-section">
-              <p className="rc-section__title">Додатковий напис</p>
-
-              <div className="rc-field">
-                <label className="rc-label">Школа</label>
-                <Input
-                  value={form.school}
-                  onChange={e => update({ school: e.target.value })}
-                  placeholder="Назва навчального закладу"
-                  size="large"
-                  maxLength={settings.getNumber('ribbon_max_school_length', 50)}
-                  showCount
-                />
-              </div>
-
-              <div className="rc-field">
-                <label className="rc-label">Імена учнів</label>
-                <button
-                  className={`rc-names-btn ${namedCount > 0 ? 'rc-names-btn--filled' : ''}`}
-                  onClick={() => setNamesOpen(true)}
-                >
-                  <span className="rc-names-btn__icon">+</span>
-                  {namedCount > 0 ? `${namedCount} іменних стрічок` : 'Додати імена'}
-                </button>
-              </div>
-
-              <div className="rc-field">
-                <label className="rc-label">Колір додаткового напису</label>
-                <div className="rc-color-swatches">
-                  {apiPrintColors.filter(c => c.isForExtraText).map(opt => (
-                    <Tooltip key={opt.slug} title={opt.name}>
-                      <button
-                        className={`rc-color-swatch ${form.extraTextColor === opt.slug ? 'rc-color-swatch--active' : ''}`}
-                        onClick={() => update({ extraTextColor: opt.slug as RibbonState['extraTextColor'] })}
-                        aria-label={opt.name}
-                      >
-                        <span className="rc-color-swatch__dot" style={{ background: opt.hex }} />
-                      </button>
-                    </Tooltip>
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            {/* 3. Material */}
-            <div className="rc-field">
-              <label className="rc-label">Матеріал</label>
-              <div className="rc-chips">
-                {apiMaterials.map(m => {
-                  const status = getOptionStatus('material', m.slug)
-                  return (
-                    <Chip
-                      key={m.slug}
-                      active={form.material === m.slug}
-                      disabled={status.disabled}
-                      disabledReason={status.message ?? undefined}
-                      onClick={() => status.disabled ? forceSelect('material', m.slug) : update({ material: m.slug as RibbonState['material'] })}
-                    >
-                      {m.name}
-                    </Chip>
-                  )
-                })}
-              </div>
-            </div>
-
-            {/* 4. Ribbon color */}
-            <div className="rc-field">
-              <label className="rc-label">Колір стрічки</label>
-              <div className="rc-color-swatches">
-                {apiColors.map(c => (
-                  <Tooltip key={c.slug} title={c.name}>
-                    <button
-                      className={`rc-color-swatch ${form.color === c.slug ? 'rc-color-swatch--active' : ''}`}
-                      onClick={() => update({ color: c.slug as RibbonState['color'] })}
-                      aria-label={c.name}
-                    >
-                      {c.secondaryHex
-                        ? <FlagSwatch hex={c.hex} secondaryHex={c.secondaryHex} />
-                        : <span className="rc-color-swatch__dot" style={{ background: c.hex }} />
-                      }
-                    </button>
-                  </Tooltip>
-                ))}
-              </div>
-            </div>
-
-            {/* 5. Print type */}
-            <div className="rc-field">
-              <label className="rc-label">Тип напису</label>
-              <div className="rc-chips">
-                {apiPrintTypes.map(opt => {
-                  const status = getOptionStatus('printType', opt.slug)
-                  return (
-                    <Chip
-                      key={opt.slug}
-                      active={form.printType === opt.slug}
-                      disabled={status.disabled}
-                      disabledReason={status.message ?? undefined}
-                      onClick={() => status.disabled ? forceSelect('printType', opt.slug) : update({ printType: opt.slug as RibbonState['printType'] })}
-                    >
-                      {opt.name}
-                    </Chip>
-                  )
-                })}
-              </div>
-            </div>
-
-            {/* 6. Text color */}
-            <div className="rc-field">
-              <label className="rc-label">Колір напису</label>
-              <div className="rc-color-swatches">
-                {apiPrintColors.filter(c => c.isForMainText).map(opt => {
-                  const status = getOptionStatus('textColor', opt.slug)
-                  return (
-                    <Tooltip key={opt.slug} title={status.disabled ? (status.message ?? 'Недоступно') : opt.name}>
-                      <button
-                        className={`rc-color-swatch ${form.textColor === opt.slug ? 'rc-color-swatch--active' : ''} ${status.disabled ? 'rc-color-swatch--disabled' : ''}`}
-                        onClick={() => status.disabled ? forceSelect('textColor', opt.slug) : update({ textColor: opt.slug as RibbonState['textColor'] })}
-                        aria-label={opt.name}
-                      >
-                        <span className="rc-color-swatch__dot" style={{ background: opt.hex }} />
-                      </button>
-                    </Tooltip>
-                  )
-                })}
-              </div>
-            </div>
-
-            {/* 7. Emblem */}
-            <div className="rc-field">
-              <label className="rc-label">Емблема</label>
-              <div className="rc-emblem-swatches">
-                {apiEmblems.map(e => {
-                  const status = getOptionStatus('emblem', e.slug)
-                  return (
-                    <Tooltip key={e.sortOrder} title={status.disabled ? (status.message ?? 'Недоступно') : e.name}>
-                      <button
-                        className={`rc-emblem-swatch ${form.emblemKey === e.sortOrder ? 'rc-emblem-swatch--active' : ''} ${status.disabled ? 'rc-emblem-swatch--disabled' : ''}`}
-                        onClick={() => status.disabled ? forceSelect('emblem', e.slug) : update({ emblemKey: e.sortOrder })}
-                        aria-label={e.name}
-                      >
-                        <EmblemIcon emblemKey={e.sortOrder} svgUrl={e.svgUrlLeft} />
-                      </button>
-                    </Tooltip>
-                  )
-                })}
-              </div>
-            </div>
-
-            {/* 8. Font */}
-            <div className="rc-field">
-              <label className="rc-label">Шрифт</label>
-              <div className="rc-font-swatches">
-                {apiFonts.map(f => {
-                  const status = getOptionStatus('font', f.slug)
-                  return (
-                    <Tooltip key={f.slug} title={status.disabled ? (status.message ?? 'Недоступно') : undefined}>
-                      <button
-                        className={`rc-font-swatch ${form.font === f.slug ? 'rc-font-swatch--active' : ''} ${status.disabled ? 'rc-font-swatch--disabled' : ''}`}
-                        onClick={() => status.disabled ? forceSelect('font', f.slug) : update({ font: f.slug as RibbonState['font'] })}
-                        style={{ fontFamily: f.fontFamily }}
-                      >
-                        <span className="rc-font-swatch__preview">Аб</span>
-                        <span className="rc-font-swatch__label">{f.name}</span>
-                      </button>
-                    </Tooltip>
-                  )
-                })}
-              </div>
-            </div>
-
-            {/* 9. Comment */}
-            <div className="rc-field">
-              <label className="rc-label">Коментар / уточнення</label>
-              <Input.TextArea
-                value={form.comment}
-                onChange={e => update({ comment: e.target.value })}
-                placeholder="Наприклад: Саша, Женя — жіночого роду"
-                autoSize={{ minRows: 2, maxRows: 4 }}
-              />
-            </div>
-
-            <Button type="primary" className="rc-form-col__cart-btn" onClick={handleAddToCart}>
-              Додати до кошика
+          <Button type="primary" block className="notebook-btn" onClick={handleAddToCart}>
+            Додати до кошика
+          </Button>
+          <Tooltip title={auth.isLoggedIn ? undefined : 'Увійдіть, щоб зберегти'}>
+            <Button block size="large" disabled={!auth.isLoggedIn} onClick={handleSave}>
+              Зберегти дизайн
             </Button>
+          </Tooltip>
+          <p className="rc-note">Справжня стрічка може трохи відрізнятися від малюнка</p>
+        </aside>
 
-          </div>
-        </div>
       </div>
-
-      <NamesDrawer
-        open={namesOpen}
-        onClose={() => setNamesOpen(false)}
-        data={namesData}
-        onChange={setNamesData}
-        hideSchool
-      />
     </div>
   )
 })

@@ -15,6 +15,7 @@ import type { DeliveryMethodResponse, DeliveryCheckoutField, PaymentMethodRespon
 import NovaPoshtaField, { type NovaPoshtaPoint } from './NovaPoshtaFields'
 import DeliveryPrice from './DeliveryPrice'
 import { afterpayment, isDeliveryFree, paymentNote, productionDays } from '../../utils/shopTerms'
+import PriceBreakdown from '../../components/cart/PriceBreakdown'
 import './Checkout.css'
 import { formatPhone, phoneDigits } from '../../utils/phone'
 
@@ -298,7 +299,7 @@ const Checkout = observer(function Checkout() {
           <nav className="co-breadcrumbs">
             <Link to="/" className="co-breadcrumbs__link">Головна</Link>
             <span className="co-breadcrumbs__sep">/</span>
-            <Link to="/cart" className="co-breadcrumbs__link">Корзина</Link>
+            <Link to="/cart" className="co-breadcrumbs__link">Кошик</Link>
             <span className="co-breadcrumbs__sep">/</span>
             <span className="co-breadcrumbs__current">Оформлення</span>
           </nav>
@@ -458,7 +459,7 @@ const Checkout = observer(function Checkout() {
                     <span className="co-sidebar__item-name">{item.productName}</span>
                     <span className="co-sidebar__item-price">{cartItemTotal(item)} грн</span>
                   </div>
-                  <span className="co-sidebar__item-qty">{item.qty} шт × {item.basePrice} грн</span>
+                  <PriceBreakdown item={item} className="co-sidebar__item-qty" />
                   {item.badgeCustomization && (
                     <div className="co-sidebar__ribbon-params">
                       <span>{item.badgeCustomization.sizeLabel}</span>
@@ -553,7 +554,7 @@ const Checkout = observer(function Checkout() {
                     Підтвердити замовлення
                   </Button>
                   {belowMin && (
-                    <p style={{ margin: '8px 0 0', fontSize: 13, color: '#ef4444', textAlign: 'center' }}>
+                    <p style={{ margin: '8px 0 0', fontSize: 13, color: 'var(--red)', textAlign: 'center' }}>
                       Мінімальна сума замовлення — {minAmount} грн
                     </p>
                   )}
@@ -561,7 +562,7 @@ const Checkout = observer(function Checkout() {
               )
             })()}
 
-            <p style={{ margin: '8px 0 0', fontSize: 12, color: '#6b7280', textAlign: 'center' }}>
+            <p style={{ margin: '8px 0 0', fontSize: 12, color: 'var(--muted)', textAlign: 'center' }}>
               Орієнтовний термін виготовлення: {productionDays(settings)} робочих днів
             </p>
 

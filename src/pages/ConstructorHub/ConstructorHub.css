@@ -1,11 +1,11 @@
 .hub-page {
   min-height: 100vh;
-  background: #f9fafb;
+  background: transparent;
   padding-bottom: 80px;
 }
 
 .hub-container {
-  max-width: 1152px;
+  max-width: 1200px;
   margin: 0 auto;
   padding: 0 24px;
 }
@@ -13,7 +13,7 @@
 /* ── Top band ────────────────────────────────────────────────────────────── */
 
 .hub-top-band {
-  background: linear-gradient(135deg, #1a1a2e 0%, #2d1b4e 60%, #1a1a2e 100%);
+  background: transparent;
   padding-bottom: 48px;
 }
 
@@ -26,52 +26,42 @@
 }
 
 .hub-breadcrumbs__link {
-  font-size: 13px;
-  color: rgba(255, 255, 255, 0.5);
+  font-size: 14px;
+  color: var(--muted);
   text-decoration: none;
   transition: color 0.15s;
 }
 
 .hub-breadcrumbs__link:hover {
-  color: rgba(255, 255, 255, 0.9);
+  color: var(--text);
 }
 
 .hub-breadcrumbs__sep {
-  font-size: 13px;
-  color: rgba(255, 255, 255, 0.25);
+  font-size: 14px;
+  color: var(--muted);
 }
 
 .hub-breadcrumbs__current {
-  font-size: 13px;
-  color: rgba(255, 255, 255, 0.85);
+  font-size: 14px;
+  color: var(--text);
   font-weight: 500;
 }
 
 .hub-hero__title {
-  font-size: 48px;
-  font-weight: 900;
-  color: #ffffff;
-  letter-spacing: -1.5px;
+  font-family: var(--font-hand);
+  font-size: 63px;
+  font-weight: 700;
+  color: var(--ink);
   margin: 0 0 12px;
-  line-height: 1.1;
+  line-height: 1.05;
 }
 
 .hub-hero__sub {
   font-size: 17px;
-  color: rgba(255, 255, 255, 0.6);
+  color: var(--muted);
   margin: 0;
   max-width: 520px;
   line-height: 1.6;
-}
-
-/* ── Grid ────────────────────────────────────────────────────────────────── */
-
-.hub-grid-two {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 24px;
-  margin-top: 24px;
-  padding-bottom: 80px;
 }
 
 /* ── Wide card (ribbon) ──────────────────────────────────────────────────── */
@@ -94,7 +84,7 @@
 }
 
 .hub-card--wide .hub-card__body {
-  border-left: 1px solid #f3f4f6;
+  border-left: 1px solid var(--line);
   padding: 32px;
   justify-content: center;
 }
@@ -102,17 +92,17 @@
 /* ── Card ────────────────────────────────────────────────────────────────── */
 
 .hub-card {
-  background: #ffffff;
-  border-radius: 20px;
+  background: var(--paper);
+  border-radius: 4px;
   overflow: hidden;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+  box-shadow: var(--shadow-paper);
   display: flex;
   flex-direction: column;
   transition: box-shadow 0.2s, transform 0.2s;
 }
 
 .hub-card:hover {
-  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.1);
+  box-shadow: var(--shadow-lift);
   transform: translateY(-2px);
 }
 
@@ -122,7 +112,7 @@
 
 .hub-card--soon:hover {
   transform: none;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+  box-shadow: var(--shadow-lift);
 }
 
 /* ── Ribbon preview area ─────────────────────────────────────────────────── */
@@ -137,11 +127,11 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 160px;
+  min-height: 210px;
 }
 
 .hub-card__illustration svg {
-  height: 120px;
+  height: 160px;
   width: auto;
 }
 
@@ -162,27 +152,26 @@
 }
 
 .hub-card__title {
-  font-size: 20px;
-  font-weight: 800;
-  color: #1a1a2e;
+  font-family: var(--font-hand);
+  font-size: 36px;
+  font-weight: 700;
+  color: var(--ink);
   margin: 0;
-  letter-spacing: -0.3px;
+  line-height: 1.05;
 }
 
 .hub-card__soon-badge {
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 700;
-  letter-spacing: 0.5px;
-  text-transform: uppercase;
-  background: #f3f4f6;
-  color: #9ca3af;
+  background: var(--soft);
+  color: var(--muted);
   padding: 3px 8px;
-  border-radius: 999px;
+  border-radius: 6px;
 }
 
 .hub-card__desc {
-  font-size: 14px;
-  color: #6b7280;
+  font-size: 15px;
+  color: var(--muted);
   line-height: 1.6;
   margin: 0;
   flex: 1;
@@ -191,25 +180,33 @@
 .hub-card__btn {
   width: 100% !important;
   height: 44px !important;
-  border-radius: 999px !important;
+  border-radius: 6px !important;
   font-weight: 700 !important;
-  font-size: 14px !important;
-  background: #e91e8c !important;
-  border-color: #e91e8c !important;
+  font-size: 15px !important;
+  background: var(--ink) !important;
+  border-color: var(--ink) !important;
   color: #ffffff !important;
   margin-top: 4px;
 }
 
 .hub-card__btn:not(:disabled):hover {
-  background: #c2185b !important;
-  border-color: #c2185b !important;
+  background: var(--ink-dark) !important;
+  border-color: var(--ink) !important;
 }
 
 /* ── Responsive ──────────────────────────────────────────────────────────── */
 
-@media (max-width: 900px) {
-  .hub-grid {
-    grid-template-columns: 1fr;
-    max-width: 480px;
+@media (max-width: 860px) {
+  .hub-card--wide__inner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hub-card--wide .hub-card__ribbon-preview {
+    padding: 24px 0 0;
+  }
+
+  .hub-card--wide .hub-card__body {
+    border-left: none;
+    padding: 24px;
   }
 }

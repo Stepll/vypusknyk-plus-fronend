@@ -147,14 +147,11 @@ export default function BadgeEditorPreview({
       ctx.beginPath()
       ctx.arc(CX, CY, BADGE_RADIUS, 0, Math.PI * 2)
       ctx.clip()
-      ctx.fillStyle = '#d1d5db'
-      ctx.font = '48px Arial'
       ctx.textAlign = 'center'
       ctx.textBaseline = 'middle'
-      ctx.fillText('📷', CX, CY - 10)
-      ctx.font = '13px Arial'
-      ctx.fillStyle = '#9ca3af'
-      ctx.fillText('Завантажте фото', CX, CY + 34)
+      ctx.font = '600 16px "Nunito Sans Variable", Arial'
+      ctx.fillStyle = '#56607c'
+      ctx.fillText('Завантажте фото', CX, CY)
       ctx.restore()
     }
 
@@ -162,7 +159,7 @@ export default function BadgeEditorPreview({
     ctx.save()
     ctx.beginPath()
     ctx.arc(CX, CY, BADGE_RADIUS - 1, 0, Math.PI * 2)
-    ctx.strokeStyle = 'rgba(233, 30, 140, 0.55)'
+    ctx.strokeStyle = 'rgba(200, 32, 47, 0.6)'
     ctx.lineWidth = 2
     ctx.setLineDash([6, 5])
     ctx.stroke()

@@ -185,7 +185,6 @@ const About = observer(function About() {
             {whyUs.items.map((item, i) => (
               <AnimatedSection key={item.title} delay={i * 0.1} direction="up">
                 <div className="about-why-card">
-                  <div className="about-why-card__num">{String(i + 1).padStart(2, '0')}</div>
                   <h3 className="about-why-card__title">{item.title}</h3>
                   <p className="about-why-card__desc">{fillTerms(item.desc, settings)}</p>
                 </div>

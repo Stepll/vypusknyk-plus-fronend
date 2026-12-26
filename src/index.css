@@ -1,4 +1,28 @@
 @import "tailwindcss";
+@import "@fontsource-variable/caveat";
+@import "@fontsource-variable/nunito-sans";
+
+:root {
+  --ink: #1f3a93;
+  --ink-dark: #152a70;
+  --red: #c8202f;
+  --text: #1d2540;
+  --muted: #56607c;
+  --paper: #ffffff;
+  --soft: #e9f0fa;
+  --line: #cfdcee;
+  --line-strong: #a9bddb;
+  --grid-line: #d9e6f5;
+  --tape: rgba(242, 220, 143, 0.82);
+
+  --font-body: 'Nunito Sans Variable', system-ui, 'Segoe UI', sans-serif;
+  --font-hand: 'Caveat Variable', 'Segoe Print', cursive;
+
+  --shadow-paper: 0 10px 22px -12px rgba(29, 37, 64, 0.38), 0 1px 3px rgba(29, 37, 64, 0.1);
+  --shadow-lift: 0 18px 34px -14px rgba(29, 37, 64, 0.5), 0 2px 5px rgba(29, 37, 64, 0.12);
+
+  --nav-height: 64px;
+}
 
 * {
   margin: 0;
@@ -6,12 +30,87 @@
   box-sizing: border-box;
 }
 
+/* The whole site lies on a sheet of squared paper */
 body {
-  font-family: 'Segoe UI', system-ui, sans-serif;
-  background: #fff;
-  color: #1a1a2e;
+  font-family: var(--font-body);
+  color: var(--text);
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 26px 26px;
 }
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--nav-height) + 16px);
+}
+
+:focus-visible {
+  outline: 3px solid var(--red);
+  outline-offset: 2px;
+}
+
+/* ── Notebook parts used on many pages ──────────────────────────────────── */
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.hand-title {
+  font-family: var(--font-hand);
+  font-weight: 700;
+  font-size: clamp(38px, 4.6vw, 56px);
+  line-height: 1;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+.paper {
+  position: relative;
+  background: var(--paper);
+  box-shadow: var(--shadow-paper);
+}
+
+/* A strip of tape that holds a card */
+.taped::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  top: -13px;
+  left: 50%;
+  width: 88px;
+  height: 26px;
+  margin-left: -44px;
+  background: var(--tape);
+  transform: rotate(-3deg);
+  pointer-events: none;
+}
+
+.ant-input-data-count,
+.ant-input-show-count-suffix {
+  color: var(--muted) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.notebook-btn.ant-btn {
+  height: 52px;
+  padding: 0 28px;
+  font-size: 17px;
+  font-weight: 700;
 }

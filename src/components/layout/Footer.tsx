@@ -60,7 +60,7 @@ export default observer(function Footer() {
 
           {/* Brand */}
           <div className="footer__brand">
-            <span className="footer__logo">Випускник +</span>
+            <span className="footer__logo">Випускник+</span>
             <p className="footer__tagline">
               Кастомні стрічки, медалі та аксесуари для шкільних свят. Виготовляємо з любов'ю з 2016 року.
             </p>
