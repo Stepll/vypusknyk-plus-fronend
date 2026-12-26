@@ -4,7 +4,7 @@ import { Button, Input } from 'antd'
 import PeakSeasonBanner from '../../components/ui/PeakSeasonBanner'
 import { observer } from 'mobx-react-lite'
 import { useRootStore } from '../../stores/RootStore'
-import { cartItemTotal, toOrderItem } from '../../stores/CartStore'
+import { cartItemTotal, hasNames, toOrderItem } from '../../stores/CartStore'
 import { createOrder } from '../../api/orders'
 import { getGuestToken } from '../../api/guest'
 import { getDeliveryMethods } from '../../api/delivery-methods'
@@ -179,7 +179,9 @@ const Checkout = observer(function Checkout() {
       }
     }).catch(() => {})
 
-    getPaymentMethods().then(methods => {
+    getPaymentMethods().then(all => {
+      const named = cart.items.some(hasNames)
+      const methods = [...all.filter(m => m.slug !== 'cod'), ...all.filter(m => m.slug === 'cod' && !named)]
       setPaymentMethods(methods)
       const first = methods.find(m => m.isEnabled)
       if (first) setForm(prev => ({ ...prev, payment: first.slug }))

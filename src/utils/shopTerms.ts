@@ -27,6 +27,7 @@ export function afterpayment(slug: string, total: number): number {
 
 /** Shown under the payment methods in the checkout, or '' when there is nothing to say */
 export function paymentNote(slug: string, total: number, settings: SettingsStore): string {
+  if (slug === 'cod') return `Без передоплати, ${total} грн накладним платежем при отриманні.`
   if (!slug.startsWith('prepay-')) return ''
   const later = afterpayment(slug, total)
   return [

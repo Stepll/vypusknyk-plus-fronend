@@ -1,6 +1,7 @@
 import { makeAutoObservable, reaction, runInAction, toJS } from 'mobx'
 import { getCartState, quoteItems, saveCartState } from '../api/cart'
 import type { OrderItemPayload } from '../api/orders'
+import { tierFor, type PriceTier } from '../constants/ribbonPrice'
 import { countNames, type NamesData } from '../utils/names'
 
 export const NAMED_PRICE_EXTRA = 20
@@ -67,6 +68,7 @@ export interface CartItem {
   productCategory: string
   productColor?: string
   basePrice: number
+  tiers?: PriceTier[]           // ribbons: prices by quantity, instead of basePrice
   qty: number
   namesData: NamesData | null   // null = no names customization
   ribbonCustomization?: RibbonCustomization  // full config for custom ribbons
@@ -74,11 +76,24 @@ export interface CartItem {
   certificateCustomization?: CertificateCustomization
 }
 
+/** Price of one item without a name and with it */
+export function unitPrice(item: CartItem): { plain: number; named: number } {
+  return item.tiers ? tierFor(item.tiers, item.qty) : { plain: item.basePrice, named: item.basePrice + NAMED_PRICE_EXTRA }
+}
+
+/** Such things are made only after a prepayment. The same rule as OrderPricingService.HasNames on the server. */
+export function hasNames(item: CartItem): boolean {
+  return (item.namesData !== null && countNames(item.namesData.groups) > 0)
+    || (item.badgeCustomization?.namesCount ?? 0) > 0
+    || (item.certificateCustomization?.namesCount ?? 0) > 0
+}
+
 export function cartItemTotal(item: CartItem): number {
-  if (!item.namesData) return item.qty * item.basePrice
+  const price = unitPrice(item)
+  if (!item.namesData) return item.qty * price.plain
   const named = Math.min(countNames(item.namesData.groups), item.qty)
   const regular = item.qty - named
-  return named * (item.basePrice + NAMED_PRICE_EXTRA) + regular * item.basePrice
+  return named * price.named + regular * price.plain
 }
 
 export function toOrderItem(item: CartItem): OrderItemPayload {
@@ -207,9 +222,11 @@ class CartStore {
         const item = this.items.find(i => i.id === ids[n])
         if (!item) return
         if (quote.error) messages.push(`«${item.productName}»: ${quote.error}`)
-        else if (item.basePrice !== quote.basePrice) {
+        else {
+          const before = cartItemTotal(item)
           item.basePrice = quote.basePrice
-          changed = true
+          item.tiers = quote.tiers
+          if (cartItemTotal(item) !== before) changed = true
         }
       })
     })

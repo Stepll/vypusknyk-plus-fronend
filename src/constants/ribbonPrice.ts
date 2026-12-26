@@ -1,9 +1,69 @@
-import { NAMED_PRICE_EXTRA } from '../stores/CartStore'
+import type SettingsStore from '../stores/SettingsStore'
 
-/** Ribbon with the main inscription only, in hryvnias */
-export const RIBBON_BASE_PRICE = 50
-/** Name, class or school on the ribbon */
-export const SECONDARY_TEXT_PRICE = 20
+/** Prices of one ribbon when the cart line has at least `from` of them */
+export interface PriceTier {
+  from: number
+  plain: number
+  named: number
+}
 
-/** The cheapest ribbon with a name. Colour, material and 3D print can add to it */
-export const NAMED_RIBBON_FROM = RIBBON_BASE_PRICE + SECONDARY_TEXT_PRICE + NAMED_PRICE_EXTRA
+/** Used until the settings load; the real ones are in the admin panel, group «Ціни на стрічки» */
+const DEFAULTS = {
+  price_ribbon: 60,
+  price_ribbon_3d: 65,
+  price_ribbon_extra_text: 20,
+  price_ribbon_named: 100,
+  price_ribbon_named_bulk: 80,
+  price_ribbon_named_bulk_from: 20,
+  price_satin: 90,
+  price_satin_bulk: 70,
+  price_satin_bulk_from: 20,
+  price_satin_named: 175,
+  price_satin_named_bulk: 125,
+  price_satin_named_bulk_from: 10,
+}
+
+// The same rules as RibbonPrices.cs on the server, change them together
+
+function buildTiers(
+  settings: SettingsStore, plain: number, satin: boolean, modifiers = 0, plainFrom = 1, plainBulk?: number,
+): PriceTier[] {
+  const get = (key: keyof typeof DEFAULTS) => settings.getNumber(key, DEFAULTS[key])
+  const key = satin ? 'price_satin_named' : 'price_ribbon_named'
+  const namedFrom = Math.trunc(get(`${key}_bulk_from`))
+  return [...new Set([1, plainFrom, namedFrom])].filter(f => f >= 1).sort((a, b) => a - b).map(from => {
+    const named = get(from >= namedFrom ? `${key}_bulk` : key)
+    const own = plainBulk !== undefined && from >= plainFrom ? plainBulk : plain
+    // A ribbon without a name never costs more than the same one with it
+    return { from, plain: Math.min(own, named) + modifiers, named: named + modifiers }
+  })
+}
+
+/** A ribbon from the constructor */
+export function designedRibbonTiers(
+  settings: SettingsStore,
+  { material, printType, extraText, modifiers = 0 }: { material: string; printType: string; extraText: boolean; modifiers?: number },
+): PriceTier[] {
+  const get = (key: keyof typeof DEFAULTS) => settings.getNumber(key, DEFAULTS[key])
+  if (material === 'satin') {
+    return buildTiers(settings, get('price_satin'), true, modifiers, Math.trunc(get('price_satin_bulk_from')), get('price_satin_bulk'))
+  }
+  const plain = get(printType === '3d' ? 'price_ribbon_3d' : 'price_ribbon') + (extraText ? get('price_ribbon_extra_text') : 0)
+  return buildTiers(settings, plain, false, modifiers)
+}
+
+/** A ready ribbon from the catalogue */
+export function readyRibbonTiers(settings: SettingsStore, name: string, price: number): PriceTier[] {
+  return buildTiers(settings, price, /сатин/i.test(name))
+}
+
+export function tierFor(tiers: PriceTier[], qty: number): PriceTier {
+  return [...tiers].reverse().find(t => t.from <= qty) ?? tiers[0]
+}
+
+/** «Від 20 шт: 80 грн», or '' when more ribbons do not make one cheaper */
+export function nextTierHint(tiers: PriceTier[], qty: number, kind: 'plain' | 'named'): string {
+  const now = tierFor(tiers, qty)[kind]
+  const next = tiers.find(t => t.from > qty && t[kind] < now)
+  return next ? `Від ${next.from} шт: ${next[kind]} грн за стрічку` : ''
+}

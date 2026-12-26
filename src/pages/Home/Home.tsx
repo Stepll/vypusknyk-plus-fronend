@@ -8,7 +8,9 @@ import CountUp from '../../components/ui/CountUp'
 import { getPageContent, pageContentPath } from '../../api/page-content'
 import { initialData } from '../../ssr/initialData'
 import { CLASS_LOOKS } from '../../constants/classLooks'
-import { NAMED_RIBBON_FROM } from '../../constants/ribbonPrice'
+import { observer } from 'mobx-react-lite'
+import { useRootStore } from '../../stores/RootStore'
+import { designedRibbonTiers, tierFor } from '../../constants/ribbonPrice'
 import { splitNames } from '../../utils/names'
 import { plural } from '../../utils/plural'
 import './Home.css'
@@ -35,7 +37,7 @@ const DEFAULT: HomeContent = {
   stats: [
     { value: 500, suffix: '+', label: 'шкіл замовляли у нас' },
     { value: 10000, suffix: '+', label: 'стрічок виготовлено' },
-    { value: 8, suffix: '', label: 'років на ринку' },
+    { value: 2003, suffix: '', label: 'рік заснування' },
   ],
   howItWorks: {
     sectionLabel: 'Просто та зручно',
@@ -83,12 +85,15 @@ const SAMPLE_NAMES = ['Марія Іваненко', 'Максим Ковале�
 const RIBBONS_SHOWN = 3
 
 /** Names typed here become ribbons at once and go on to the constructor */
-function ClassListOrder({ buttons }: { buttons: HomeContent['hero'] }) {
+const ClassListOrder = observer(function ClassListOrder({ buttons }: { buttons: HomeContent['hero'] }) {
   const [list, setList] = useState('')
   const [look, setLook] = useState(0)
   const navigate = useNavigate()
+  const { settings } = useRootStore()
 
   const names = splitNames(list)
+  const count = Math.max(names.length, 1)
+  const sum = count * tierFor(designedRibbonTiers(settings, { material: 'atlas', printType: 'foil', extraText: false }), count).named
   // The last names, so the one being typed is always on a ribbon
   const shown = names.length > 0 ? names.slice(-RIBBONS_SHOWN) : SAMPLE_NAMES.slice(0, RIBBONS_SHOWN)
   const hidden = names.length - shown.length
@@ -109,7 +114,7 @@ function ClassListOrder({ buttons }: { buttons: HomeContent['hero'] }) {
         />
         <div className="class-order__total">
           <p aria-live="polite">
-            <span className="class-order__sum">від {NAMED_RIBBON_FROM * Math.max(names.length, 1)} грн</span>
+            <span className="class-order__sum">від {sum} грн</span>
             {names.length > 0
               ? `за ${names.length} ${plural(names.length, ['іменну стрічку', 'іменні стрічки', 'іменних стрічок'])}`
               : 'за іменну стрічку'}
@@ -137,7 +142,7 @@ function ClassListOrder({ buttons }: { buttons: HomeContent['hero'] }) {
       </div>
     </div>
   )
-}
+})
 
 // ─── Gallery ──────────────────────────────────────────────────────────────────
 

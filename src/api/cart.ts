@@ -1,10 +1,12 @@
 import { api } from './client'
 import type { CartItem } from '../stores/CartStore'
+import type { PriceTier } from '../constants/ribbonPrice'
 import type { OrderItemPayload } from './orders'
 
 export interface QuoteItem {
   basePrice: number
   lineTotal: number
+  tiers?: PriceTier[]
   error?: string
 }
 

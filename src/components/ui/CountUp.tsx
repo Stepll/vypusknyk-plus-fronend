@@ -12,6 +12,7 @@ export default function CountUp({ to, duration = 1500, suffix = '' }: CountUpPro
   const ref = useRef<HTMLSpanElement>(null)
   const isInView = useInView(ref, { once: true, amount: 0.5 })
   const started = useRef(false)
+  const isYear = !suffix && to >= 1900 && to <= 2100 // «2003», not «2 003»
 
   useEffect(() => {
     if (!isInView || started.current) return
@@ -33,7 +34,7 @@ export default function CountUp({ to, duration = 1500, suffix = '' }: CountUpPro
 
   return (
     <span ref={ref}>
-      {value.toLocaleString('uk-UA')}
+      {isYear ? value : value.toLocaleString('uk-UA')}
       {suffix}
     </span>
   )

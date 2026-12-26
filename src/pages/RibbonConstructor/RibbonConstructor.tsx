@@ -8,9 +8,8 @@ import BuyBar from '../../components/ui/BuyBar'
 import NamesFields from '../../components/ui/NamesFields'
 import { countNames, splitNames, type NamesData } from '../../utils/names'
 import { plural } from '../../utils/plural'
-import { RIBBON_BASE_PRICE, SECONDARY_TEXT_PRICE } from '../../constants/ribbonPrice'
+import { designedRibbonTiers, nextTierHint, tierFor } from '../../constants/ribbonPrice'
 import { useRootStore } from '../../stores/RootStore'
-import { NAMED_PRICE_EXTRA } from '../../stores/CartStore'
 import RibbonEditorPreview, { EmblemIcon } from '../../components/ui/RibbonEditorPreview'
 import {
   RibbonState,
@@ -187,18 +186,18 @@ const RibbonConstructor = observer(function RibbonConstructor() {
   const firstClass = namesData.groups[0]?.className?.trim() || undefined
 
   // ── Price calculation ──
-  const hasSecondaryText = Boolean(form.school.trim()) || Boolean(firstClass) || namedCount > 0
-  const priceBase = RIBBON_BASE_PRICE
-  const priceSecondary = hasSecondaryText ? SECONDARY_TEXT_PRICE : 0
-  const priceSatin = apiMaterials.find(m => m.slug === form.material)?.priceModifier ?? 0
-  const priceColor = apiColors.find(c => c.slug === form.color)?.priceModifier ?? 0
-  const price3d = form.printType === '3d' ? 20 : 0
-  const pricePerUnit = priceBase + priceSecondary + priceSatin + priceColor + price3d
+  const tiers = designedRibbonTiers(settings, {
+    material: form.material,
+    printType: form.printType,
+    extraText: Boolean(form.school.trim()) || Boolean(firstClass),
+    modifiers: (apiMaterials.find(m => m.slug === form.material)?.priceModifier ?? 0)
+      + (apiColors.find(c => c.slug === form.color)?.priceModifier ?? 0),
+  })
   const minQty = Math.max(namedCount, 1)
   const qty = Math.max(manualQty, minQty)
-  // Same sum the cart and the server charge: every ribbon with a name costs extra
-  const priceNames = namedCount > 0 ? NAMED_PRICE_EXTRA : 0
-  const total = pricePerUnit * qty + NAMED_PRICE_EXTRA * namedCount
+  const price = tierFor(tiers, qty)
+  const total = price.named * namedCount + price.plain * (qty - namedCount)
+  const hint = nextTierHint(tiers, qty, namedCount > 0 ? 'named' : 'plain')
 
   function getFieldValue(state: RibbonState, fieldType: string): string | null {
     switch (fieldType) {
@@ -311,7 +310,8 @@ const RibbonConstructor = observer(function RibbonConstructor() {
       productName: `Стрічка: ${designName}`,
       productCategory: 'ribbon',
       productColor: undefined,
-      basePrice: pricePerUnit,
+      basePrice: price.plain,
+      tiers,
       qty,
       namesData: namedCount > 0 || firstClass ? namesData : null,
       ribbonCustomization: {
@@ -601,44 +601,23 @@ const RibbonConstructor = observer(function RibbonConstructor() {
                 )}
               </div>
               <div className="rc-price-card__rows">
-                <div className="rc-price-card__row">
-                  <span>Стрічка</span>
-                  <span>{priceBase} грн</span>
-                </div>
-                {priceSecondary > 0 && (
+                {namedCount > 0 && (
                   <div className="rc-price-card__row">
-                    <span>Додатковий напис</span>
-                    <span>+{priceSecondary} грн</span>
+                    <span>З іменем</span>
+                    <span>{price.named} грн</span>
                   </div>
                 )}
-                {priceSatin > 0 && (
+                {namedCount < qty && (
                   <div className="rc-price-card__row">
-                    <span>{apiMaterials.find(m => m.slug === form.material)?.name ?? 'Матеріал'}</span>
-                    <span>+{priceSatin} грн</span>
+                    <span>Без імені</span>
+                    <span>{price.plain} грн</span>
                   </div>
                 )}
-                {priceColor > 0 && (
-                  <div className="rc-price-card__row">
-                    <span>{apiColors.find(c => c.slug === form.color)?.name ?? 'Колір'}</span>
-                    <span>+{priceColor} грн</span>
-                  </div>
-                )}
-                {priceNames > 0 && (
-                  <div className="rc-price-card__row">
-                    <span>Ім&apos;я на стрічці</span>
-                    <span>+{priceNames} грн</span>
-                  </div>
-                )}
-                {price3d > 0 && (
-                  <div className="rc-price-card__row">
-                    <span>3Д напис</span>
-                    <span>+{price3d} грн</span>
-                  </div>
-                )}
+                {hint && <div className="rc-price-card__row"><span>{hint}</span></div>}
               </div>
               <div className="rc-price-card__divider" />
               <div className="rc-price-card__unit-row">
-                <span className="rc-price-card__unit-price">{pricePerUnit + priceNames} грн/шт</span>
+                <span className="rc-price-card__unit-price">{namedCount > 0 ? price.named : price.plain} грн/шт</span>
                 <div className="rc-price-card__counter">
                   <button
                     className="rc-price-card__counter-btn"
@@ -659,9 +638,9 @@ const RibbonConstructor = observer(function RibbonConstructor() {
               {qty > 1 && (
                 <div className="rc-price-card__total-row">
                   <span>
-                    {namedCount > 0 && <>{pricePerUnit + priceNames} &times; {namedCount}</>}
+                    {namedCount > 0 && <>{price.named} &times; {namedCount}</>}
                     {namedCount > 0 && namedCount < qty && ' + '}
-                    {namedCount < qty && <>{pricePerUnit} &times; {qty - namedCount}</>}
+                    {namedCount < qty && <>{price.plain} &times; {qty - namedCount}</>}
                   </span>
                   <span className="rc-price-card__eq">=</span>
                   <span className="rc-price-card__sum">{total} грн</span>

@@ -7,6 +7,7 @@ import BadgeEditorPreview from '../../components/ui/BadgeEditorPreview'
 import CertificateEditorPreview from '../../components/ui/CertificateEditorPreview'
 import { observer } from 'mobx-react-lite'
 import { useRootStore } from '../../stores/RootStore'
+import { designedRibbonTiers } from '../../constants/ribbonPrice'
 import { getUserOrders } from '../../api/orders'
 import { getOrderStatuses } from '../../api/order-statuses'
 import type { OrderResponse, OrderStatusResponse } from '../../api/types'
@@ -66,7 +67,7 @@ function EmptyState({ text }: { text: string }) {
 }
 
 const Account = observer(function Account() {
-  const { auth, cart, toast } = useRootStore()
+  const { auth, cart, settings, toast } = useRootStore()
   const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
 
@@ -401,7 +402,12 @@ const Account = observer(function Account() {
                                 productId: null,
                                 productName: `Стрічка: ${design.designName}`,
                                 productCategory: 'ribbon',
-                                basePrice: 50,
+                                basePrice: 0, // the price is in the tiers
+                                tiers: designedRibbonTiers(settings, {
+                                  material: design.state.material,
+                                  printType: design.state.printType,
+                                  extraText: Boolean(design.state.school.trim()),
+                                }),
                                 qty: 1,
                                 namesData: null,
                                 ribbonCustomization: {

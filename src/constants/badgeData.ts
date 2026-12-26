@@ -6,10 +6,9 @@ export interface BadgeSizeOption {
 }
 
 export const BADGE_SIZES: BadgeSizeOption[] = [
-  { id: 1, label: '25 мм', diameter: 25, priceModifier: 0 },
-  { id: 2, label: '37 мм', diameter: 37, priceModifier: 15 },
-  { id: 3, label: '44 мм', diameter: 44, priceModifier: 25 },
-  { id: 4, label: '56 мм', diameter: 56, priceModifier: 40 },
+  { id: 4, label: '56 мм', diameter: 56, priceModifier: 0 },
+  { id: 5, label: '58 мм', diameter: 58, priceModifier: 2 },
+  { id: 6, label: '73 мм', diameter: 73, priceModifier: 4 },
 ]
 
 export interface BadgeTextColorOption {
@@ -107,7 +106,7 @@ export interface BadgeState {
 }
 
 export const DEFAULT_BADGE_STATE: BadgeState = {
-  sizeId: 2,
+  sizeId: 4,
   topText: '',
   bottomText: '',
   photoUrl: null,
@@ -118,5 +117,5 @@ export const DEFAULT_BADGE_STATE: BadgeState = {
   comment: '',
 }
 
-export const BADGE_BASE_PRICE = 35
+export const BADGE_BASE_PRICE = 25
 export const BADGE_NAMED_EXTRA = 10

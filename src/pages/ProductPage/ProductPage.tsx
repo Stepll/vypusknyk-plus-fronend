@@ -16,7 +16,7 @@ import { productColor } from '../../utils/productColor'
 import ProductPicture from '../../components/ui/ProductPicture'
 import { plural } from '../../utils/plural'
 import { usePageMeta } from '../../hooks/usePageMeta'
-import { NAMED_PRICE_EXTRA } from '../../stores/CartStore'
+import { nextTierHint, readyRibbonTiers, tierFor } from '../../constants/ribbonPrice'
 import './ProductPage.css'
 
 
@@ -128,14 +128,17 @@ const ProductPage = observer(function ProductPage() {
   const hasExcessNames = namedCount > qty
   const namedRibbons = Math.min(namedCount, qty)
   const regularRibbons = Math.max(0, qty - namedCount)
-  const total = namedRibbons * (product.price + NAMED_PRICE_EXTRA) + regularRibbons * product.price
+  const tiers = isRibbon ? readyRibbonTiers(settings, product.name, product.price) : undefined
+  const price = tiers ? tierFor(tiers, qty) : { plain: product.price, named: product.price }
+  const total = namedRibbons * price.named + regularRibbons * price.plain
+  const hint = tiers ? nextTierHint(tiers, qty, 'named') : ''
 
   const totalLabel = namedCount > 0 && !hasExcessNames
     ? [
-        namedRibbons > 0 && `${namedRibbons} іменних × ${product.price + NAMED_PRICE_EXTRA}`,
-        regularRibbons > 0 && `${regularRibbons} × ${product.price}`,
+        namedRibbons > 0 && `${namedRibbons} іменних × ${price.named}`,
+        regularRibbons > 0 && `${regularRibbons} × ${price.plain}`,
       ].filter(Boolean).join(' + ') + ' грн'
-    : `${qty} шт × ${product.price} грн`
+    : `${qty} шт × ${price.plain} грн`
 
   // `product` is known here, but not inside a function declared below
   const shown = product
@@ -146,6 +149,7 @@ const ProductPage = observer(function ProductPage() {
       productCategory: shown.categoryName,
       productColor: shown.color,
       basePrice: shown.price,
+      tiers,
       qty,
       namesData: isRibbon && namedCount > 0 ? namesData : null,
     })
@@ -207,7 +211,7 @@ const ProductPage = observer(function ProductPage() {
             </div>
 
             <div className="product-details__price-row">
-              <span className="product-details__price">{product.price} грн</span>
+              <span className="product-details__price">{price.plain} грн</span>
               <span className="product-details__unit">/ шт</span>
             </div>
             <p className="product-details__min-order">
@@ -251,13 +255,8 @@ const ProductPage = observer(function ProductPage() {
             {isRibbon && (
               <div className="product-names-meta">
                 <p className="product-names-meta__note">
-                  Іменна стрічка +{NAMED_PRICE_EXTRA} грн/шт
+                  Іменна стрічка {price.named} грн/шт{hint && `. ${hint}`}
                 </p>
-                {namedCount > 0 && !hasExcessNames && (
-                  <p className="product-names-meta__count">
-                    +{namedCount * NAMED_PRICE_EXTRA} грн за іменні
-                  </p>
-                )}
                 {hasExcessNames && (
                   <p className="product-names-meta__warning">
                     Іменних ({namedCount}) більше ніж замовлено ({qty})
