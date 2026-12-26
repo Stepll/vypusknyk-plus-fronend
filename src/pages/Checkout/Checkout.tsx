@@ -14,7 +14,7 @@ import type { PromoCodeCardResponse, CalculateDiscountResponse } from '../../api
 import type { DeliveryMethodResponse, DeliveryCheckoutField, PaymentMethodResponse } from '../../api/types'
 import NovaPoshtaField, { type NovaPoshtaPoint } from './NovaPoshtaFields'
 import DeliveryPrice from './DeliveryPrice'
-import { productionDays } from '../../utils/shopTerms'
+import { isDeliveryFree, paymentNote, productionDays } from '../../utils/shopTerms'
 import './Checkout.css'
 import { formatPhone, phoneDigits } from '../../utils/phone'
 
@@ -216,6 +216,9 @@ const Checkout = observer(function Checkout() {
   const selectedMethod = deliveryMethods.find(m => m.slug === form.deliverySlug)
   const activeFields = selectedMethod?.checkoutFields.filter(f => f.isEnabled) ?? []
 
+  const finalTotal = discountInfo ? discountInfo.finalTotal : cart.totalPrice
+  const freeDelivery = isDeliveryFree(finalTotal, settings)
+
   const isNovaPoshta = form.deliverySlug === 'nova-poshta'
 
   function set<K extends keyof CheckoutForm>(key: K, value: CheckoutForm[K]) {
@@ -279,7 +282,7 @@ const Checkout = observer(function Checkout() {
       })
       setSubmitted(true)
       cart.clear()
-      navigate('/order-success', { state: { orderNumber: order.orderNumber } })
+      navigate('/order-success', { state: { orderNumber: order.orderNumber, paymentNote: paymentNote(order.payment, order.total) } })
     } catch (err) {
       toast.show(err instanceof Error ? err.message : 'Помилка при оформленні замовлення')
     } finally {
@@ -421,6 +424,9 @@ const Checkout = observer(function Checkout() {
                   )
                 ))}
               </div>
+              {paymentNote(form.payment, finalTotal) && (
+                <p className="co-delivery-price__note">{paymentNote(form.payment, finalTotal)}</p>
+              )}
             </div>
 
             {/* Section 4: Comment */}
@@ -505,21 +511,29 @@ const Checkout = observer(function Checkout() {
             <div className="co-sidebar__total">
               <span>До сплати</span>
               <span className="co-sidebar__total-value">
-                {discountInfo ? discountInfo.finalTotal : cart.totalPrice} грн
+                {finalTotal} грн
               </span>
             </div>
 
+            {freeDelivery && (
+              <div className="co-delivery-price">
+                <div className="co-sidebar__row">
+                  <span>Доставка</span>
+                  <span>безкоштовно</span>
+                </div>
+              </div>
+            )}
             {isNovaPoshta && (
               <DeliveryPrice
                 point={npPoint}
-                amount={discountInfo ? discountInfo.finalTotal : cart.totalPrice}
+                amount={finalTotal}
                 cod={form.payment === 'cod'}
+                free={freeDelivery}
               />
             )}
 
             {(() => {
               const minAmount = settings.getNumber('min_order_amount', 0)
-              const finalTotal = discountInfo ? discountInfo.finalTotal : cart.totalPrice
               const belowMin = minAmount > 0 && finalTotal < minAmount
               return (
                 <>

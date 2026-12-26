@@ -6,13 +6,15 @@ interface Props {
   point: NovaPoshtaPoint
   amount: number
   cod: boolean
+  /** The shop pays for delivery, the buyer only for the money transfer */
+  free: boolean
 }
 
 /** What the customer will pay Nova Poshta. Shows nothing until a branch is chosen or when the price is unavailable. */
-export default function DeliveryPrice({ point, amount, cod }: Props) {
+export default function DeliveryPrice({ point, amount, cod, free }: Props) {
   const { cityRef } = point
   const postomat = /поштомат/i.test(point.warehouse)
-  const request = cityRef && amount >= 1 ? `${cityRef}|${amount}|${cod}|${postomat}` : ''
+  const request = cityRef && amount >= 1 && (cod || !free) ? `${cityRef}|${amount}|${cod}|${postomat}` : ''
   const [result, setResult] = useState<{ request: string; price: NovaPoshtaPrice } | null>(null)
 
   useEffect(() => {
@@ -26,13 +28,16 @@ export default function DeliveryPrice({ point, amount, cod }: Props) {
 
   if (!request || result?.request !== request) return null
   const { delivery, moneyTransfer } = result.price
+  if (free && !moneyTransfer) return null
 
   return (
     <div className="co-delivery-price">
-      <div className="co-sidebar__row">
-        <span>Доставка Новою Поштою</span>
-        <span>≈ {Math.ceil(delivery)} грн</span>
-      </div>
+      {!free && (
+        <div className="co-sidebar__row">
+          <span>Доставка Новою Поштою</span>
+          <span>≈ {Math.ceil(delivery)} грн</span>
+        </div>
+      )}
       {moneyTransfer > 0 && (
         <div className="co-sidebar__row">
           <span>Комісія за переказ</span>

@@ -56,11 +56,10 @@ const CATEGORY_SPECS: Record<string, { label: string; value: string }[]> = {
 }
 
 const deliveryRows = (production: string, freeFrom: number) => [
-  { title: 'Стандартне виготовлення', value: production },
-  { title: 'Термінове виготовлення', value: '2 робочі дні +30% (замовлення до 14:00)' },
+  { title: 'Виготовлення', value: production },
   { title: 'Нова Пошта / Укрпошта', value: '1–3 дні після виготовлення' },
   { title: 'Безкоштовна доставка', value: `від ${freeFrom} грн` },
-  { title: 'Оплата', value: 'Передоплата або 50% при замовленні' },
+  { title: 'Оплата', value: 'На рахунок: передоплата 50% або 100%' },
 ]
 
 const EMPTY_NAMES_DATA: NamesData = {

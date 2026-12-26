@@ -10,7 +10,7 @@ const OrderSuccess = observer(function OrderSuccess() {
   const location = useLocation()
   const navigate = useNavigate()
   const { auth } = useRootStore()
-  const orderNumber = (location.state as { orderNumber?: string })?.orderNumber
+  const { orderNumber, paymentNote } = (location.state ?? {}) as { orderNumber?: string; paymentNote?: string }
 
   const [exiting, setExiting] = useState(false)
 
@@ -77,7 +77,8 @@ const OrderSuccess = observer(function OrderSuccess() {
               animate={{ opacity: 1 }}
               transition={{ delay: 0.38, duration: 0.3 }}
             >
-              Ми зв'яжемось з вами найближчим часом для підтвердження
+              Ми зв'яжемось з вами найближчим часом для підтвердження.
+              {paymentNote && <><br />{paymentNote}</>}
             </motion.p>
 
             <motion.div

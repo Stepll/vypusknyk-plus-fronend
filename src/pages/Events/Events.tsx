@@ -144,7 +144,7 @@ function EventCard({ event, index, isRight, status, dayLabel, isOpen, onMouseEnt
           <div className="ev-actions">
             <Link to="/catalog">
               <Button className="ev-btn-primary">
-                {status === 'urgent' ? 'Замовити терміново' : 'Переглянути товари'}
+                {status === 'urgent' ? 'Замовити зараз' : 'Переглянути товари'}
               </Button>
             </Link>
             <Link to="/constructor">

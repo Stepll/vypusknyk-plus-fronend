@@ -3,6 +3,7 @@ import { Link, useParams, useNavigate } from 'react-router-dom'
 import { getOrder } from '../../api/orders'
 import { getOrderStatuses } from '../../api/order-statuses'
 import type { OrderResponse, OrderStatusResponse } from '../../api/types'
+import { statusColor, statusSteps } from '../../utils/orderStatus'
 import './OrderDetail.css'
 
 function formatDate(iso: string): string {
@@ -16,7 +17,7 @@ function OrderProgress({ status, statuses }: { status: string; statuses: OrderSt
 
   return (
     <div className="od-progress">
-      {statuses.map((s, i) => {
+      {statusSteps(statuses, status).map((s, i) => {
         const isActive = s.sortOrder <= activeStep
         const dotColor = isActive ? color : '#e5e7eb'
         return (
@@ -88,7 +89,7 @@ export default function OrderDetail() {
               <h1 className="od-title">{order.orderNumber}</h1>
               <span className="od-date">{formatDate(order.date)}</span>
             </div>
-            <span className="od-status" style={{ color: statuses.find(s => s.name === order.status)?.color ?? '#9ca3af' }}>
+            <span className="od-status" style={{ color: statusColor(statuses, order.status) }}>
               {order.status}
             </span>
           </div>
@@ -146,9 +147,15 @@ export default function OrderDetail() {
                     </span>
                   </div>
                 )}
+                {order.freeDelivery && (
+                  <div className="od-info-row">
+                    <span className="od-info-label">Доставка</span>
+                    <span>Безкоштовно</span>
+                  </div>
+                )}
                 <div className="od-info-row">
                   <span className="od-info-label">Оплата</span>
-                  <span>{order.payment === 'cod' ? 'При отриманні' : 'Онлайн'}</span>
+                  <span>{order.paymentName}</span>
                 </div>
               </div>
             </div>

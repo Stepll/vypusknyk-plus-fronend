@@ -66,6 +66,8 @@ export interface OrderResponse {
   delivery: OrderDeliveryResponse
   recipient: OrderRecipientResponse
   payment: string
+  paymentName: string
+  freeDelivery: boolean
   comment?: string
 }
 

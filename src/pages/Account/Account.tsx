@@ -8,8 +8,9 @@ import CertificateEditorPreview from '../../components/ui/CertificateEditorPrevi
 import { observer } from 'mobx-react-lite'
 import { useRootStore } from '../../stores/RootStore'
 import { getUserOrders } from '../../api/orders'
-import { OrderResponse } from '../../api/types'
-import { STATUS_LABEL, STATUS_COLOR, STATUS_STEPS, OrderStatus } from '../../constants/mockOrders'
+import { getOrderStatuses } from '../../api/order-statuses'
+import type { OrderResponse, OrderStatusResponse } from '../../api/types'
+import { statusColor, statusSteps } from '../../utils/orderStatus'
 import { formatPhone, phoneDigits } from '../../utils/phone'
 import './Account.css'
 
@@ -19,20 +20,21 @@ function formatDate(iso: string): string {
   return new Date(iso).toLocaleDateString('uk-UA', { day: '2-digit', month: 'long', year: 'numeric' })
 }
 
-function OrderProgress({ status }: { status: string }) {
-  const s = status as OrderStatus
-  const activeIdx = STATUS_STEPS.indexOf(s)
+function OrderProgress({ status, statuses }: { status: string; statuses: OrderStatusResponse[] }) {
+  const steps = statusSteps(statuses, status)
+  const activeIdx = steps.findIndex(s => s.name === status)
+  const activeColor = statusColor(statuses, status)
   return (
     <div className="ac-order-progress">
-      {STATUS_STEPS.map((step, i) => {
+      {steps.map((step, i) => {
         const isActive = i <= activeIdx
-        const color = isActive ? STATUS_COLOR[s] : '#e5e7eb'
+        const color = isActive ? activeColor : '#e5e7eb'
         return (
-          <div key={step} className="ac-order-progress__step">
+          <div key={step.id} className="ac-order-progress__step">
             {i > 0 && (
               <div
                 className="ac-order-progress__line"
-                style={{ background: i <= activeIdx ? STATUS_COLOR[s] : '#e5e7eb' }}
+                style={{ background: color }}
               />
             )}
             <div className="ac-order-progress__dot-wrap">
@@ -85,10 +87,12 @@ const Account = observer(function Account() {
   const [passwordErrors, setPasswordErrors]   = useState<{ newPassword?: string; confirmPassword?: string }>({})
 
   const [orders, setOrders]           = useState<OrderResponse[]>([])
+  const [statuses, setStatuses]       = useState<OrderStatusResponse[]>([])
   const [ordersLoading, setOrdersLoading] = useState(false)
 
   useEffect(() => {
     setOrdersLoading(true)
+    getOrderStatuses().then(setStatuses).catch(() => {})
     getUserOrders()
       .then(res => setOrders(res.items))
       .catch(() => {})
@@ -308,7 +312,7 @@ const Account = observer(function Account() {
                   <div key={order.id} className="ac-order-card">
                     <div
                       className="ac-order-card__bar"
-                      style={{ background: STATUS_COLOR[order.status as OrderStatus] ?? '#9ca3af' }}
+                      style={{ background: statusColor(statuses, order.status) }}
                     />
                     <div className="ac-order-card__body">
                       <div className="ac-order-card__header">
@@ -316,12 +320,12 @@ const Account = observer(function Account() {
                           <span className="ac-order-card__number">{order.orderNumber}</span>
                           <span className="ac-order-card__date">{formatDate(order.date)}</span>
                         </div>
-                        <OrderProgress status={order.status} />
+                        <OrderProgress status={order.status} statuses={statuses} />
                         <span
                           className="ac-order-card__status-text"
-                          style={{ color: STATUS_COLOR[order.status as OrderStatus] ?? '#9ca3af' }}
+                          style={{ color: statusColor(statuses, order.status) }}
                         >
-                          {STATUS_LABEL[order.status as OrderStatus] ?? order.status}
+                          {order.status}
                         </span>
                       </div>
 

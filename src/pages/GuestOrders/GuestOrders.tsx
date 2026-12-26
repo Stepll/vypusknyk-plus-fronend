@@ -3,8 +3,9 @@ import { Link, useNavigate } from 'react-router-dom'
 import { observer } from 'mobx-react-lite'
 import { getGuestOrders } from '../../api/guest'
 import { useRootStore } from '../../stores/RootStore'
-import { OrderResponse } from '../../api/types'
-import { STATUS_LABEL, STATUS_COLOR } from '../../constants/mockOrders'
+import { getOrderStatuses } from '../../api/order-statuses'
+import type { OrderResponse, OrderStatusResponse } from '../../api/types'
+import { statusColor } from '../../utils/orderStatus'
 
 function formatDate(iso: string): string {
   return new Date(iso).toLocaleDateString('uk-UA', { day: '2-digit', month: 'long', year: 'numeric' })
@@ -14,6 +15,7 @@ const GuestOrders = observer(function GuestOrders() {
   const { auth } = useRootStore()
   const navigate = useNavigate()
   const [orders, setOrders] = useState<OrderResponse[]>([])
+  const [statuses, setStatuses] = useState<OrderStatusResponse[]>([])
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
@@ -21,6 +23,7 @@ const GuestOrders = observer(function GuestOrders() {
       navigate('/account', { replace: true })
       return
     }
+    getOrderStatuses().then(setStatuses).catch(() => {})
     getGuestOrders()
       .then(res => setOrders(res.items))
       .catch(() => setOrders([]))
@@ -80,10 +83,10 @@ const GuestOrders = observer(function GuestOrders() {
                     borderRadius: 20,
                     fontSize: 13,
                     fontWeight: 600,
-                    background: `${STATUS_COLOR[order.status as keyof typeof STATUS_COLOR]}18`,
-                    color: STATUS_COLOR[order.status as keyof typeof STATUS_COLOR] ?? '#6b7280',
+                    background: `${statusColor(statuses, order.status)}18`,
+                    color: statusColor(statuses, order.status),
                   }}>
-                    {STATUS_LABEL[order.status as keyof typeof STATUS_LABEL] ?? order.status}
+                    {order.status}
                   </span>
                 </div>
 
@@ -95,6 +98,9 @@ const GuestOrders = observer(function GuestOrders() {
 
                 <div style={{ marginTop: 12, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <span style={{ fontWeight: 700, fontSize: 16 }}>{order.total} грн</span>
+                </div>
+                <div style={{ marginTop: 4, fontSize: 14, color: '#6b7280' }}>
+                  {order.paymentName}{order.freeDelivery && ', доставка безкоштовна'}
                 </div>
               </div>
             ))}
