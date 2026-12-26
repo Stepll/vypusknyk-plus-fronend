@@ -50,6 +50,7 @@ function validate(
   const e: FormErrors = {}
   if (!form.fullName.trim()) e.fullName = 'Вкажіть ПІБ'
   if (phoneDigits(form.phone).length < 12) e.phone = 'Вкажіть повний номер телефону'
+  if (form.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) e.email = 'Перевірте адресу пошти'
   for (const field of activeFields) {
     if (field.required && !form.deliveryFields[field.key]?.trim()) {
       e[field.key] = `Вкажіть: ${field.label}`
@@ -275,7 +276,7 @@ const Checkout = observer(function Checkout() {
           phone: '+' + phoneDigits(form.phone),
         },
         payment: form.payment,
-        email:   form.email || undefined,
+        email:   form.email.trim() || undefined,
         comment: form.comment || undefined,
         guestToken: auth.isLoggedIn ? undefined : getGuestToken(),
         userPromoCardId: selectedPromoCardId ?? undefined,
@@ -346,8 +347,13 @@ const Checkout = observer(function Checkout() {
                   value={form.email}
                   onChange={e => set('email', e.target.value)}
                   placeholder="email@example.com"
+                  type="email"
                   size="large"
+                  status={errors.email ? 'error' : undefined}
                 />
+                {errors.email
+                  ? <span className="co-error">{errors.email}</span>
+                  : <p className="co-delivery-price__note">Надішлемо реквізити, підтвердження оплати й номер посилки</p>}
               </div>
             </div>
 
