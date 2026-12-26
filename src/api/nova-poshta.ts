@@ -16,9 +16,9 @@ export interface NovaPoshtaPrice {
   moneyTransfer: number
 }
 
-export function getDeliveryPrice(cityRef: string, amount: number, cod: boolean, postomat: boolean): Promise<NovaPoshtaPrice> {
+export function getDeliveryPrice(cityRef: string, amount: number, afterpayment: number, postomat: boolean): Promise<NovaPoshtaPrice> {
   return api.get<NovaPoshtaPrice>(
-    `/api/v1/nova-poshta/price?cityRef=${encodeURIComponent(cityRef)}&amount=${amount}&cod=${cod}&postomat=${postomat}`,
+    `/api/v1/nova-poshta/price?cityRef=${encodeURIComponent(cityRef)}&amount=${amount}&afterpayment=${afterpayment}&postomat=${postomat}`,
   )
 }
 

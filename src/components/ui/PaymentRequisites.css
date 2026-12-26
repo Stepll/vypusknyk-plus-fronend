@@ -1,0 +1,49 @@
+.pay-req {
+  width: 100%;
+  margin-top: 16px;
+  padding: 16px;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  background: #f9fafb;
+  text-align: left;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #374151;
+}
+
+.pay-req p {
+  margin: 0;
+}
+
+.pay-req .pay-req__sum {
+  font-size: 16px;
+}
+
+.pay-req .pay-req__note {
+  color: #6b7280;
+}
+
+.pay-req .pay-req__warning {
+  margin-top: 10px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #fef2f2;
+  color: #b91c1c;
+  font-weight: 600;
+}
+
+.pay-req__rows {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0 0;
+}
+
+.pay-req__rows dt {
+  font-size: 12px;
+  color: #6b7280;
+}
+
+.pay-req__rows dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}

@@ -67,6 +67,9 @@ export interface OrderResponse {
   recipient: OrderRecipientResponse
   payment: string
   paymentName: string
+  /** What must be paid before production; 0 for cash on delivery */
+  requiredPrepayment: number
+  paidAmount: number
   freeDelivery: boolean
   comment?: string
 }

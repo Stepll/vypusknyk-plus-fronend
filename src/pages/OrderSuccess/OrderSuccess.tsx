@@ -3,6 +3,8 @@ import { useLocation, Navigate, useNavigate } from 'react-router-dom'
 import { Button } from 'antd'
 import { observer } from 'mobx-react-lite'
 import { motion, AnimatePresence } from 'framer-motion'
+import type { OrderResponse } from '../../api/types'
+import PaymentRequisites from '../../components/ui/PaymentRequisites'
 import { useRootStore } from '../../stores/RootStore'
 import './OrderSuccess.css'
 
@@ -10,11 +12,11 @@ const OrderSuccess = observer(function OrderSuccess() {
   const location = useLocation()
   const navigate = useNavigate()
   const { auth } = useRootStore()
-  const { orderNumber, paymentNote } = (location.state ?? {}) as { orderNumber?: string; paymentNote?: string }
+  const { order } = (location.state ?? {}) as { order?: OrderResponse }
 
   const [exiting, setExiting] = useState(false)
 
-  if (!orderNumber) {
+  if (!order) {
     return <Navigate to="/" replace />
   }
 
@@ -68,7 +70,7 @@ const OrderSuccess = observer(function OrderSuccess() {
               animate={{ opacity: 1 }}
               transition={{ delay: 0.32, duration: 0.3 }}
             >
-              {orderNumber}
+              {order.orderNumber}
             </motion.p>
 
             <motion.p
@@ -78,8 +80,9 @@ const OrderSuccess = observer(function OrderSuccess() {
               transition={{ delay: 0.38, duration: 0.3 }}
             >
               Ми зв'яжемось з вами найближчим часом для підтвердження.
-              {paymentNote && <><br />{paymentNote}</>}
             </motion.p>
+
+            <PaymentRequisites order={order} />
 
             <motion.div
               className="os-actions"

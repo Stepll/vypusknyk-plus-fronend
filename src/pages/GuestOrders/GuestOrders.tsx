@@ -5,7 +5,8 @@ import { getGuestOrders } from '../../api/guest'
 import { useRootStore } from '../../stores/RootStore'
 import { getOrderStatuses } from '../../api/order-statuses'
 import type { OrderResponse, OrderStatusResponse } from '../../api/types'
-import { statusColor } from '../../utils/orderStatus'
+import { isFinalStatus, statusColor } from '../../utils/orderStatus'
+import PaymentRequisites from '../../components/ui/PaymentRequisites'
 
 function formatDate(iso: string): string {
   return new Date(iso).toLocaleDateString('uk-UA', { day: '2-digit', month: 'long', year: 'numeric' })
@@ -100,8 +101,9 @@ const GuestOrders = observer(function GuestOrders() {
                   <span style={{ fontWeight: 700, fontSize: 16 }}>{order.total} грн</span>
                 </div>
                 <div style={{ marginTop: 4, fontSize: 14, color: '#6b7280' }}>
-                  {order.paymentName}{order.freeDelivery && ', доставка безкоштовна'}
+                  {order.paymentName}{order.freeDelivery && ', доставка безкоштовна'}{order.paidAmount > 0 && `, сплачено ${order.paidAmount} грн`}
                 </div>
+                {!isFinalStatus(statuses, order.status) && <PaymentRequisites order={order} />}
               </div>
             ))}
           </div>

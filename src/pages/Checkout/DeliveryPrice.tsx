@@ -5,26 +5,27 @@ import type { NovaPoshtaPoint } from './NovaPoshtaFields'
 interface Props {
   point: NovaPoshtaPoint
   amount: number
-  cod: boolean
+  /** Paid at the branch and sent to the shop as a money transfer */
+  afterpayment: number
   /** The shop pays for delivery, the buyer only for the money transfer */
   free: boolean
 }
 
 /** What the customer will pay Nova Poshta. Shows nothing until a branch is chosen or when the price is unavailable. */
-export default function DeliveryPrice({ point, amount, cod, free }: Props) {
+export default function DeliveryPrice({ point, amount, afterpayment, free }: Props) {
   const { cityRef } = point
   const postomat = /поштомат/i.test(point.warehouse)
-  const request = cityRef && amount >= 1 && (cod || !free) ? `${cityRef}|${amount}|${cod}|${postomat}` : ''
+  const request = cityRef && amount >= 1 && (afterpayment > 0 || !free) ? `${cityRef}|${amount}|${afterpayment}|${postomat}` : ''
   const [result, setResult] = useState<{ request: string; price: NovaPoshtaPrice } | null>(null)
 
   useEffect(() => {
     if (!request || !cityRef) return
     let outdated = false
-    getDeliveryPrice(cityRef, amount, cod, postomat)
+    getDeliveryPrice(cityRef, amount, afterpayment, postomat)
       .then(price => { if (!outdated) setResult({ request, price }) })
       .catch(() => {})
     return () => { outdated = true }
-  }, [request, cityRef, amount, cod, postomat])
+  }, [request, cityRef, amount, afterpayment, postomat])
 
   if (!request || result?.request !== request) return null
   const { delivery, moneyTransfer } = result.price

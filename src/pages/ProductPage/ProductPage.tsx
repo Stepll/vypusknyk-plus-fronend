@@ -59,7 +59,7 @@ const deliveryRows = (production: string, freeFrom: number) => [
   { title: 'Виготовлення', value: production },
   { title: 'Нова Пошта / Укрпошта', value: '1–3 дні після виготовлення' },
   { title: 'Безкоштовна доставка', value: `від ${freeFrom} грн` },
-  { title: 'Оплата', value: 'На рахунок: передоплата 50% або 100%' },
+  { title: 'Оплата', value: 'На рахунок 100% або 50%, решта при отриманні' },
 ]
 
 const EMPTY_NAMES_DATA: NamesData = {

@@ -3,7 +3,8 @@ import { Link, useParams, useNavigate } from 'react-router-dom'
 import { getOrder } from '../../api/orders'
 import { getOrderStatuses } from '../../api/order-statuses'
 import type { OrderResponse, OrderStatusResponse } from '../../api/types'
-import { statusColor, statusSteps } from '../../utils/orderStatus'
+import PaymentRequisites from '../../components/ui/PaymentRequisites'
+import { isFinalStatus, statusColor, statusSteps } from '../../utils/orderStatus'
 import './OrderDetail.css'
 
 function formatDate(iso: string): string {
@@ -121,6 +122,13 @@ export default function OrderDetail() {
               <span>Загальна сума</span>
               <span className="od-total-value">{order.total} грн</span>
             </div>
+            {order.paidAmount > 0 && (
+              <div className="od-info-row">
+                <span className="od-info-label">Сплачено</span>
+                <span>{order.paidAmount} грн</span>
+              </div>
+            )}
+            {!isFinalStatus(statuses, order.status) && <PaymentRequisites order={order} />}
           </div>
 
           {/* Delivery + recipient */}

@@ -14,7 +14,7 @@ import type { PromoCodeCardResponse, CalculateDiscountResponse } from '../../api
 import type { DeliveryMethodResponse, DeliveryCheckoutField, PaymentMethodResponse } from '../../api/types'
 import NovaPoshtaField, { type NovaPoshtaPoint } from './NovaPoshtaFields'
 import DeliveryPrice from './DeliveryPrice'
-import { isDeliveryFree, paymentNote, productionDays } from '../../utils/shopTerms'
+import { afterpayment, isDeliveryFree, paymentNote, productionDays } from '../../utils/shopTerms'
 import './Checkout.css'
 import { formatPhone, phoneDigits } from '../../utils/phone'
 
@@ -282,7 +282,7 @@ const Checkout = observer(function Checkout() {
       })
       setSubmitted(true)
       cart.clear()
-      navigate('/order-success', { state: { orderNumber: order.orderNumber, paymentNote: paymentNote(order.payment, order.total) } })
+      navigate('/order-success', { state: { order } })
     } catch (err) {
       toast.show(err instanceof Error ? err.message : 'Помилка при оформленні замовлення')
     } finally {
@@ -424,8 +424,8 @@ const Checkout = observer(function Checkout() {
                   )
                 ))}
               </div>
-              {paymentNote(form.payment, finalTotal) && (
-                <p className="co-delivery-price__note">{paymentNote(form.payment, finalTotal)}</p>
+              {paymentNote(form.payment, finalTotal, settings) && (
+                <p className="co-delivery-price__note">{paymentNote(form.payment, finalTotal, settings)}</p>
               )}
             </div>
 
@@ -527,7 +527,7 @@ const Checkout = observer(function Checkout() {
               <DeliveryPrice
                 point={npPoint}
                 amount={finalTotal}
-                cod={form.payment === 'cod'}
+                afterpayment={afterpayment(form.payment, finalTotal)}
                 free={freeDelivery}
               />
             )}

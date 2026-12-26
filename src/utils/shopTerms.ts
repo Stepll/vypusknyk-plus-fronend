@@ -16,11 +16,25 @@ export function isDeliveryFree(total: number, settings: SettingsStore): boolean 
   return from > 0 && total >= from
 }
 
-/** What the customer should do after ordering, or '' when nothing */
-export function paymentNote(slug: string, total: number): string {
-  const requisites = 'Реквізити надішле менеджер, коли підтвердить замовлення.'
-  if (slug === 'prepay-50') return `Передоплата ${Math.ceil(total / 2)} грн. ${requisites}`
-  return slug === 'prepay-100' ? requisites : ''
+/** UA00 is never a real account, it marks the requisites in the settings as a test */
+export const isTestAccount = (iban: string) => /^UA00/i.test(iban.replace(/\s/g, ''))
+
+/** What is paid at the branch. The same rule as OrderPayment.Required on the server. */
+export function afterpayment(slug: string, total: number): number {
+  if (slug === 'cod') return total
+  return slug === 'prepay-50' ? total - Math.ceil(total / 2) : 0
+}
+
+/** Shown under the payment methods in the checkout, or '' when there is nothing to say */
+export function paymentNote(slug: string, total: number, settings: SettingsStore): string {
+  if (!slug.startsWith('prepay-')) return ''
+  const later = afterpayment(slug, total)
+  return [
+    `На рахунок ${total - later} грн${later > 0 ? `, решта ${later} грн накладним платежем при отриманні` : ''}.`,
+    settings.get('payment_iban')
+      ? 'Реквізити покажемо одразу після оформлення.'
+      : 'Реквізити надішле менеджер, коли підтвердить замовлення.',
+  ].join(' ')
 }
 
 /** Texts from the admin panel may contain {{production_days}} and {{free_delivery_threshold}} */

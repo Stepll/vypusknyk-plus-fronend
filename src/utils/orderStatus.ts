@@ -13,3 +13,6 @@ export function statusSteps(statuses: OrderStatusResponse[], name: string): Orde
       : statuses.find(x => x.sortOrder === s.sortOrder) === s)
     .sort((a, b) => a.sortOrder - b.sortOrder)
 }
+
+export const isFinalStatus = (statuses: OrderStatusResponse[], name: string) =>
+  statuses.some(s => s.name === name && s.isFinal)
