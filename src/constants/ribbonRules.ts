@@ -1,3 +1,4 @@
+import { GRADUATION_YEAR } from './graduation'
 export type RibbonColor =
   | 'blue-yellow'
   | 'blue'
@@ -74,7 +75,7 @@ export const FONTS: { value: string; label: string; fontFamily: string }[] = [
 // ─── Default state ────────────────────────────────────────────────────────────
 
 export const DEFAULT_RIBBON_STATE: RibbonState = {
-  mainText: 'Випускник 2026',
+  mainText: `Випускник ${GRADUATION_YEAR}`,
   school: '',
   comment: '',
   printType: 'foil',

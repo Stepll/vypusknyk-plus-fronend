@@ -24,6 +24,7 @@ import { getBadgeTextColors } from '../../api/badge-text-colors'
 import { getBadgeFonts } from '../../api/badge-fonts'
 import { getBadgeTextSizes } from '../../api/badge-text-sizes'
 import type { BadgeSizeResponse, BadgeImageResponse, BadgeTextColorResponse, BadgeFontResponse, BadgeTextSizeResponse } from '../../api/types'
+import { GRADUATION_YEAR } from '../../constants/graduation'
 import './BadgeConstructor.css'
 
 const BadgeConstructor = observer(function BadgeConstructor() {
@@ -416,7 +417,7 @@ const BadgeConstructor = observer(function BadgeConstructor() {
                 <Input
                   value={form.topText}
                   onChange={e => update({ topText: e.target.value })}
-                  placeholder="Наприклад: Випускник 2026"
+                  placeholder={`Наприклад: Випускник ${GRADUATION_YEAR}`}
                   maxLength={settings.getNumber('badge_max_top_text_length', 50)}
                   showCount
                 />

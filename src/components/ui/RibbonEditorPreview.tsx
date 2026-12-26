@@ -7,6 +7,7 @@ import {
   ExtraTextColor,
   Font,
 } from '../../constants/ribbonRules'
+import { GRADUATION_YEAR } from '../../constants/graduation'
 import './RibbonEditorPreview.css'
 
 // ─── Color utility ────────────────────────────────────────────────────────────
@@ -193,7 +194,7 @@ export interface RibbonEditorPreviewProps {
 }
 
 export default function RibbonEditorPreview({
-  mainText       = 'Випускник 2026',
+  mainText       = `Випускник ${GRADUATION_YEAR}`,
   school,
   className: classNameProp,
   names,

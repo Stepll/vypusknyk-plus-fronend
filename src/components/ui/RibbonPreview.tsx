@@ -1,4 +1,5 @@
 import { motion, AnimatePresence } from 'framer-motion'
+import { GRADUATION_YEAR } from '../../constants/graduation'
 import './RibbonPreview.css'
 
 export type ColorVariant = 'coral' | 'blue-yellow' | 'white' | 'gold'
@@ -82,7 +83,7 @@ export default function RibbonPreview({
           </AnimatePresence>
 
           <div className={`ribbon__title ribbon__title--${textStyle}`}>
-            Випускник 2026
+            Випускник {GRADUATION_YEAR}
           </div>
 
           <div className={`ribbon__meta ribbon__meta--${textStyle}`}>

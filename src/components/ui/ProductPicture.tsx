@@ -1,5 +1,6 @@
 import { useId } from 'react'
 import type { Product, RibbonColor } from '../../types/product'
+import { GRADUATION_YEAR } from '../../constants/graduation'
 import './ProductPicture.css'
 
 const GOLD = '#c9a84c'
@@ -23,7 +24,7 @@ const STAR = 'M0 -30 L8.8 -9.3 L28.5 -9.3 L12.6 3.6 L17.6 24.3 L0 12 L-17.6 24.3
 function Ribbon({ name, color = 'blue-yellow' }: { name: string; color?: RibbonColor }) {
   const sheen = `sheen-${useId().replace(/:/g, '')}`
   const { fill, text } = RIBBON[color] ?? RIBBON['blue-yellow']
-  const inscription = /переможець/i.test(name) ? 'Переможець' : 'Випускник 2026'
+  const inscription = /переможець/i.test(name) ? 'Переможець' : `Випускник ${GRADUATION_YEAR}`
 
   return (
     <g transform="rotate(-7 200 130)">

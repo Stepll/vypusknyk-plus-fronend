@@ -23,6 +23,7 @@ import { getRibbonPrintTypes } from '../../api/ribbon-print-types'
 import { getRibbonEmblems } from '../../api/ribbon-emblems'
 import { getConstructorRules } from '../../api/constructor-rules'
 import type { RibbonColorResponse, RibbonMaterialResponse, RibbonPrintColorResponse, RibbonFontResponse, RibbonPrintTypeResponse, RibbonEmblemResponse, ConstructorRulesResponse } from '../../api/types'
+import { GRADUATION_YEAR } from '../../constants/graduation'
 
 const STATIC_COLORS: RibbonColorResponse[] = FALLBACK_COLORS.map((c, i) => ({
   id: i,
@@ -493,7 +494,7 @@ const RibbonConstructor = observer(function RibbonConstructor() {
                   <Input
                     value={form.mainText}
                     onChange={e => update({ mainText: e.target.value })}
-                    placeholder="Випускник 2026"
+                    placeholder={`Випускник ${GRADUATION_YEAR}`}
                     size="large"
                     maxLength={settings.getNumber('ribbon_max_text_length', 30)}
                     showCount

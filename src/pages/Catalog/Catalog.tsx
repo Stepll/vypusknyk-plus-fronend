@@ -11,6 +11,7 @@ import { getPageContent, pageContentPath } from '../../api/page-content'
 import { initialData } from '../../ssr/initialData'
 import { productColor } from '../../utils/productColor'
 import ProductPicture from '../../components/ui/ProductPicture'
+import { GRADUATION_YEAR } from '../../constants/graduation'
 import './Catalog.css'
 
 interface CatalogPromo { label: string; title: string; desc: string; buttonText: string; hint: string }
@@ -178,7 +179,7 @@ export default function Catalog() {
                   <div className="ribbon-demo__name-wrap">
                     <CyclingName />
                   </div>
-                  <span className="ribbon-demo__title">Випускник 2026</span>
+                  <span className="ribbon-demo__title">Випускник {GRADUATION_YEAR}</span>
                   <span className="ribbon-demo__sub">11-А клас · Ліцей №42</span>
                 </div>
               </div>
