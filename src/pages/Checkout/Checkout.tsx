@@ -56,6 +56,8 @@ function validate(
   for (const field of activeFields) {
     if (field.required && !form.deliveryFields[field.key]?.trim()) {
       e[field.key] = `Вкажіть: ${field.label}`
+    } else if (field.key === 'postalCode' && form.deliveryFields.postalCode && !/^\d{5}$/.test(form.deliveryFields.postalCode.trim())) {
+      e.postalCode = 'Індекс має 5 цифр'
     }
   }
   return e
@@ -262,7 +264,7 @@ const Checkout = observer(function Checkout() {
           warehouse:  form.deliveryFields['warehouse'],
           cityRef:      isNovaPoshta ? npPoint.cityRef : undefined,
           warehouseRef: isNovaPoshta ? npPoint.warehouseRef : undefined,
-          postalCode: form.deliveryFields['postalCode'],
+          postalCode: form.deliveryFields['postalCode']?.trim(),
         },
         recipient: {
           fullName: form.fullName,

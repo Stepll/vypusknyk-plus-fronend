@@ -5,6 +5,7 @@ import { getOrderStatuses } from '../../api/order-statuses'
 import type { OrderResponse, OrderStatusResponse } from '../../api/types'
 import PaymentRequisites from '../../components/ui/PaymentRequisites'
 import { isFinalStatus, statusColor, statusSteps } from '../../utils/orderStatus'
+import { deliveryAddress, trackingUrl } from '../../utils/delivery'
 import './OrderDetail.css'
 
 function formatDate(iso: string): string {
@@ -63,9 +64,6 @@ export default function OrderDetail() {
   if (loading || !order) return null
 
   const DELIVERY_LABEL = order.delivery.method === 'nova-poshta' ? 'Нова Пошта' : 'Укрпошта'
-  const deliveryAddress = order.delivery.method === 'nova-poshta'
-    ? `${order.delivery.city}, ${order.delivery.warehouse}`
-    : `Індекс ${order.delivery.postalCode}`
 
   return (
     <div className="od-page">
@@ -142,13 +140,13 @@ export default function OrderDetail() {
                 </div>
                 <div className="od-info-row">
                   <span className="od-info-label">Адреса</span>
-                  <span>{deliveryAddress}</span>
+                  <span>{deliveryAddress(order.delivery)}</span>
                 </div>
                 {order.delivery.trackingNumber && (
                   <div className="od-info-row">
                     <span className="od-info-label">Посилка</span>
                     <span>
-                      <a href={`https://novaposhta.ua/tracking/${order.delivery.trackingNumber}`} target="_blank" rel="noreferrer">
+                      <a href={trackingUrl(order.delivery.method, order.delivery.trackingNumber)} target="_blank" rel="noreferrer">
                         {order.delivery.trackingNumber}
                       </a>
                       {order.delivery.trackingStatus && <><br />{order.delivery.trackingStatus}</>}

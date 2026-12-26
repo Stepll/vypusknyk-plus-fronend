@@ -6,6 +6,7 @@ import { useRootStore } from '../../stores/RootStore'
 import { getOrderStatuses } from '../../api/order-statuses'
 import type { OrderResponse, OrderStatusResponse } from '../../api/types'
 import { isFinalStatus, statusColor } from '../../utils/orderStatus'
+import { trackingUrl } from '../../utils/delivery'
 import PaymentRequisites from '../../components/ui/PaymentRequisites'
 
 function formatDate(iso: string): string {
@@ -100,6 +101,14 @@ const GuestOrders = observer(function GuestOrders() {
                 <div style={{ marginTop: 4, fontSize: 14, color: 'var(--muted)' }}>
                   {order.paymentName}{order.freeDelivery && ', доставка безкоштовна'}{order.paidAmount > 0 && `, сплачено ${order.paidAmount} грн`}
                 </div>
+                {order.delivery.trackingNumber && (
+                  <div style={{ marginTop: 4, fontSize: 14, color: 'var(--text)' }}>
+                    Посилка{' '}
+                    <a href={trackingUrl(order.delivery.method, order.delivery.trackingNumber)} target="_blank" rel="noreferrer" style={{ color: 'var(--ink)' }}>
+                      {order.delivery.trackingNumber}
+                    </a>
+                  </div>
+                )}
                 {!isFinalStatus(statuses, order.status) && <PaymentRequisites order={order} />}
               </div>
             ))}
