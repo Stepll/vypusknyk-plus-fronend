@@ -112,7 +112,7 @@ export default function OrderDetail() {
                     <span className="od-item__name">{item.name}</span>
                     <div className="od-item__row">
                       <span className="od-item__qty">{item.qty} шт × {item.price} грн</span>
-                      <span className="od-item__total">{(item.qty * item.price).toFixed(2)} грн</span>
+                      <span className="od-item__total">{Number((item.qty * item.price).toFixed(2))} грн</span>
                     </div>
                   </div>
                 </div>

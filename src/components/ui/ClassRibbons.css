@@ -1,0 +1,80 @@
+.class-ribbons {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.class-ribbons__item {
+  position: relative;
+}
+
+.class-ribbons__item:nth-child(3n + 1) { transform: rotate(-1.4deg); }
+.class-ribbons__item:nth-child(3n + 2) { transform: rotate(1deg); }
+.class-ribbons__item:nth-child(3n + 3) { transform: rotate(-0.7deg); }
+
+/* One height for every design, so the page does not jump when the design changes */
+.class-ribbons .ribbon-editor-wrap {
+  aspect-ratio: 4.6;
+}
+
+.class-ribbons__old {
+  position: absolute;
+  inset: 0;
+}
+
+.class-ribbons__new {
+  position: relative;
+  animation: class-ribbon-unroll 0.7s cubic-bezier(0.6, 0, 0.2, 1) both;
+}
+
+.class-ribbons__item:nth-child(2) .class-ribbons__new { animation-delay: 0.12s; }
+.class-ribbons__item:nth-child(3) .class-ribbons__new { animation-delay: 0.24s; }
+
+@keyframes class-ribbon-unroll {
+  from { clip-path: inset(-2% 100% -2% 0); }
+  to   { clip-path: inset(-2% 0 -2% 0); }
+}
+
+/* The choice of a design: small ribbons with a line in place of the inscription */
+.class-ribbons__looks {
+  display: flex;
+  gap: 4px;
+  margin-left: -6px;
+}
+
+.class-ribbons__look {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 60px;
+  height: 44px;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+
+.class-ribbons__look span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 20px;
+  box-shadow: 0 2px 4px rgba(29, 37, 64, 0.3);
+}
+
+.class-ribbons__look span::after {
+  content: '';
+  width: 26px;
+  height: 4px;
+  background: currentColor;
+}
+
+.class-ribbons__look:hover span {
+  outline: 2px solid var(--line-strong);
+  outline-offset: 2px;
+}
+
+.class-ribbons__look[aria-pressed='true'] span {
+  outline: 2px solid var(--red);
+  outline-offset: 3px;
+}

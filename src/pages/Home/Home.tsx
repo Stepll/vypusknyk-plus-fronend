@@ -2,11 +2,12 @@ import { useState, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Button } from 'antd'
 import RibbonEditorPreview, { type RibbonEditorPreviewProps } from '../../components/ui/RibbonEditorPreview'
+import ClassRibbons from '../../components/ui/ClassRibbons'
 import LinedTextarea from '../../components/ui/LinedTextarea'
 import CountUp from '../../components/ui/CountUp'
 import { getPageContent, pageContentPath } from '../../api/page-content'
 import { initialData } from '../../ssr/initialData'
-import { GRADUATION_YEAR } from '../../constants/graduation'
+import { CLASS_LOOKS } from '../../constants/classLooks'
 import { NAMED_RIBBON_FROM } from '../../constants/ribbonPrice'
 import { splitNames } from '../../utils/names'
 import { plural } from '../../utils/plural'
@@ -79,22 +80,17 @@ const DEFAULT: HomeContent = {
 type RibbonLook = Pick<RibbonEditorPreviewProps, 'color' | 'fill' | 'textColor' | 'extraTextColor'>
 
 const SAMPLE_NAMES = ['Марія Іваненко', 'Максим Коваленко', 'Вікторія Шевченко', 'Андрій Мельник', 'Олена Петренко']
-
-const LIST_LOOKS: RibbonLook[] = [
-  { color: 'blue' },
-  { color: 'burgundy', textColor: 'gold', extraTextColor: 'yellow' },
-  { color: 'red' },
-  { color: 'blue', textColor: 'gold', extraTextColor: 'yellow' },
-  { color: 'burgundy' },
-]
+const RIBBONS_SHOWN = 3
 
 /** Names typed here become ribbons at once and go on to the constructor */
 function ClassListOrder({ buttons }: { buttons: HomeContent['hero'] }) {
   const [list, setList] = useState('')
+  const [look, setLook] = useState(0)
   const navigate = useNavigate()
 
   const names = splitNames(list)
-  const shown = (names.length > 0 ? names : SAMPLE_NAMES).slice(0, LIST_LOOKS.length)
+  // The last names, so the one being typed is always on a ribbon
+  const shown = names.length > 0 ? names.slice(-RIBBONS_SHOWN) : SAMPLE_NAMES.slice(0, RIBBONS_SHOWN)
   const hidden = names.length - shown.length
 
   return (
@@ -108,7 +104,7 @@ function ClassListOrder({ buttons }: { buttons: HomeContent['hero'] }) {
           value={list}
           onChange={setList}
           placeholder={SAMPLE_NAMES.join('\n')}
-          minRows={7}
+          minRows={5}
           maxRows={12}
         />
         <div className="class-order__total">
@@ -121,7 +117,7 @@ function ClassListOrder({ buttons }: { buttons: HomeContent['hero'] }) {
           <Button
             type="primary"
             className="notebook-btn"
-            onClick={() => navigate('/constructor/ribbon', { state: { names: names.join('\n') } })}
+            onClick={() => navigate('/constructor/ribbon', { state: { names: names.join('\n'), design: CLASS_LOOKS[look].design } })}
           >
             Обрати дизайн
           </Button>
@@ -129,25 +125,15 @@ function ClassListOrder({ buttons }: { buttons: HomeContent['hero'] }) {
       </div>
 
       <div className="class-order__ribbons">
-        {shown.map((name, i) => (
-          <div key={i} className="class-order__ribbon">
-            <RibbonEditorPreview
-              {...LIST_LOOKS[i]}
-              mainText={`Випуск ${GRADUATION_YEAR}`}
-              names={[name]}
-              className="11-А"
-              school="Ліцей №42"
-              tight
-            />
-          </div>
-        ))}
+        <ClassRibbons names={shown} look={look} onLook={setLook} />
         {hidden > 0 && (
           <p className="class-order__more">і ще {hidden} {plural(hidden, ['стрічка', 'стрічки', 'стрічок'])}</p>
         )}
-        <div className="class-order__links">
-          <Link to="/catalog">{buttons.button1Text}</Link>
-          <Link to="/constructor">{buttons.button2Text}</Link>
-        </div>
+      </div>
+
+      <div className="class-order__links">
+        <Link to="/catalog">{buttons.button1Text}</Link>
+        <Link to="/constructor">{buttons.button2Text}</Link>
       </div>
     </div>
   )

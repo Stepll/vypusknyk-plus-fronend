@@ -106,3 +106,13 @@
     width: 100% !important;
   }
 }
+
+@media (max-width: 600px) {
+  .os-page {
+    padding: calc(var(--nav-height) + 24px) var(--page-pad) 40px;
+  }
+
+  .os-card {
+    padding: 28px 16px;
+  }
+}

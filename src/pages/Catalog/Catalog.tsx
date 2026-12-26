@@ -2,7 +2,8 @@ import { useState, useMemo, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import PeakSeasonBanner from '../../components/ui/PeakSeasonBanner'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Button, Select, Tag } from 'antd'
+import { Button, Drawer, Select, Tag } from 'antd'
+import { FilterOutlined } from '@ant-design/icons'
 import { Product, RibbonColor, SortOption } from '../../types/product'
 import { getProducts, productsPath } from '../../api/products'
 import { getProductCategories, categoriesPath } from '../../api/categories'
@@ -62,6 +63,7 @@ export default function Catalog() {
   const [activeCategoryIds, setActiveCategoryIds] = useState<number[]>([])
   const [activeColors, setActiveColors] = useState<RibbonColor[]>([])
   const [onlyNew, setOnlyNew] = useState(false)
+  const [filtersOpen, setFiltersOpen] = useState(false)
   const [sort, setSort] = useState<SortOption>('popular')
   const [promo, setPromo] = useState(() => initialData<{ constructorPromo: CatalogPromo }>(pageContentPath('catalog'))?.constructorPromo ?? DEFAULT_PROMO)
 
@@ -95,7 +97,8 @@ export default function Catalog() {
     setOnlyNew(false)
   }
 
-  const hasFilters = activeCategoryIds.length > 0 || activeColors.length > 0 || onlyNew
+  const filterCount = activeCategoryIds.length + activeColors.length + (onlyNew ? 1 : 0)
+  const hasFilters = filterCount > 0
 
   const filtered = useMemo(() => {
     let result = [...products]
@@ -120,6 +123,59 @@ export default function Catalog() {
     return result
   }, [products, activeCategoryIds, activeColors, onlyNew, sort])
 
+  const foundLabel = `${filtered.length} ${plural(filtered.length, ['товар', 'товари', 'товарів'])}`
+
+  const filterGroups = (
+    <>
+      {/* Category */}
+      <div className="filter-group">
+        <p className="filter-group__label">Категорія</p>
+        <div className="filter-group__options">
+          {categories.map(cat => (
+            <button
+              key={cat.id}
+              className={`filter-chip ${activeCategoryIds.includes(cat.id) ? 'filter-chip--active' : ''}`}
+              aria-pressed={activeCategoryIds.includes(cat.id)}
+              onClick={() => toggleCategory(cat.id)}
+            >
+              {cat.name}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Color */}
+      <div className="filter-group">
+        <p className="filter-group__label">Колір стрічки</p>
+        <div className="filter-group__colors">
+          {ALL_COLORS.map(color => (
+            <button
+              key={color}
+              className={`color-chip ${activeColors.includes(color) ? 'color-chip--active' : ''}`}
+              style={{ background: COLOR_HEX[color] }}
+              title={COLOR_LABELS[color]}
+              aria-label={COLOR_LABELS[color]}
+              aria-pressed={activeColors.includes(color)}
+              onClick={() => toggleColor(color)}
+            />
+          ))}
+        </div>
+      </div>
+
+      {/* New only */}
+      <div className="filter-group">
+        <p className="filter-group__label">Інше</p>
+        <button
+          className={`filter-chip ${onlyNew ? 'filter-chip--active' : ''}`}
+          aria-pressed={onlyNew}
+          onClick={() => setOnlyNew(v => !v)}
+        >
+          Тільки новинки
+        </button>
+      </div>
+    </>
+  )
+
   return (
     <div className="catalog-page">
 
@@ -142,50 +198,7 @@ export default function Catalog() {
             )}
           </div>
 
-          {/* Category */}
-          <div className="filter-group">
-            <p className="filter-group__label">Категорія</p>
-            <div className="filter-group__options">
-              {categories.map(cat => (
-                <button
-                  key={cat.id}
-                  className={`filter-chip ${activeCategoryIds.includes(cat.id) ? 'filter-chip--active' : ''}`}
-                  onClick={() => toggleCategory(cat.id)}
-                >
-                  {cat.name}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Color */}
-          <div className="filter-group">
-            <p className="filter-group__label">Колір стрічки</p>
-            <div className="filter-group__colors">
-              {ALL_COLORS.map(color => (
-                <button
-                  key={color}
-                  className={`color-chip ${activeColors.includes(color) ? 'color-chip--active' : ''}`}
-                  style={{ background: COLOR_HEX[color] }}
-                  title={COLOR_LABELS[color]}
-                  aria-label={COLOR_LABELS[color]}
-                  aria-pressed={activeColors.includes(color)}
-                  onClick={() => toggleColor(color)}
-                />
-              ))}
-            </div>
-          </div>
-
-          {/* New only */}
-          <div className="filter-group">
-            <p className="filter-group__label">Інше</p>
-            <button
-              className={`filter-chip ${onlyNew ? 'filter-chip--active' : ''}`}
-              onClick={() => setOnlyNew(v => !v)}
-            >
-              Тільки новинки
-            </button>
-          </div>
+          {filterGroups}
         </aside>
 
         {/* Main content */}
@@ -194,11 +207,12 @@ export default function Catalog() {
           {/* Toolbar */}
           <div className="catalog-toolbar">
             <span className="catalog-toolbar__count">
-              {loading
-                ? 'Завантаження...'
-                : `${filtered.length} ${plural(filtered.length, ['товар', 'товари', 'товарів'])}`
-              }
+              {loading ? 'Завантаження...' : foundLabel}
             </span>
+            <button type="button" className="catalog-toolbar__filters" onClick={() => setFiltersOpen(true)}>
+              <FilterOutlined aria-hidden="true" />
+              {filterCount > 0 ? `Фільтри, ${filterCount}` : 'Фільтри'}
+            </button>
             <Select
               value={sort}
               onChange={setSort}
@@ -277,19 +291,12 @@ export default function Catalog() {
                         </div>
                       </div>
 
-                      <div className="product-card__body">
-                        <h3 className="product-card__name">{product.name}</h3>
+                      <h2 className="product-card__name">{product.name}</h2>
+                      <div className="product-card__footer">
+                        <span className="product-card__price">від {product.price} грн</span>
+                        <span className="product-card__more">Детальніше</span>
                       </div>
                     </Link>
-
-                    <div className="product-card__footer">
-                      <span className="product-card__price">від {product.price} грн</span>
-                      <Link to={`/catalog/${product.id}`}>
-                        <Button className="product-card__btn">
-                          Детальніше
-                        </Button>
-                      </Link>
-                    </div>
                   </motion.div>
                 ))}
               </AnimatePresence>
@@ -297,6 +304,24 @@ export default function Catalog() {
           )}
         </div>
       </div>
+
+      {/* Filters on a phone */}
+      <Drawer
+        title="Фільтри"
+        placement="bottom"
+        size="auto"
+        rootClassName="catalog-drawer"
+        open={filtersOpen}
+        onClose={() => setFiltersOpen(false)}
+        extra={hasFilters && <button className="catalog-filters__clear" onClick={clearFilters}>Скинути</button>}
+        footer={
+          <Button type="primary" block className="notebook-btn" onClick={() => setFiltersOpen(false)}>
+            Показати {foundLabel}
+          </Button>
+        }
+      >
+        {filterGroups}
+      </Drawer>
 
       {/* ── Constructor promo ── */}
       <section className="constructor-promo">

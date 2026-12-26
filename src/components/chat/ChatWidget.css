@@ -1,0 +1,47 @@
+.chat-button {
+  position: fixed;
+  z-index: 1000;
+  right: 24px;
+  bottom: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border: none;
+  border-radius: 50%;
+  background: var(--ink);
+  box-shadow: 0 6px 16px rgba(29, 37, 64, 0.35);
+  cursor: pointer;
+  transition: bottom 0.25s ease;
+}
+
+.chat-window {
+  position: fixed;
+  z-index: 1000;
+  right: 24px;
+  bottom: 24px;
+  display: flex;
+  flex-direction: column;
+  width: 340px;
+  height: min(480px, calc(100dvh - 48px));
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--paper);
+  box-shadow: 0 8px 40px rgba(0, 0, 0, 0.18);
+}
+
+@media (max-width: 600px) {
+  .chat-button {
+    right: 16px;
+    bottom: 16px;
+  }
+
+  .chat-window {
+    right: 8px;
+    bottom: 8px;
+    left: 8px;
+    width: auto;
+    height: min(560px, calc(100dvh - var(--nav-height) - 16px));
+  }
+}

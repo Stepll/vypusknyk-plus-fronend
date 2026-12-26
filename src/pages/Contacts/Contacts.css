@@ -6,14 +6,14 @@
 .contacts-container {
   max-width: 1100px;
   margin: 0 auto;
-  padding: 0 24px;
+  padding: 0 var(--page-pad);
 }
 
 /* ── Hero ─────────────────────────────────────────────────────────────────── */
 
 .contacts-hero {
   background: transparent;
-  padding: 96px 24px 80px;
+  padding: 96px var(--page-pad) 80px;
   text-align: center;
 }
 
@@ -48,7 +48,9 @@
 /* ── Main grid ────────────────────────────────────────────────────────────── */
 
 .contacts-main {
-  padding: 96px 24px;
+  /* The columns slide in from the sides: until then they must not widen the page */
+  overflow-x: clip;
+  padding: 96px 0;
   background: var(--paper);
 }
 
@@ -262,7 +264,7 @@
 /* ── Wholesale block ──────────────────────────────────────────────────────── */
 
 .contacts-wholesale {
-  padding: 56px 24px 96px;
+  padding: 56px 0 96px;
   background: transparent;
 }
 
@@ -391,5 +393,71 @@
 
   .contacts-wholesale__actions {
     flex-direction: column;
+  }
+}
+
+@media (max-width: 600px) {
+  .contacts-hero {
+    padding: calc(var(--nav-height) + 24px) var(--page-pad) 32px;
+  }
+
+  .contacts-hero__label,
+  .contacts-hero__title {
+    margin-bottom: 8px;
+  }
+
+  .contacts-hero__subtitle {
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  .contacts-main {
+    padding: 36px 0;
+  }
+
+  .contacts-main__grid {
+    gap: 40px;
+  }
+
+  .contacts-form-wrap__title,
+  .contacts-info__title {
+    margin-bottom: 16px;
+    font-size: 34px;
+  }
+
+  .contacts-form {
+    gap: 14px;
+  }
+
+  .contacts-form__label {
+    gap: 6px;
+  }
+
+  .contacts-form__submit {
+    align-self: stretch;
+    height: 48px !important;
+  }
+
+  .contacts-info-item {
+    padding: 14px 0;
+  }
+
+  .contacts-info-item__msg-btn {
+    padding: 9px 16px;
+    font-size: 14px;
+  }
+
+  .contacts-wholesale {
+    padding: 36px 0;
+  }
+
+  .contacts-wholesale__card {
+    gap: 24px;
+    padding: 24px 18px;
+  }
+
+  .contacts-wholesale__desc {
+    margin-bottom: 14px;
+    line-height: 1.55;
   }
 }

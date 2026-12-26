@@ -63,6 +63,25 @@ function drawArcText(
   ctx.restore()
 }
 
+interface Point { x: number; y: number }
+
+const MIN_SCALE = 0.3
+const MAX_SCALE = 8
+
+const clampScale = (scale: number) => Math.max(MIN_SCALE, Math.min(MAX_SCALE, scale))
+
+function centreOf(points: Point[]): Point {
+  return {
+    x: points.reduce((sum, p) => sum + p.x, 0) / points.length,
+    y: points.reduce((sum, p) => sum + p.y, 0) / points.length,
+  }
+}
+
+/** Distance between two fingers, 0 for one */
+function spreadOf([a, b]: Point[]): number {
+  return b ? Math.hypot(a.x - b.x, a.y - b.y) : 0
+}
+
 interface Props {
   photoUrl: string | null
   photoTransform: BadgePhotoTransform
@@ -90,7 +109,8 @@ export default function BadgeEditorPreview({
 }: Props) {
   const canvasRef     = useRef<HTMLCanvasElement>(null)
   const imgRef        = useRef<HTMLImageElement | null>(null)
-  const dragRef       = useRef<{ sx: number; sy: number; tx0: number; ty0: number } | null>(null)
+  const pointersRef   = useRef(new Map<number, Point>())
+  const gestureRef    = useRef<{ from: BadgePhotoTransform; centre: Point; spread: number } | null>(null)
   const drawRef       = useRef<(() => void) | null>(null)
   const transformRef  = useRef(photoTransform)
   const photoUrlRef   = useRef(photoUrl)
@@ -203,7 +223,7 @@ export default function BadgeEditorPreview({
       const t = transformRef.current
       onTransformChange({
         ...t,
-        scale: Math.max(0.3, Math.min(8, t.scale + delta)),
+        scale: clampScale(t.scale + delta),
       })
     }
 
@@ -211,28 +231,44 @@ export default function BadgeEditorPreview({
     return () => canvas.removeEventListener('wheel', onWheel)
   }, [onTransformChange])
 
-  // ── Mouse drag ─────────────────────────────────────────────────────────────
+  // ── One finger or the mouse moves the photo, two fingers also resize it ─────
 
-  function handleMouseDown(e: React.MouseEvent) {
-    if (!photoUrl) return
-    dragRef.current = {
-      sx: e.clientX,
-      sy: e.clientY,
-      tx0: photoTransform.x,
-      ty0: photoTransform.y,
-    }
+  function restartGesture() {
+    const points = [...pointersRef.current.values()].slice(0, 2)
+    gestureRef.current = points.length
+      ? { from: transformRef.current, centre: centreOf(points), spread: spreadOf(points) }
+      : null
   }
 
-  function handleMouseMove(e: React.MouseEvent) {
-    if (!dragRef.current) return
+  function handlePointerDown(e: React.PointerEvent<HTMLCanvasElement>) {
+    if (!photoUrl) return
+    e.currentTarget.setPointerCapture(e.pointerId)
+    pointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
+    restartGesture()
+  }
+
+  function handlePointerMove(e: React.PointerEvent<HTMLCanvasElement>) {
+    const gesture = gestureRef.current
+    if (!gesture || !pointersRef.current.has(e.pointerId)) return
+    pointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
+
+    const points = [...pointersRef.current.values()].slice(0, 2)
+    const centre = centreOf(points)
+    const pixel = CANVAS_SIZE / e.currentTarget.getBoundingClientRect().width
     onTransformChange({
-      ...photoTransform,
-      x: dragRef.current.tx0 + (e.clientX - dragRef.current.sx),
-      y: dragRef.current.ty0 + (e.clientY - dragRef.current.sy),
+      ...transformRef.current,
+      x: gesture.from.x + (centre.x - gesture.centre.x) * pixel,
+      y: gesture.from.y + (centre.y - gesture.centre.y) * pixel,
+      scale: gesture.spread > 0
+        ? clampScale(gesture.from.scale * spreadOf(points) / gesture.spread)
+        : transformRef.current.scale,
     })
   }
 
-  function handleMouseUp() { dragRef.current = null }
+  function handlePointerEnd(e: React.PointerEvent<HTMLCanvasElement>) {
+    pointersRef.current.delete(e.pointerId)
+    restartGesture()
+  }
 
   return (
     <canvas
@@ -241,15 +277,18 @@ export default function BadgeEditorPreview({
       height={CANVAS_SIZE}
       style={{
         display: 'block',
+        maxWidth: '100%',
         borderRadius: '50%',
-        cursor: !photoUrl ? 'default' : dragRef.current ? 'grabbing' : 'grab',
+        cursor: photoUrl ? 'grab' : 'default',
+        // With a photo the finger moves the photo, not the page
+        touchAction: photoUrl ? 'none' : 'auto',
         boxShadow: '0 4px 24px rgba(0,0,0,0.13)',
         userSelect: 'none',
       }}
-      onMouseDown={handleMouseDown}
-      onMouseMove={handleMouseMove}
-      onMouseUp={handleMouseUp}
-      onMouseLeave={handleMouseUp}
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={handlePointerEnd}
+      onPointerCancel={handlePointerEnd}
     />
   )
 }

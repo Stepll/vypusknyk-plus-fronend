@@ -12,7 +12,7 @@
   position: relative;
   overflow: hidden;
   background: transparent;
-  padding: 120px 24px 64px;
+  padding: calc(var(--nav-height) + 56px) var(--page-pad) 64px;
   text-align: center;
   color: var(--ink);
 }
@@ -47,7 +47,7 @@
 /* ─── Section ─────────────────────────────────────────────────── */
 
 .promo-section {
-  padding: 72px 24px;
+  padding: 72px var(--page-pad);
   background: var(--paper);
 }
 
@@ -89,6 +89,7 @@
 }
 
 .promo-card {
+  position: relative;
   background: var(--paper);
   border: 1.5px solid var(--line);
   border-radius: 4px;
@@ -469,6 +470,30 @@
 /* ─── Responsive ──────────────────────────────────────────────── */
 
 @media (max-width: 600px) {
+  .promo-hero {
+    padding: calc(var(--nav-height) + 24px) var(--page-pad) 36px;
+  }
+
+  .promo-hero__content {
+    gap: 12px;
+  }
+
+  .promo-section {
+    padding: 40px var(--page-pad);
+  }
+
+  .promo-section__header {
+    margin-bottom: 22px;
+  }
+
+  .promo-section__title {
+    margin-bottom: 4px;
+  }
+
+  .promo-activate {
+    margin-bottom: 20px;
+  }
+
   .promo-activate__row {
     flex-direction: column;
   }
@@ -476,10 +501,32 @@
   .promo-cards-grid,
   .promo-tickets-grid,
   .task-cards-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
   }
 
-  .promo-hero {
-    padding: 120px 16px 80px;
+  .promo-card,
+  .task-card {
+    padding: 18px;
+  }
+
+  .promo-card {
+    gap: 6px;
+  }
+
+  /* The badge stands beside the discount */
+  .promo-card__badge {
+    position: absolute;
+    top: 18px;
+    right: 18px;
+  }
+
+  .promo-card__cta .ant-btn {
+    height: 44px;
+  }
+
+  .promo-login-cta,
+  .promo-empty {
+    padding: 12px 0;
   }
 }

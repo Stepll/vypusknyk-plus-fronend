@@ -12,6 +12,7 @@ import { getOrderStatuses } from '../../api/order-statuses'
 import type { OrderResponse, OrderStatusResponse } from '../../api/types'
 import { statusColor, statusSteps } from '../../utils/orderStatus'
 import { formatPhone, phoneDigits } from '../../utils/phone'
+import { COLOR_LABELS, MATERIAL_LABELS, PRINT_LABELS } from '../../constants/ribbonLabels'
 import './Account.css'
 
 type Tab = 'profile' | 'orders' | 'designs'
@@ -171,11 +172,11 @@ const Account = observer(function Account() {
             <div className="ac-avatar">
               {(auth.user!.fullName || auth.user!.name).slice(0, 1).toUpperCase()}
             </div>
-            <div style={{ flex: 1 }}>
+            <div className="ac-header__info">
               <p className="ac-header__name">{auth.user!.fullName || auth.user!.name}</p>
               <p className="ac-header__email">{auth.user!.email}</p>
             </div>
-            <div style={{ flexShrink: 0 }}>
+            <div className="ac-header__verify">
               {auth.user!.isEmailVerified ? (
                 <Tag color="success" style={{ fontSize: 13, padding: '3px 10px' }}>Активовано</Tag>
               ) : (
@@ -378,9 +379,9 @@ const Account = observer(function Account() {
                           <span className="ac-design-card__date">{design.savedAt}</span>
                         </div>
                         <div className="ac-design-card__tags">
-                          <span className="ac-design-card__tag">{design.state.color}</span>
-                          <span className="ac-design-card__tag">{design.state.material}</span>
-                          <span className="ac-design-card__tag">{design.state.printType}</span>
+                          <span className="ac-design-card__tag">{COLOR_LABELS[design.state.color] ?? design.state.color}</span>
+                          <span className="ac-design-card__tag">{MATERIAL_LABELS[design.state.material] ?? design.state.material}</span>
+                          <span className="ac-design-card__tag">{PRINT_LABELS[design.state.printType] ?? design.state.printType}</span>
                         </div>
                         <div className="ac-design-card__actions">
                           <Button

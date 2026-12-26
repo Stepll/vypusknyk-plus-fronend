@@ -7,7 +7,7 @@
 .ac-container {
   max-width: 680px;
   margin: 0 auto;
-  padding: 0 24px;
+  padding: 0 var(--page-pad);
 }
 
 /* ── Top band ────────────────────────────────────────────────────────────── */
@@ -21,7 +21,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  padding-top: 88px;
+  padding-top: calc(var(--nav-height) + 24px);
 }
 
 .ac-breadcrumbs__link {
@@ -74,6 +74,14 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
+}
+
+.ac-header__info {
+  flex: 1;
+}
+
+.ac-header__verify {
   flex-shrink: 0;
 }
 
@@ -529,5 +537,76 @@
 @media (max-width: 480px) {
   .ac-tabs__btn {
     font-size: 13px;
+  }
+}
+
+@media (max-width: 600px) {
+  .ac-page {
+    padding-bottom: 40px;
+  }
+
+  .ac-top-band {
+    padding-bottom: 0;
+  }
+
+  .ac-inner {
+    padding-top: 20px;
+    gap: 16px;
+  }
+
+  .ac-header {
+    flex-wrap: wrap;
+  }
+
+  .ac-header__info {
+    flex: 1 1 0;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .ac-header__verify {
+    flex: 1 0 100%;
+  }
+
+  .ac-header__verify .ant-btn {
+    height: 40px;
+  }
+
+  .ac-tabs__btn {
+    height: auto;
+    min-height: 44px;
+    line-height: 1.25;
+  }
+
+  .ac-section {
+    padding: 20px 16px;
+  }
+
+  .ac-order-card__body {
+    padding: 16px;
+    min-width: 0;
+  }
+
+  .ac-order-card__header {
+    flex-wrap: wrap;
+    gap: 8px 12px;
+  }
+
+  .ac-order-card__meta {
+    flex: 1 0 100%;
+    justify-content: space-between;
+  }
+
+  .ac-order-card__details-btn {
+    min-height: 40px;
+  }
+
+  .ac-design-card__actions .ant-btn {
+    height: 40px !important;
+  }
+
+  .ac-design-card__remove-btn {
+    width: 40px;
+    height: 40px;
   }
 }

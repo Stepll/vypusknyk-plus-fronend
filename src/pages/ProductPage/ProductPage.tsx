@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useMemo, useRef } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
 import PeakSeasonBanner from '../../components/ui/PeakSeasonBanner'
 import { Button, Tabs } from 'antd'
@@ -7,12 +7,14 @@ import { Product } from '../../types/product'
 import { getProduct, getProducts, productPath, productsPath } from '../../api/products'
 import type { PagedResponse, ProductResponse } from '../../api/types'
 import { initialData } from '../../ssr/initialData'
+import BuyBar from '../../components/ui/BuyBar'
 import NamesDrawer from '../../components/ui/NamesDrawer'
 import { countNames, type NamesData } from '../../utils/names'
 import { useRootStore } from '../../stores/RootStore'
 import { freeDeliveryFrom, productionDays } from '../../utils/shopTerms'
 import { productColor } from '../../utils/productColor'
 import ProductPicture from '../../components/ui/ProductPicture'
+import { plural } from '../../utils/plural'
 import { usePageMeta } from '../../hooks/usePageMeta'
 import { NAMED_PRICE_EXTRA } from '../../stores/CartStore'
 import './ProductPage.css'
@@ -91,6 +93,7 @@ const ProductPage = observer(function ProductPage() {
   const [qty, setQty] = useState(product?.minOrder ?? 1)
   const [namesDrawerOpen, setNamesDrawerOpen] = useState(false)
   const [namesData, setNamesData] = useState<NamesData>(EMPTY_NAMES_DATA)
+  const orderBtnRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
     const known = knownProduct(id)
@@ -133,6 +136,21 @@ const ProductPage = observer(function ProductPage() {
         regularRibbons > 0 && `${regularRibbons} × ${product.price}`,
       ].filter(Boolean).join(' + ') + ' грн'
     : `${qty} шт × ${product.price} грн`
+
+  // `product` is known here, but not inside a function declared below
+  const shown = product
+  function handleAddToCart() {
+    cart.addItem({
+      productId: shown.id,
+      productName: shown.name,
+      productCategory: shown.categoryName,
+      productColor: shown.color,
+      basePrice: shown.price,
+      qty,
+      namesData: isRibbon && namedCount > 0 ? namesData : null,
+    })
+    toast.show(`${qty} ${plural(qty, ['товар', 'товари', 'товарів'])} додано до кошика`)
+  }
 
   const production = `${productionDays(settings)} робочих днів`
   const specs = [...(CATEGORY_SPECS[product.categoryName] ?? []), { label: 'Термін виготовлення', value: production }]
@@ -259,18 +277,8 @@ const ProductPage = observer(function ProductPage() {
               <Button
                 type="primary"
                 className="product-details__add-btn"
-                onClick={() => {
-                  cart.addItem({
-                    productId: product.id,
-                    productName: product.name,
-                    productCategory: product.categoryName,
-                    productColor: product.color,
-                    basePrice: product.price,
-                    qty,
-                    namesData: isRibbon && countNames(namesData.groups) > 0 ? namesData : null,
-                  })
-                  toast.show(`${qty} ${qty === 1 ? 'товар додано' : qty < 5 ? 'товари додано' : 'товарів додано'} до кошика`)
-                }}
+                ref={orderBtnRef}
+                onClick={handleAddToCart}
               >
                 Додати до кошика
               </Button>
@@ -356,6 +364,8 @@ const ProductPage = observer(function ProductPage() {
         )}
 
       </div>
+
+      <BuyBar button={orderBtnRef} sum={total} note={`${qty} шт`} onBuy={handleAddToCart} />
 
       {isRibbon && (
         <NamesDrawer

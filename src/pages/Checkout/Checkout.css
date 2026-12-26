@@ -7,7 +7,7 @@
 .co-container {
   max-width: 1200px;
   margin: 0 auto;
-  padding: 0 24px;
+  padding: 0 var(--page-pad);
 }
 
 /* ── Top band / breadcrumbs ────────────────────────────────────────────── */
@@ -21,7 +21,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  padding-top: 88px;
+  padding-top: calc(var(--nav-height) + 24px);
 }
 
 .co-breadcrumbs__link {
@@ -548,8 +548,26 @@
 /* ── Responsive ────────────────────────────────────────────────────────── */
 
 @media (max-width: 768px) {
+  .co-page {
+    padding-bottom: 40px;
+  }
+
+  .co-top-band {
+    padding-bottom: 0;
+  }
+
   .co-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    padding-top: 20px;
+  }
+
+  .co-title {
+    margin-bottom: 16px;
+  }
+
+  .co-section {
+    padding: 20px 16px;
   }
 
   .co-sidebar {

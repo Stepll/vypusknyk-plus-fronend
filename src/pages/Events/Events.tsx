@@ -71,17 +71,18 @@ function getDayLabel(ev: SchoolEvent, now: Date): string {
   return `${diff} днів`
 }
 
-function computeMarker(events: SchoolEvent[], now: Date): { y: number; isRight: boolean } {
+/** `after` is how many events are already over: on a phone the marker stands in the list behind them */
+function computeMarker(events: SchoolEvent[], now: Date): { y: number; isRight: boolean; after: number } {
   const today   = new Date(now); today.setHours(0, 0, 0, 0)
   const statuses = events.map(ev => getStatus(ev, now))
   const nextIdx  = statuses.findIndex(s => s !== 'past')
 
   if (nextIdx === -1) {
     const lastIdx = events.length - 1
-    return { y: PADDING_TOP + lastIdx * DOT_SPACING + 56, isRight: lastIdx % 2 === 0 }
+    return { y: PADDING_TOP + lastIdx * DOT_SPACING + 56, isRight: lastIdx % 2 === 0, after: events.length }
   }
 
-  if (nextIdx === 0) return { y: PADDING_TOP - 56, isRight: true }
+  if (nextIdx === 0) return { y: PADDING_TOP - 56, isRight: true, after: 0 }
 
   const prevIdx = nextIdx - 1
   const prev    = eventDate(events[prevIdx], now); prev.setHours(0, 0, 0, 0)
@@ -93,32 +94,42 @@ function computeMarker(events: SchoolEvent[], now: Date): { y: number; isRight: 
   const y = PADDING_TOP + prevIdx * DOT_SPACING + fraction * DOT_SPACING
   const sectorIdx  = fraction < 0.5 ? prevIdx : nextIdx
   const cardIsRight = sectorIdx % 2 !== 0
-  return { y, isRight: !cardIsRight }
+  return { y, isRight: !cardIsRight, after: nextIdx }
 }
 
 // ─── EventCard ────────────────────────────────────────────────────────────────
 
 interface EventCardProps {
   event: SchoolEvent; index: number; isRight: boolean; status: EventStatus
-  dayLabel: string; isOpen: boolean; onMouseEnter: () => void; onMouseLeave: () => void
+  dayLabel: string; isOpen: boolean; onOpenChange: (open: boolean) => void
 }
 
-function EventCard({ event, index, isRight, status, dayLabel, isOpen, onMouseEnter, onMouseLeave }: EventCardProps) {
+function EventCard({ event, index, isRight, status, dayLabel, isOpen, onOpenChange }: EventCardProps) {
   const top    = PADDING_TOP + index * DOT_SPACING - 20
   const isPast = status === 'past'
 
   return (
     <div
       className={`ev-card ${isRight ? 'ev-card--right' : ''} ev-card--${status} ${isOpen ? 'ev-card--open' : ''}`}
-      style={{ top }}
-      onMouseEnter={onMouseEnter}
-      onMouseLeave={onMouseLeave}
+      style={{ top, order: index * 2 }}
+      onPointerEnter={e => { if (e.pointerType === 'mouse') onOpenChange(true) }}
+      onPointerLeave={e => { if (e.pointerType === 'mouse') onOpenChange(false) }}
     >
-      <div className="ev-header">
-        <h2 className="ev-title">{event.title}</h2>
-        <span className={`ev-day-label ev-day-label--${status}`}>{dayLabel}</span>
-        <span className={`ev-chevron ${isOpen ? 'ev-chevron--open' : ''}`}>›</span>
-      </div>
+      <h2>
+        <button
+          type="button"
+          className="ev-header"
+          aria-expanded={isOpen}
+          onClick={e => {
+            // The mouse has opened the card already, a click must not close it
+            if ((e.nativeEvent as PointerEvent).pointerType !== 'mouse') onOpenChange(!isOpen)
+          }}
+        >
+          <span className="ev-title">{event.title}</span>
+          <span className={`ev-day-label ev-day-label--${status}`}>{dayLabel}</span>
+          <span className={`ev-chevron ${isOpen ? 'ev-chevron--open' : ''}`} aria-hidden="true">›</span>
+        </button>
+      </h2>
 
       <motion.div
         className="ev-body"
@@ -126,6 +137,7 @@ function EventCard({ event, index, isRight, status, dayLabel, isOpen, onMouseEnt
         animate={{ height: isOpen ? 'auto' : 0, opacity: isOpen ? 1 : 0 }}
         transition={{ duration: 0.28, ease: 'easeInOut' }}
         style={{ overflow: 'hidden' }}
+        inert={!isOpen}
       >
         <div className="ev-body-date">
           <span className={`ev-date ev-date--${status}`}>{event.dateLabel}</span>
@@ -169,7 +181,7 @@ export default function Events() {
   const [initial] = useState(() => initialData<EventsContent>(pageContentPath('events')))
   const [events, setEvents] = useState(() => initial ? toEvents(initial) : DEFAULT_EVENTS)
   const [hero, setHero] = useState(initial?.hero ?? DEFAULT_HERO)
-  const [hoveredId, setHoveredId] = useState<string | null>(null)
+  const [openId, setOpenId] = useState<string | null>(null)
 
   useEffect(() => {
     getPageContent<EventsContent>('events').then(data => {
@@ -223,13 +235,15 @@ export default function Events() {
               isRight={i % 2 !== 0}
               status={getStatus(ev, now)}
               dayLabel={getDayLabel(ev, now)}
-              isOpen={hoveredId === ev.id}
-              onMouseEnter={() => setHoveredId(ev.id)}
-              onMouseLeave={() => setHoveredId(null)}
+              isOpen={openId === ev.id}
+              onOpenChange={open => setOpenId(open ? ev.id : null)}
             />
           ))}
 
-          <div className={`today-marker ${!marker.isRight ? 'today-marker--left' : ''}`} style={{ top: marker.y }}>
+          <div
+            className={`today-marker ${!marker.isRight ? 'today-marker--left' : ''}`}
+            style={{ top: marker.y, order: marker.after * 2 - 1 }}
+          >
             <div className="today-marker__arrow" />
             <span className="today-marker__label">Ви тут</span>
           </div>

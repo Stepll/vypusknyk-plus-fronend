@@ -3,8 +3,9 @@ import { Link } from 'react-router-dom'
 import { Button, Input, Slider, Tooltip, Spin } from 'antd'
 import PeakSeasonBanner from '../../components/ui/PeakSeasonBanner'
 import { observer } from 'mobx-react-lite'
-import { EditOutlined, UploadOutlined, UserOutlined, RotateRightOutlined } from '@ant-design/icons'
+import { EditOutlined, UploadOutlined, UserOutlined, RotateRightOutlined, ZoomInOutlined } from '@ant-design/icons'
 import { useRootStore } from '../../stores/RootStore'
+import BuyBar from '../../components/ui/BuyBar'
 import BadgeEditorPreview from '../../components/ui/BadgeEditorPreview'
 import BadgeNamesDrawer, {
   BadgeNamesData,
@@ -24,6 +25,7 @@ import { getBadgeTextColors } from '../../api/badge-text-colors'
 import { getBadgeFonts } from '../../api/badge-fonts'
 import { getBadgeTextSizes } from '../../api/badge-text-sizes'
 import type { BadgeSizeResponse, BadgeImageResponse, BadgeTextColorResponse, BadgeFontResponse, BadgeTextSizeResponse } from '../../api/types'
+import { plural } from '../../utils/plural'
 import { GRADUATION_YEAR } from '../../constants/graduation'
 import './BadgeConstructor.css'
 
@@ -47,6 +49,7 @@ const BadgeConstructor = observer(function BadgeConstructor() {
   const [textSizes, setTextSizes]       = useState<BadgeTextSizeResponse[]>([])
 
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const orderBtnRef = useRef<HTMLButtonElement>(null)
   const loadedFromDesign = useRef(false)
 
   useEffect(() => {
@@ -251,7 +254,7 @@ const BadgeConstructor = observer(function BadgeConstructor() {
               </div>
               {form.photoUrl && (
                 <p className="bc-preview-hint">
-                  Перетягніть для зсуву · Колесо миші — масштаб
+                  Перетягніть фото, щоб обрати потрібну частину
                 </p>
               )}
             </div>
@@ -306,6 +309,7 @@ const BadgeConstructor = observer(function BadgeConstructor() {
                 type="primary"
                 size="large"
                 block
+                ref={orderBtnRef}
                 className="bc-order-btn bc-order-btn--pink"
                 onClick={handleAddToCart}
               >
@@ -393,7 +397,22 @@ const BadgeConstructor = observer(function BadgeConstructor() {
               )}
             </div>
 
-            {/* 3. Rotation — only when photo loaded */}
+            {/* 3. Size and rotation — only when photo loaded */}
+            {form.photoUrl && (
+              <div className="bc-field">
+                <label className="bc-label">
+                  <ZoomInOutlined /> Масштаб — {Math.round(form.photoTransform.scale * 100)}%
+                </label>
+                <Slider
+                  min={0.3}
+                  max={4}
+                  step={0.05}
+                  value={form.photoTransform.scale}
+                  tooltip={{ formatter: null }}
+                  onChange={v => update({ photoTransform: { ...form.photoTransform, scale: v } })}
+                />
+              </div>
+            )}
             {form.photoUrl && (
               <div className="bc-field">
                 <label className="bc-label">
@@ -531,6 +550,13 @@ const BadgeConstructor = observer(function BadgeConstructor() {
           </div>
         </div>
       </div>
+
+      <BuyBar
+        button={orderBtnRef}
+        sum={total}
+        note={`${qty} ${plural(qty, ['значок', 'значки', 'значків'])}`}
+        onBuy={handleAddToCart}
+      />
 
       <BadgeNamesDrawer
         open={namesOpen}

@@ -5,6 +5,7 @@ import PeakSeasonBanner from '../../components/ui/PeakSeasonBanner'
 import { observer } from 'mobx-react-lite'
 import { EditOutlined, UserOutlined } from '@ant-design/icons'
 import { useRootStore } from '../../stores/RootStore'
+import BuyBar from '../../components/ui/BuyBar'
 import CertificateEditorPreview from '../../components/ui/CertificateEditorPreview'
 import CertificateNamesDrawer, {
   CertificateNamesData,
@@ -26,6 +27,7 @@ import type {
   CertificatePaperTypeResponse,
   CertificateFontResponse,
 } from '../../api/types'
+import { plural } from '../../utils/plural'
 import './CertificateConstructor.css'
 
 const CertificateConstructor = observer(function CertificateConstructor() {
@@ -45,6 +47,7 @@ const CertificateConstructor = observer(function CertificateConstructor() {
   const [fonts, setFonts]                   = useState<CertificateFontResponse[]>([])
 
   const loadedFromDesign = useRef(false)
+  const orderBtnRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
     const pending = auth.consumePendingCertificateDesign()
@@ -298,6 +301,7 @@ const CertificateConstructor = observer(function CertificateConstructor() {
                 type="primary"
                 size="large"
                 block
+                ref={orderBtnRef}
                 className="cc-order-btn cc-order-btn--gold"
                 onClick={handleAddToCart}
               >
@@ -551,6 +555,13 @@ const CertificateConstructor = observer(function CertificateConstructor() {
           </div>
         </div>
       </div>
+
+      <BuyBar
+        button={orderBtnRef}
+        sum={total}
+        note={`${qty} ${plural(qty, ['грамота', 'грамоти', 'грамот'])}`}
+        onBuy={handleAddToCart}
+      />
 
       <CertificateNamesDrawer
         open={namesOpen}

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { observer } from 'mobx-react-lite'
 import { useRootStore } from '../../stores/RootStore'
+import './ChatWidget.css'
 
 const ChatWidget = observer(() => {
   const { auth, chat } = useRootStore()
@@ -54,14 +55,7 @@ const ChatWidget = observer(() => {
         <button
           onClick={() => chat.open()}
           aria-label="Відкрити чат"
-          style={{
-            position: 'fixed', bottom: 24, right: 24, zIndex: 1000,
-            width: 52, height: 52, borderRadius: '50%',
-            background: 'var(--ink)',
-            border: 'none', cursor: 'pointer',
-            boxShadow: '0 6px 16px rgba(29,37,64,0.35)',
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-          }}
+          className="chat-button"
         >
           <svg width="22" height="22" fill="white" viewBox="0 0 24 24">
             <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/>
@@ -82,14 +76,7 @@ const ChatWidget = observer(() => {
 
       {/* Chat window */}
       {chat.isOpen && (
-        <div style={{
-          position: 'fixed', bottom: 24, right: 24, zIndex: 1000,
-          width: 340, height: 480,
-          background: '#fff', borderRadius: 8,
-          boxShadow: '0 8px 40px rgba(0,0,0,0.18)',
-          display: 'flex', flexDirection: 'column',
-          overflow: 'hidden',
-        }}>
+        <div className="chat-window">
           {/* Header */}
           <div style={{
             padding: '12px 16px',
@@ -186,7 +173,7 @@ const ChatWidget = observer(() => {
               maxLength={2000}
               placeholder="Написати повідомлення..."
               style={{
-                flex: 1, border: '1px solid var(--line-strong)', borderRadius: 20,
+                flex: 1, minWidth: 0, border: '1px solid var(--line-strong)', borderRadius: 20,
                 padding: '7px 14px', fontSize: 13, outline: 'none',
                 fontFamily: 'inherit',
               }}

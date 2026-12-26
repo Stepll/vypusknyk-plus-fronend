@@ -1,9 +1,10 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { Button, Input, Tooltip, Select } from 'antd'
 import PeakSeasonBanner from '../../components/ui/PeakSeasonBanner'
 import { EditOutlined } from '@ant-design/icons'
 import { observer } from 'mobx-react-lite'
+import BuyBar from '../../components/ui/BuyBar'
 import NamesFields from '../../components/ui/NamesFields'
 import { countNames, splitNames, type NamesData } from '../../utils/names'
 import { plural } from '../../utils/plural'
@@ -129,13 +130,15 @@ const RibbonConstructor = observer(function RibbonConstructor() {
 
   const [designName, setDesignName]   = useState('Мій дизайн стрічки')
   const [editingName, setEditingName] = useState(false)
-  const [form, setForm]               = useState<RibbonState>(DEFAULT_RIBBON_STATE)
-  // The home page sends the list typed there
-  const listFromHome = (useLocation().state as { names?: string } | null)?.names
+  // The home page sends the list typed there and the design the ribbons had
+  const fromHome = useLocation().state as { names?: string; design?: Partial<RibbonState> } | null
+  const listFromHome = fromHome?.names
+  const [form, setForm]               = useState<RibbonState>({ ...DEFAULT_RIBBON_STATE, ...fromHome?.design })
   const [namesData, setNamesData]     = useState<NamesData>(() => listFromHome
     ? { school: '', groups: [{ className: '', names: listFromHome }] }
     : EMPTY_NAMES)
   const [manualQty, setManualQty]     = useState(1)
+  const orderBtnRef = useRef<HTMLButtonElement>(null)
   const [apiColors, setApiColors]           = useState<RibbonColorResponse[]>(STATIC_COLORS)
   const [apiMaterials, setApiMaterials]     = useState<RibbonMaterialResponse[]>(STATIC_MATERIALS)
   const [apiPrintTypes, setApiPrintTypes]   = useState<RibbonPrintTypeResponse[]>(STATIC_PRINT_TYPES)
@@ -669,7 +672,7 @@ const RibbonConstructor = observer(function RibbonConstructor() {
                   <span className="rc-price-card__sum">{total} грн</span>
                 </div>
               )}
-          <Button type="primary" block className="notebook-btn" onClick={handleAddToCart}>
+          <Button ref={orderBtnRef} type="primary" block className="notebook-btn" onClick={handleAddToCart}>
             Додати до кошика
           </Button>
           <Tooltip title={auth.isLoggedIn ? undefined : 'Увійдіть, щоб зберегти'}>
@@ -681,6 +684,13 @@ const RibbonConstructor = observer(function RibbonConstructor() {
         </aside>
 
       </div>
+
+      <BuyBar
+        button={orderBtnRef}
+        sum={total}
+        note={`${qty} ${plural(qty, ['стрічка', 'стрічки', 'стрічок'])}`}
+        onBuy={handleAddToCart}
+      />
     </div>
   )
 })
