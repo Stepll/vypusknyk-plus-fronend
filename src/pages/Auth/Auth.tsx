@@ -93,7 +93,9 @@ const Auth = observer(function Auth() {
   function validate(): FormErrors {
     const e: FormErrors = {}
     if (!validateEmail(form.email)) e.email = 'Введіть коректний email'
-    if (form.password.length < 6) e.password = 'Пароль — мінімум 6 символів'
+    if (!form.password) e.password = 'Введіть пароль'
+    // Older accounts may have a shorter password, so the length matters only for a new one
+    else if (mode === 'register' && form.password.length < 8) e.password = 'Пароль — мінімум 8 символів'
     return e
   }
 
@@ -174,7 +176,7 @@ const Auth = observer(function Auth() {
               <Input.Password
                 value={form.password}
                 onChange={e => set('password', e.target.value)}
-                placeholder="Мінімум 6 символів"
+                placeholder={mode === 'login' ? 'Ваш пароль' : 'Мінімум 8 символів'}
                 size="large"
                 status={errors.password ? 'error' : undefined}
                 onPressEnter={handleSubmit}

@@ -17,7 +17,7 @@ export default function ResetPassword() {
   const [loading, setLoading] = useState(false)
 
   async function handleSubmit() {
-    if (password.length < 6) { setError('Пароль — мінімум 6 символів'); return }
+    if (password.length < 8) { setError('Пароль — мінімум 8 символів'); return }
     if (password !== repeat) { setError('Паролі не збігаються'); return }
     setLoading(true)
     setError('')
@@ -46,7 +46,7 @@ export default function ResetPassword() {
                   autoComplete="new-password"
                   value={password}
                   onChange={e => { setPassword(e.target.value); setError('') }}
-                  placeholder="Мінімум 6 символів"
+                  placeholder="Мінімум 8 символів"
                   size="large"
                 />
               </div>

@@ -125,7 +125,7 @@ const Account = observer(function Account() {
   async function handleChangePassword() {
     const e: typeof passwordErrors = {}
     if (!newPassword) e.newPassword = 'Введіть новий пароль'
-    else if (newPassword.length < 6) e.newPassword = 'Мінімум 6 символів'
+    else if (newPassword.length < 8) e.newPassword = 'Мінімум 8 символів'
     if (!confirmPassword) e.confirmPassword = 'Підтвердіть пароль'
     else if (newPassword && confirmPassword !== newPassword) e.confirmPassword = 'Паролі не збігаються'
     if (Object.keys(e).length > 0) { setPasswordErrors(e); return }
@@ -269,7 +269,7 @@ const Account = observer(function Account() {
                   <Input.Password
                     value={newPassword}
                     onChange={e => { setNewPassword(e.target.value); setPasswordErrors(prev => { const n = { ...prev }; delete n.newPassword; return n }) }}
-                    placeholder="Мінімум 6 символів"
+                    placeholder="Мінімум 8 символів"
                     size="large"
                     status={passwordErrors.newPassword ? 'error' : undefined}
                   />
