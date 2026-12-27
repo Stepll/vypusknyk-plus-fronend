@@ -12,6 +12,7 @@ import {
 } from '../../constants/ribbonLayout'
 import { GRADUATION_YEAR } from '../../constants/graduation'
 import './RibbonEditorPreview.css'
+import { cleanSvg } from '../../utils/cleanSvg'
 
 // ─── Color utility ────────────────────────────────────────────────────────────
 
@@ -101,7 +102,7 @@ function EmblemFromUrl({ url, color, opacity = 0.92 }: EmblemFromUrlProps) {
     fetch(url)
       .then(r => r.text())
       .then(text => {
-        const inner = text.match(/<svg[^>]*>([\s\S]*)<\/svg>/i)?.[1] ?? ''
+        const inner = cleanSvg(text).match(/<svg[^>]*>([\s\S]*)<\/svg>/i)?.[1] ?? ''
         const entry = { inner, ...parseSvgViewBox(text) }
         _svgCache.set(url, entry)
         apply(entry)

@@ -33,6 +33,8 @@ export interface CreateOrderPayload {
   comment?: string
   guestToken?: string
   userPromoCardId?: number | null
+  /** What the buyer saw: the server refuses the order if a discount has ended meanwhile */
+  expectedTotal?: number
 }
 
 export function createOrder(payload: CreateOrderPayload): Promise<OrderResponse> {

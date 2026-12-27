@@ -27,6 +27,7 @@ import { getBadgeTextSizes } from '../../api/badge-text-sizes'
 import type { BadgeSizeResponse, BadgeImageResponse, BadgeTextColorResponse, BadgeFontResponse, BadgeTextSizeResponse } from '../../api/types'
 import { plural } from '../../utils/plural'
 import { GRADUATION_YEAR } from '../../constants/graduation'
+import { preparePhoto } from '../../utils/photo'
 import './BadgeConstructor.css'
 
 const BadgeConstructor = observer(function BadgeConstructor() {
@@ -113,19 +114,17 @@ const BadgeConstructor = observer(function BadgeConstructor() {
   const total        = pricePerUnit * qty
 
   // Photo upload
-  function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
+  async function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]
-    if (!file) return
-    const reader = new FileReader()
-    reader.onload = ev => {
-      setActivePresetId(null)
-      update({
-        photoUrl: ev.target?.result as string,
-        photoTransform: { scale: 1, x: 0, y: 0, rotation: 0 },
-      })
-    }
-    reader.readAsDataURL(file)
     e.target.value = ''
+    if (!file) return
+    try {
+      const photoUrl = await preparePhoto(file)
+      setActivePresetId(null)
+      update({ photoUrl, photoTransform: { scale: 1, x: 0, y: 0, rotation: 0 } })
+    } catch {
+      toast.show('Не вдалося відкрити фото. Оберіть файл JPG, PNG або WebP')
+    }
   }
 
   function handleSelectPreset(img: BadgeImageResponse) {
@@ -368,7 +367,7 @@ const BadgeConstructor = observer(function BadgeConstructor() {
                 <div className="bc-photo-upload" onClick={() => fileInputRef.current?.click()}>
                   <UploadOutlined className="bc-photo-upload__icon" />
                   <p className="bc-photo-upload__text">Завантажити фото</p>
-                  <p className="bc-photo-upload__hint">JPG, PNG, WebP · до 10 МБ</p>
+                  <p className="bc-photo-upload__hint">JPG, PNG, WebP</p>
                 </div>
               )}
 

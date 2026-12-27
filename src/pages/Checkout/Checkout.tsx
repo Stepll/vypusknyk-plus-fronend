@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react'
+import { useCallback, useState, useEffect, useRef } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { Button, Input } from 'antd'
 import PeakSeasonBanner from '../../components/ui/PeakSeasonBanner'
@@ -196,7 +196,7 @@ const Checkout = observer(function Checkout() {
     cart.refreshPrices().then(messages => messages.forEach(m => toast.show(m)))
   }, [cart, toast])
 
-  useEffect(() => {
+  const updateDiscount = useCallback(() => {
     const cartItems = cart.items.map(i => ({
       productId: i.productId ?? null,
       qty: i.qty,
@@ -205,7 +205,10 @@ const Checkout = observer(function Checkout() {
     calculateDiscount(cart.totalPrice, selectedPromoCardId ?? undefined, cartItems)
       .then(setDiscountInfo)
       .catch(() => setDiscountInfo(null))
-  }, [cart.totalPrice, selectedPromoCardId])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cart, cart.totalPrice, selectedPromoCardId])
+
+  useEffect(updateDiscount, [updateDiscount])
 
   if (cart.items.length === 0 && !submitted) {
     return <Navigate to="/cart" replace />
@@ -277,12 +280,16 @@ const Checkout = observer(function Checkout() {
         comment: form.comment || undefined,
         guestToken: auth.isLoggedIn ? undefined : getGuestToken(),
         userPromoCardId: selectedPromoCardId ?? undefined,
+        expectedTotal: discountInfo?.finalTotal,
       })
       setSubmitted(true)
       cart.clear()
       navigate('/order-success', { state: { order } })
     } catch (err) {
       toast.show(err instanceof Error ? err.message : 'Помилка при оформленні замовлення')
+      // The refusal may mean that a promo code or a discount has just ended
+      updateDiscount()
+      if (auth.isLoggedIn) getMyPromoCards().then(setMyCards).catch(() => {})
     } finally {
       setSubmitting(false)
     }
