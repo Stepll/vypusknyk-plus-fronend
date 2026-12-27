@@ -1,13 +1,14 @@
-declare global {
-  interface Window {
-    __INITIAL_DATA__?: Record<string, unknown>
-  }
+// A data block, not a script: the Content-Security-Policy in vercel.json allows no inline scripts
+export const INITIAL_DATA_ID = 'initial-data'
+
+function readPage(): Record<string, unknown> {
+  const text = typeof window === 'undefined' ? null : document.getElementById(INITIAL_DATA_ID)?.textContent
+  return text ? JSON.parse(text) : {}
 }
 
 // API answers by path that the server used to render the page (see src/entry-server.tsx).
 // The first render in the browser starts from them, then every page loads fresh data as usual
-let answers: Record<string, unknown> =
-  typeof window === 'undefined' ? {} : window.__INITIAL_DATA__ ?? {}
+let answers: Record<string, unknown> = readPage()
 
 export function setInitialData(next: Record<string, unknown>) {
   answers = next

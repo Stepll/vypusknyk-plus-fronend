@@ -8,7 +8,7 @@ import type { ProductResponse } from './api/types'
 import { infoPagePath, type InfoPageData } from './api/info-pages'
 import { pageContentPath } from './api/page-content'
 import { PAGE_META, fullMeta, type PageMeta } from './constants/pageMeta'
-import { setInitialData } from './ssr/initialData'
+import { INITIAL_DATA_ID, setInitialData } from './ssr/initialData'
 import { pageData } from './ssr/pageData'
 import { breadcrumbSchema, faqItems, faqSchema, productSchema, schemaScript, shopSchema } from './ssr/structuredData'
 import { settingsPath } from './stores/SettingsStore'
@@ -129,6 +129,6 @@ export async function render(path: string, template: string): Promise<RenderedPa
   const html = withHead(template, path, meta, imageUrl)
     .replace('</head>', () => `  ${schema}\n  ${styles}</head>`)
     .replace('<div id="root"></div>', () =>
-      `<div id="root">${body}</div>\n    <script>window.__INITIAL_DATA__=${data}</script>`)
+      `<div id="root">${body}</div>\n    <script id="${INITIAL_DATA_ID}" type="application/json">${data}</script>`)
   return { status: 200, html }
 }
