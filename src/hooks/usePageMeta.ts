@@ -19,6 +19,7 @@ export function useRouteMeta(pathname: string) {
     const path = pathname.replace(/\/+$/, '') || '/'
     const dynamic = path.startsWith('/catalog/') ? { title: 'Товар' }
       : path.startsWith('/orders/') ? { title: 'Замовлення' }
+      : path.startsWith('/draft/') ? { title: 'Перевірка замовлення' }
       : { title: 'Сторінку не знайдено' }
     apply(PAGE_META[path] ?? dynamic)
 

@@ -23,6 +23,7 @@ import { getRibbonColors } from '../../api/ribbon-colors'
 import { getRibbonMaterials } from '../../api/ribbon-materials'
 import { getRibbonPrintColors } from '../../api/ribbon-print-colors'
 import { getRibbonFonts } from '../../api/ribbon-fonts'
+import { loadFonts } from '../../utils/loadFonts'
 import { getRibbonPrintTypes } from '../../api/ribbon-print-types'
 import { getRibbonEmblems } from '../../api/ribbon-emblems'
 import { getConstructorRules } from '../../api/constructor-rules'
@@ -155,14 +156,7 @@ const RibbonConstructor = observer(function RibbonConstructor() {
     getRibbonPrintColors().then(pcs => { if (pcs.length) setApiPrintColors(pcs) }).catch(() => {})
     getRibbonFonts().then(fts => {
       if (!fts.length) return
-      fts.forEach(f => {
-        if (f.importUrl && !document.querySelector(`link[href="${f.importUrl}"]`)) {
-          const link = document.createElement('link')
-          link.rel = 'stylesheet'
-          link.href = f.importUrl
-          document.head.appendChild(link)
-        }
-      })
+      loadFonts(fts)
       setApiFonts(fts)
     }).catch(() => {})
   }, [])

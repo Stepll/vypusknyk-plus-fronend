@@ -19,6 +19,7 @@ Disallow: /account
 Disallow: /auth
 Disallow: /cart
 Disallow: /checkout
+Disallow: /draft/
 Disallow: /order-success
 Disallow: /orders/
 Disallow: /verify-email

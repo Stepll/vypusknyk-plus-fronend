@@ -26,6 +26,7 @@ import Auth from './pages/Auth/Auth'
 import Account from './pages/Account/Account'
 import NotFound from './pages/NotFound/NotFound'
 import OrderDetail from './pages/OrderDetail/OrderDetail'
+import Draft from './pages/Draft/Draft'
 import GuestOrders from './pages/GuestOrders/GuestOrders'
 import InfoPage from './pages/InfoPage/InfoPage'
 import VerifyEmail from './pages/VerifyEmail/VerifyEmail'
@@ -93,6 +94,7 @@ function AppInner() {
           <Route path="/account" element={<Account />} />
           <Route path="/orders/:id" element={<OrderDetail />} />
           <Route path="/orders/guest" element={<GuestOrders />} />
+          <Route path="/draft/:token" element={<Draft />} />
           <Route path="/verify-email" element={<VerifyEmail />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/reset-password" element={<ResetPassword />} />

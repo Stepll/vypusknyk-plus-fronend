@@ -132,6 +132,7 @@ src/
     NotFound/                      # *
     OrderDetail/                   # /orders/:id
     VerifyEmail/                   # /verify-email?token= — підтвердження email (рожевий градієнт, framer-motion)
+    Draft/                         # /draft/:token: покупець перевіряє замовлення від AI-помічника, виправляє (DraftEdit) і підтверджує
     OrderSuccess/                  # /order-success
     ProductPage/                   # /catalog/:id
     Promotions/                    # /promotions — Акції + Мої промокоди + Завдання
