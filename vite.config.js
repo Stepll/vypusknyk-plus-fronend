@@ -29,16 +29,40 @@ Disallow: /reset-password
 Sitemap: ${siteUrl}/sitemap.xml
 `
 
-const robots = {
-  name: 'robots-txt',
+const textFiles = {
+  name: 'text-files',
   apply: (_, { isSsrBuild }) => !isSsrBuild,
   generateBundle() {
     this.emitFile({ type: 'asset', fileName: 'robots.txt', source: robotsTxt })
+    this.emitFile({ type: 'asset', fileName: 'llms.txt', source: llmsTxt })
   },
 }
 
+// For AI assistants: what the shop is and how to order through its tools (the backend serves them at /mcp)
+const apiUrl = process.env.VITE_API_URL || 'https://75.119.152.4.sslip.io'
+const llmsTxt = `# Випускник+
+
+> Український інтернет-магазин: іменні стрічки на випускний, медалі, значки та грамоти для шкіл і садочків. Дизайн складається онлайн, доставка Новою Поштою або Укрпоштою по всій Україні, ціни в гривнях.
+
+## Замовлення через AI-помічника
+
+- MCP-сервер: ${apiUrl}/mcp (Streamable HTTP, без входу й ключів)
+- Інструменти: catalog, ribbon_options, validate_names, quote, find_delivery_point, create_order_draft, order_status
+- Помічник складає лише чернетку. Покупець відкриває посилання, перевіряє імена й адресу та сам підтверджує й оплачує замовлення.
+
+## Сторінки
+
+- [Каталог](${siteUrl}/catalog): готові товари й ціни
+- [Конструктор стрічок](${siteUrl}/constructor/ribbon): власний напис, імена за класами
+- [Конструктор значків](${siteUrl}/constructor/badge)
+- [Конструктор грамот](${siteUrl}/constructor/certificate)
+- [Доставка та оплата](${siteUrl}/delivery)
+- [Питання та відповіді](${siteUrl}/faq): ціни, терміни виготовлення
+- [Контакти](${siteUrl}/contacts)
+`
+
 export default defineConfig(({ isSsrBuild }) => ({
-  plugins: [react(), tailwindcss(), siteUrlInHtml, robots],
+  plugins: [react(), tailwindcss(), siteUrlInHtml, textFiles],
   // The server bundle (api/render.js) includes all packages, so antd and its styles share one copy
   ...(isSsrBuild && { build: { outDir: 'dist-ssr', copyPublicDir: false }, ssr: { noExternal: true } }),
   resolve: {
