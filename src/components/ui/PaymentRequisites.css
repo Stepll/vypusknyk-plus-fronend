@@ -1,21 +1,11 @@
 .pay-req {
-  width: 100%;
-  margin-top: 16px;
-  padding: 16px;
-  border: 1px solid var(--line);
+  padding: 22px 24px;
   background: var(--soft);
-  text-align: left;
-  font-size: 15px;
   line-height: 1.5;
-  color: var(--text);
-}
-
-.pay-req p {
-  margin: 0;
 }
 
 .pay-req .pay-req__sum {
-  font-size: 16px;
+  font-size: 19px;
 }
 
 .pay-req .pay-req__note {
@@ -33,15 +23,14 @@
 .pay-req__rows {
   display: grid;
   gap: 8px;
-  margin: 12px 0 0;
+  margin-top: 14px;
 }
 
 .pay-req__rows dt {
-  font-size: 13px;
+  font-size: 15px;
   color: var(--muted);
 }
 
 .pay-req__rows dd {
-  margin: 0;
   overflow-wrap: anywhere;
 }

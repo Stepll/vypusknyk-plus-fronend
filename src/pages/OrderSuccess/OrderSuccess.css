@@ -1,116 +1,18 @@
-.os-page {
-  min-height: 100vh;
-  background: transparent !important;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 40px 24px;
+/* The mat at the top is the same as on the page of a missing address, see NotFound.css */
+
+.order-success__payment {
+  max-width: 620px;
+  margin-top: 26px;
 }
 
-.os-card {
-  background: var(--paper);
-  box-shadow: var(--shadow-lift);
-  padding: 48px 40px;
-  max-width: 480px;
-  width: 100%;
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-}
-
-.os-icon {
-  width: 80px;
-  height: 80px;
-  margin-bottom: 8px;
-}
-
-.os-icon svg {
-  width: 100%;
-  height: 100%;
-}
-
-.os-title {
-  font-size: 28px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  color: var(--text);
-  margin: 0;
-  line-height: 1.1;
-}
-
-.os-order-number {
-  font-size: 18px;
-  font-weight: 700;
-  color: var(--mat);
-  margin: 4px 0 0;
-}
-
-.os-subtitle {
-  font-size: 16px;
-  color: var(--muted);
-  line-height: 1.6;
-  margin: 8px 0 0;
-  max-width: 340px;
-}
-
-.os-actions {
+.order-success__actions {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
-  gap: 10px;
-  margin-top: 24px;
-  width: 100%;
+  align-items: center;
+  gap: 8px 26px;
+  margin-top: 26px;
 }
 
-.os-btn {
-  height: 44px !important;
-  font-weight: 700 !important;
-  padding: 0 28px !important;
-}
-
-.os-btn--primary {
-  background: var(--mat) !important;
-  border-color: var(--mat) !important;
-}
-
-.os-btn--primary:hover {
-  background: var(--mat-dark) !important;
-  border-color: var(--mat) !important;
-}
-
-.os-btn--secondary {
-  border-color: var(--line) !important;
-  color: var(--muted) !important;
-}
-
-.os-btn--secondary:hover {
-  border-color: var(--mat) !important;
-  color: var(--mat) !important;
-}
-
-@media (max-width: 480px) {
-  .os-card {
-    padding: 36px 24px;
-  }
-
-  .os-actions {
-    flex-direction: column;
-    width: 100%;
-  }
-
-  .os-btn {
-    width: 100% !important;
-  }
-}
-
-@media (max-width: 600px) {
-  .os-page {
-    padding: calc(var(--nav-height) + 24px) var(--page-pad) 40px;
-  }
-
-  .os-card {
-    padding: 28px 16px;
-  }
+.order-success__actions .main-btn {
+  margin-top: 0;
 }

@@ -5,6 +5,7 @@ import type { RibbonColor } from '../../types/product'
 import { itemFacts } from '../../utils/itemFacts'
 import { splitNames, type NamesData } from '../../utils/names'
 import DesignRibbon from '../ui/DesignRibbon'
+import MatStrip from '../ui/MatStrip'
 import { ProductRibbon } from '../ui/ProductCards'
 import ProductPicture from '../ui/ProductPicture'
 import QtyStepper from '../ui/QtyStepper'
@@ -20,12 +21,12 @@ function Picture({ item, imageUrl }: { item: CartItem; imageUrl?: string }) {
   }
   const color = item.productColor as RibbonColor | undefined
 
-  if (design) return <div className="cart-item__mat mat"><DesignRibbon design={design} {...text} whole /></div>
+  if (design) return <MatStrip><DesignRibbon design={design} {...text} whole /></MatStrip>
   if (item.productCategory === 'Стрічки' && !imageUrl) {
     return (
-      <div className="cart-item__mat mat">
+      <MatStrip>
         <ProductRibbon product={{ name: item.productName, color }} school={namesData?.school || undefined} {...text} />
-      </div>
+      </MatStrip>
     )
   }
   return (

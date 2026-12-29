@@ -1,9 +1,0 @@
-.cons-field {
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
-}
-
-.cons-label {
-  font-weight: 700;
-}

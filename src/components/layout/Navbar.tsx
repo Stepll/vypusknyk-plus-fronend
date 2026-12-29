@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { motion, AnimatePresence } from 'framer-motion'
 import { UserOutlined } from '@ant-design/icons'
 import { observer } from 'mobx-react-lite'
 import { useRootStore } from '../../stores/RootStore'
@@ -85,37 +84,29 @@ const Navbar = observer(function Navbar() {
         </button>
       </div>
 
-      <AnimatePresence>
-        {menuOpen && (
-          <motion.div
-            className="navbar__mobile-menu"
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.2 }}
-          >
-            <nav className="navbar__mobile-nav">
-              {NAV_LINKS.map(link => (
-                <Link
-                  key={link.href}
-                  to={link.href}
-                  className={`navbar__mobile-link ${isActive(link.href) ? 'navbar__mobile-link--active' : ''}`}
-                >
-                  {link.label}
-                </Link>
-              ))}
-              {hasGuestOrders && (
-                <Link
-                  to="/orders/guest"
-                  className={`navbar__mobile-link ${isActive('/orders/guest') ? 'navbar__mobile-link--active' : ''}`}
-                >
-                  Мої замовлення
-                </Link>
-              )}
-            </nav>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {menuOpen && (
+        <div className="navbar__mobile-menu">
+          <nav className="navbar__mobile-nav">
+            {NAV_LINKS.map(link => (
+              <Link
+                key={link.href}
+                to={link.href}
+                className={`navbar__mobile-link ${isActive(link.href) ? 'navbar__mobile-link--active' : ''}`}
+              >
+                {link.label}
+              </Link>
+            ))}
+            {hasGuestOrders && (
+              <Link
+                to="/orders/guest"
+                className={`navbar__mobile-link ${isActive('/orders/guest') ? 'navbar__mobile-link--active' : ''}`}
+              >
+                Мої замовлення
+              </Link>
+            )}
+          </nav>
+        </div>
+      )}
     </header>
   )
 })

@@ -1,6 +1,10 @@
-import { useCallback, useState, useEffect, useRef } from 'react'
+import { useCallback, useState, useEffect } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
-import { Button, Input } from 'antd'
+import { Button, Input, Select } from 'antd'
+import Choice, { Choices } from '../../components/form/Choice'
+import Field from '../../components/form/Field'
+import Breadcrumbs from '../../components/ui/Breadcrumbs'
+import Section from '../../components/ui/Section'
 import PeakSeasonBanner from '../../components/ui/PeakSeasonBanner'
 import { observer } from 'mobx-react-lite'
 import { useRootStore } from '../../stores/RootStore'
@@ -17,11 +21,10 @@ import NovaPoshtaField, { type NovaPoshtaPoint } from './NovaPoshtaFields'
 import DeliveryPrice from './DeliveryPrice'
 import { afterpayment, isDeliveryFree, paymentNote, productionDays } from '../../utils/shopTerms'
 import PriceBreakdown from '../../components/cart/PriceBreakdown'
-import { COLOR_LABELS, MATERIAL_LABELS, PRINT_LABELS } from '../../constants/ribbonLabels'
-import './Checkout.css'
+import { itemFacts } from '../../utils/itemFacts'
 import { formatPhone, phoneDigits } from '../../utils/phone'
-
-// ─── Types ───────────────────────────────────────────────────────────────────
+import '../Cart/Cart.css'
+import './Checkout.css'
 
 interface CheckoutForm {
   fullName:       string
@@ -44,8 +47,6 @@ const BASE_FORM: Omit<CheckoutForm, 'fullName' | 'phone' | 'email'> = {
 
 const EMPTY_POINT: NovaPoshtaPoint = { city: '', warehouse: '' }
 
-// ─── Validation ──────────────────────────────────────────────────────────────
-
 function validate(
   form: CheckoutForm,
   activeFields: DeliveryCheckoutField[],
@@ -64,92 +65,13 @@ function validate(
   return e
 }
 
-// ─── PromoCardSelect ─────────────────────────────────────────────────────────
-
-function PromoCardSelect({
-  cards, selectedId, onChange,
-}: {
-  cards: PromoCodeCardResponse[]
-  selectedId: number | null
-  onChange: (id: number | null) => void
-}) {
-  const [open, setOpen] = useState(false)
-  const ref = useRef<HTMLDivElement>(null)
-  const selected = cards.find(c => c.id === selectedId) ?? null
-
-  useEffect(() => {
-    function onClickOutside(e: MouseEvent) {
-      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false)
-    }
-    document.addEventListener('mousedown', onClickOutside)
-    return () => document.removeEventListener('mousedown', onClickOutside)
-  }, [])
-
-  function discountLabel(card: PromoCodeCardResponse) {
-    return card.discountType === 'Percentage' ? `−${card.discountValue}%` : `−${card.discountValue} ₴`
-  }
-
-  return (
-    <div className="co-promo-select" ref={ref}>
-      <label className="co-promo-select__label">Промокод</label>
-
-      {/* Trigger */}
-      <div className="co-promo-trigger" onClick={() => setOpen(v => !v)}>
-        {selected ? (
-          <div
-            className="co-promo-trigger__card"
-            style={{ '--ticket-color': selected.cardColor } as React.CSSProperties}
-          >
-            <span className="co-promo-trigger__name">{selected.displayName}</span>
-            <span className="co-promo-trigger__discount">{discountLabel(selected)}</span>
-          </div>
-        ) : (
-          <span className="co-promo-trigger__placeholder">Використати промокод</span>
-        )}
-        <svg
-          className={`co-promo-trigger__arrow ${open ? 'co-promo-trigger__arrow--open' : ''}`}
-          width="16" height="16" viewBox="0 0 16 16" fill="none"
-        >
-          <path d="M4 6l4 4 4-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-        </svg>
-      </div>
-
-      {/* Dropdown */}
-      {open && (
-        <div className="co-promo-dropdown">
-          {selected && (
-            <button
-              className="co-promo-dropdown__clear"
-              onClick={() => { onChange(null); setOpen(false) }}
-              type="button"
-            >
-              Не використовувати промокод
-            </button>
-          )}
-          {cards.map(card => (
-            <button
-              key={card.id}
-              className={`co-promo-ticket ${card.id === selectedId ? 'co-promo-ticket--selected' : ''}`}
-              style={{ '--ticket-color': card.cardColor } as React.CSSProperties}
-              onClick={() => { onChange(card.id); setOpen(false) }}
-              type="button"
-            >
-              <div className="co-promo-ticket__left">
-                <div className="co-promo-ticket__name">{card.displayName}</div>
-                {card.minOrderAmount && (
-                  <div className="co-promo-ticket__meta">від {card.minOrderAmount} ₴</div>
-                )}
-              </div>
-              <div className="co-promo-ticket__discount">{discountLabel(card)}</div>
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
-  )
+/** The page goes to the first field that is not filled in properly */
+function showFirstError() {
+  document.querySelector('.checkout .form-error')?.closest('.form-field')?.querySelector('input')?.focus()
 }
 
-// ─── Checkout ─────────────────────────────────────────────────────────────────
+const promoLabel = (card: PromoCodeCardResponse) =>
+  `${card.displayName}, −${card.discountValue}${card.discountType === 'Percentage' ? '%' : ' грн'}${card.minOrderAmount ? ` від ${card.minOrderAmount} грн` : ''}`
 
 const Checkout = observer(function Checkout() {
   const { cart, auth, toast, settings } = useRootStore()
@@ -258,7 +180,10 @@ const Checkout = observer(function Checkout() {
   async function handleSubmit() {
     const e = validate(form, activeFields)
     setErrors(e)
-    if (Object.keys(e).length > 0) return
+    if (Object.keys(e).length > 0) {
+      setTimeout(showFirstError)
+      return
+    }
 
     setSubmitting(true)
     try {
@@ -297,98 +222,75 @@ const Checkout = observer(function Checkout() {
     }
   }
 
+  const note = paymentNote(form.payment, finalTotal, settings)
+  const soon = paymentMethods.filter(m => !m.isEnabled).map(m => m.name).join(', ')
+  const minAmount = settings.getNumber('min_order_amount', 0)
+  const belowMin = minAmount > 0 && finalTotal < minAmount
+
   return (
-    <div className="co-page">
-      <div className="co-top-band">
-        <div className="co-container">
-          <nav className="co-breadcrumbs">
-            <Link to="/" className="co-breadcrumbs__link">Головна</Link>
-            <span className="co-breadcrumbs__sep">/</span>
-            <Link to="/cart" className="co-breadcrumbs__link">Кошик</Link>
-            <span className="co-breadcrumbs__sep">/</span>
-            <span className="co-breadcrumbs__current">Оформлення</span>
-          </nav>
-        </div>
-      </div>
+    <div className="checkout page">
       <PeakSeasonBanner />
+      <div className="container">
+        <Breadcrumbs path={[{ label: 'Головна', to: '/' }, { label: 'Кошик', to: '/cart' }]} current="Оформлення" />
+        <h1 className="page-title page-title--large">Оформлення замовлення</h1>
 
-      <div className="co-container">
-        <div className="co-layout">
-
-          {/* ── Form ── */}
-          <div className="co-form">
-            <h1 className="co-title">Оформлення замовлення</h1>
-
-            {/* Section 1: Contact */}
-            <div className="co-section">
-              <h2 className="co-section__title">Контактні дані</h2>
-
-              <div className="co-field">
-                <label className="co-label">ПІБ *</label>
+        <div className="cart-layout">
+          <div className="checkout__form">
+            <Section title="Отримувач">
+              <Field htmlFor="checkout-name" label="ПІБ" error={errors.fullName}>
                 <Input
+                  id="checkout-name"
+                  autoComplete="name"
                   value={form.fullName}
                   onChange={e => set('fullName', e.target.value)}
                   placeholder="Прізвище Ім'я По батькові"
                   size="large"
                   status={errors.fullName ? 'error' : undefined}
                 />
-                {errors.fullName && <span className="co-error">{errors.fullName}</span>}
-              </div>
-
-              <div className="co-field">
-                <label className="co-label">Телефон *</label>
+              </Field>
+              <Field htmlFor="checkout-phone" label="Телефон" half error={errors.phone}>
                 <Input
+                  id="checkout-phone"
+                  type="tel"
+                  autoComplete="tel"
                   value={form.phone}
                   onChange={e => set('phone', formatPhone(e.target.value))}
                   placeholder="+380 XX XXX XX XX"
                   size="large"
                   status={errors.phone ? 'error' : undefined}
                 />
-                {errors.phone && <span className="co-error">{errors.phone}</span>}
-              </div>
-
-              <div className="co-field">
-                <label className="co-label">Email</label>
+              </Field>
+              <Field
+                htmlFor="checkout-email" label="Email, якщо є" half error={errors.email}
+                note="Надішлемо реквізити, підтвердження оплати й номер посилки"
+              >
                 <Input
+                  id="checkout-email"
+                  type="email"
+                  autoComplete="email"
                   value={form.email}
                   onChange={e => set('email', e.target.value)}
-                  placeholder="email@example.com"
-                  type="email"
                   size="large"
                   status={errors.email ? 'error' : undefined}
                 />
-                {errors.email
-                  ? <span className="co-error">{errors.email}</span>
-                  : <p className="co-delivery-price__note">Надішлемо реквізити, підтвердження оплати й номер посилки</p>}
-              </div>
-            </div>
+              </Field>
+            </Section>
 
-            {/* Section 2: Delivery */}
-            <div className="co-section">
-              <h2 className="co-section__title">Доставка</h2>
-
-              <div className="co-delivery-options">
-                {deliveryMethods.map(m => (
-                  <button
-                    key={m.slug}
-                    className={`co-delivery-card ${form.deliverySlug === m.slug ? 'co-delivery-card--active' : ''}`}
-                    onClick={() => setDelivery(m.slug)}
-                  >
-                    <span className="co-delivery-card__radio" />
-                    <span className="co-delivery-card__label">{m.name}</span>
-                  </button>
-                ))}
-              </div>
-
+            <Section title="Доставка">
+              <Field label="Служба доставки">
+                <Choices>
+                  {deliveryMethods.map(m => (
+                    <Choice key={m.slug} kind="chip" active={form.deliverySlug === m.slug} onClick={() => setDelivery(m.slug)}>{m.name}</Choice>
+                  ))}
+                </Choices>
+              </Field>
               {activeFields.map(field => {
+                const id = `delivery-${field.key}`
                 return (
-                  <div key={field.key} className="co-field">
-                    <label className="co-label" htmlFor={`delivery-${field.key}`}>
-                      {field.label}{field.required ? ' *' : ''}
-                    </label>
+                  <Field key={field.key} htmlFor={id} label={field.required ? field.label : `${field.label}, якщо є`} error={errors[field.key]}>
                     {isNovaPoshta && (field.key === 'city' || field.key === 'warehouse') ? (
                       <NovaPoshtaField
-                        id={`delivery-${field.key}`}
+                        id={id}
                         field={field.key}
                         point={npPoint}
                         manual={npManual}
@@ -398,184 +300,108 @@ const Checkout = observer(function Checkout() {
                       />
                     ) : (
                       <Input
-                        id={`delivery-${field.key}`}
+                        id={id}
                         value={form.deliveryFields[field.key] ?? ''}
                         onChange={e => setFieldValue(field.key, e.target.value)}
                         size="large"
                         status={errors[field.key] ? 'error' : undefined}
                       />
                     )}
-                    {errors[field.key] && <span className="co-error">{errors[field.key]}</span>}
-                  </div>
+                  </Field>
                 )
               })}
-            </div>
+            </Section>
 
-            {/* Section 3: Payment */}
-            <div className="co-section">
-              <h2 className="co-section__title">Оплата</h2>
-              <div className="co-delivery-options">
-                {paymentMethods.map(m => (
-                  m.isEnabled ? (
-                    <button
-                      key={m.slug}
-                      className={`co-delivery-card ${form.payment === m.slug ? 'co-delivery-card--active' : ''}`}
-                      onClick={() => set('payment', m.slug)}
-                    >
-                      <span className="co-delivery-card__radio" />
-                      <span className="co-delivery-card__label">{m.name}</span>
-                    </button>
-                  ) : (
-                    <button key={m.slug} className="co-delivery-card co-delivery-card--disabled" disabled>
-                      <span className="co-delivery-card__radio" />
-                      <div>
-                        <span className="co-delivery-card__label">{m.name}</span>
-                        <span className="co-delivery-card__badge">Незабаром</span>
-                      </div>
-                    </button>
-                  )
-                ))}
-              </div>
-              {paymentNote(form.payment, finalTotal, settings) && (
-                <p className="co-delivery-price__note">{paymentNote(form.payment, finalTotal, settings)}</p>
-              )}
-            </div>
+            <Section title="Оплата">
+              <Field label="Спосіб оплати" note={note}>
+                <Choices>
+                  {paymentMethods.filter(m => m.isEnabled).map(m => (
+                    <Choice key={m.slug} kind="chip" active={form.payment === m.slug} onClick={() => set('payment', m.slug)}>{m.name}</Choice>
+                  ))}
+                </Choices>
+              </Field>
+              {soon && <p className="form-note">Незабаром: {soon}.</p>}
+            </Section>
 
-            {/* Section 4: Comment */}
-            <div className="co-section">
-              <h2 className="co-section__title">Коментар</h2>
-              <Input.TextArea
-                value={form.comment}
-                onChange={e => set('comment', e.target.value)}
-                placeholder="Побажання до замовлення"
-                autoSize={{ minRows: 3, maxRows: 5 }}
-              />
-            </div>
+            <Section title="Побажання">
+              <Field htmlFor="checkout-comment" label="Коментар до замовлення, якщо є">
+                <Input.TextArea
+                  id="checkout-comment"
+                  value={form.comment}
+                  onChange={e => set('comment', e.target.value)}
+                  autoSize={{ minRows: 3, maxRows: 8 }}
+                />
+              </Field>
+            </Section>
           </div>
 
-          {/* ── Sidebar ── */}
-          <div className="co-sidebar">
-            <h2 className="co-sidebar__title">Ваше замовлення</h2>
-
-            <div className="co-sidebar__items">
+          <aside className="cart-summary paper">
+            <h2>Ваше замовлення</h2>
+            <ul className="checkout__items">
               {cart.items.map(item => (
-                <div key={item.id} className="co-sidebar__item">
-                  <div className="co-sidebar__item-header">
-                    <span className="co-sidebar__item-name">{item.productName}</span>
-                    <span className="co-sidebar__item-price">{cartItemTotal(item)} грн</span>
+                <li key={item.id}>
+                  <p>{item.productName}</p>
+                  <p>{cartItemTotal(item)} грн</p>
+                  <div>
+                    <PriceBreakdown item={item} />
+                    {itemFacts(item).slice(0, 4).map(([, value]) => value).join(', ')}
                   </div>
-                  <PriceBreakdown item={item} className="co-sidebar__item-qty" />
-                  {item.badgeCustomization && (
-                    <div className="co-sidebar__ribbon-params">
-                      <span>{item.badgeCustomization.sizeLabel}</span>
-                      {item.badgeCustomization.topText && <span>{item.badgeCustomization.topText}</span>}
-                      {item.badgeCustomization.bottomText && <span>{item.badgeCustomization.bottomText}</span>}
-                    </div>
-                  )}
-                  {item.ribbonCustomization && (
-                    <div className="co-sidebar__ribbon-params">
-                      <span>{COLOR_LABELS[item.ribbonCustomization.color] ?? item.ribbonCustomization.color}</span>
-                      <span>{MATERIAL_LABELS[item.ribbonCustomization.material] ?? item.ribbonCustomization.material}</span>
-                      <span>{PRINT_LABELS[item.ribbonCustomization.printType] ?? item.ribbonCustomization.printType}</span>
-                    </div>
-                  )}
-                </div>
+                </li>
               ))}
-            </div>
+            </ul>
 
-            {/* Promo card selector */}
             {auth.isLoggedIn && myCards.length > 0 && (
-              <PromoCardSelect
-                cards={myCards}
-                selectedId={selectedPromoCardId}
-                onChange={setSelectedPromoCardId}
-              />
+              <Field htmlFor="checkout-promo" label="Промокод">
+                <Select
+                  id="checkout-promo"
+                  size="large"
+                  allowClear
+                  placeholder="Не використовувати"
+                  value={selectedPromoCardId}
+                  options={myCards.map(card => ({ value: card.id, label: promoLabel(card) }))}
+                  onChange={id => setSelectedPromoCardId(id ?? null)}
+                />
+              </Field>
             )}
 
-            <div className="co-sidebar__divider" />
-
-            {/* Price breakdown */}
-            <div className="co-sidebar__breakdown">
-              <div className="co-sidebar__row">
-                <span>Сума</span>
-                <span>{cart.totalPrice} грн</span>
-              </div>
+            <div className="checkout__sums">
+              {finalTotal !== cart.totalPrice && (
+                <p className="cart-summary__row"><span>Сума</span><span>{cart.totalPrice} грн</span></p>
+              )}
               {discountInfo && discountInfo.promotionDiscount > 0 && (
-                <div className="co-sidebar__row co-sidebar__row--discount">
-                  <span>
-                    Акція{discountInfo.appliedPromotion ? ` «${discountInfo.appliedPromotion.name}»` : ''}
-                  </span>
+                <p className="cart-summary__row">
+                  <span>Акція{discountInfo.appliedPromotion ? ` «${discountInfo.appliedPromotion.name}»` : ''}</span>
                   <span>−{discountInfo.promotionDiscount} грн</span>
-                </div>
+                </p>
               )}
               {discountInfo && discountInfo.promoCodeDiscount > 0 && (
-                <div className="co-sidebar__row co-sidebar__row--discount">
-                  <span>
-                    {discountInfo.appliedPromoCode?.displayName ?? 'Промокод'}
-                  </span>
+                <p className="cart-summary__row">
+                  <span>{discountInfo.appliedPromoCode?.displayName ?? 'Промокод'}</span>
                   <span>−{discountInfo.promoCodeDiscount} грн</span>
-                </div>
+                </p>
+              )}
+              <p>До сплати</p>
+              <p className="cart-summary__sum">{finalTotal} грн</p>
+              {freeDelivery && <p>Доставка безкоштовна.</p>}
+              {isNovaPoshta && (
+                <DeliveryPrice
+                  point={npPoint}
+                  amount={finalTotal}
+                  afterpayment={afterpayment(form.payment, finalTotal)}
+                  free={freeDelivery}
+                />
               )}
             </div>
 
-            <div className="co-sidebar__divider" />
-
-            <div className="co-sidebar__total">
-              <span>До сплати</span>
-              <span className="co-sidebar__total-value">
-                {finalTotal} грн
-              </span>
-            </div>
-
-            {freeDelivery && (
-              <div className="co-delivery-price">
-                <div className="co-sidebar__row">
-                  <span>Доставка</span>
-                  <span>безкоштовно</span>
-                </div>
-              </div>
-            )}
-            {isNovaPoshta && (
-              <DeliveryPrice
-                point={npPoint}
-                amount={finalTotal}
-                afterpayment={afterpayment(form.payment, finalTotal)}
-                free={freeDelivery}
-              />
-            )}
-
-            {(() => {
-              const minAmount = settings.getNumber('min_order_amount', 0)
-              const belowMin = minAmount > 0 && finalTotal < minAmount
-              return (
-                <>
-                  <Button
-                    type="primary"
-                    className="co-sidebar__submit-btn"
-                    onClick={handleSubmit}
-                    loading={submitting}
-                    disabled={belowMin}
-                  >
-                    Підтвердити замовлення
-                  </Button>
-                  {belowMin && (
-                    <p style={{ margin: '8px 0 0', fontSize: 13, color: 'var(--error)', textAlign: 'center' }}>
-                      Мінімальна сума замовлення — {minAmount} грн
-                    </p>
-                  )}
-                </>
-              )
-            })()}
-
-            <p style={{ margin: '8px 0 0', fontSize: 12, color: 'var(--muted)', textAlign: 'center' }}>
-              Орієнтовний термін виготовлення: {productionDays(settings)} робочих днів
+            <Button type="primary" block className="main-btn" onClick={handleSubmit} loading={submitting} disabled={belowMin}>
+              Підтвердити замовлення
+            </Button>
+            {belowMin && <p className="cart-summary__min">Мінімальна сума замовлення {minAmount} грн</p>}
+            <p className="form-note">
+              Орієнтовний термін виготовлення: {productionDays(settings)} робочих днів. Підтверджуючи, ви погоджуєтесь
+              з <Link to="/terms">умовами використання</Link>.
             </p>
-
-            <p className="co-sidebar__terms">
-              Натискаючи, ви погоджуєтесь з <Link to="/terms">умовами використання</Link>
-            </p>
-          </div>
-
+          </aside>
         </div>
       </div>
     </div>

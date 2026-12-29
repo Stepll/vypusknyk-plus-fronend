@@ -1,0 +1,7 @@
+.saved-designs {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  margin-top: 32px;
+  list-style: none;
+}

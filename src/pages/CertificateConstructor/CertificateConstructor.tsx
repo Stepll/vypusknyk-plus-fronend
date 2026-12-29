@@ -1,12 +1,12 @@
 import { useState, useEffect, useRef } from 'react'
 import { Input } from 'antd'
 import { observer } from 'mobx-react-lite'
-import Choice, { Choices } from '../../components/constructor/Choice'
+import Choice, { Choices } from '../../components/form/Choice'
 import ConstructorHead from '../../components/constructor/ConstructorHead'
 import ConstructorTotal from '../../components/constructor/ConstructorTotal'
 import ConstructorWork from '../../components/constructor/ConstructorWork'
-import Field from '../../components/constructor/Field'
-import FormSection from '../../components/constructor/FormSection'
+import Field from '../../components/form/Field'
+import Section from '../../components/ui/Section'
 import BuyBar from '../../components/ui/BuyBar'
 import CertificateEditorPreview from '../../components/ui/CertificateEditorPreview'
 import NamesTextarea from '../../components/ui/NamesTextarea'
@@ -220,7 +220,7 @@ const CertificateConstructor = observer(function CertificateConstructor() {
       />
 
       <ConstructorWork preview={preview} total={totalRow}>
-        <FormSection title="Вигляд">
+        <Section title="Вигляд">
           {templates.length > 0 && (
             <Field label="Шаблон">
               <Choices>
@@ -275,9 +275,9 @@ const CertificateConstructor = observer(function CertificateConstructor() {
               </Choices>
             </Field>
           )}
-        </FormSection>
+        </Section>
 
-        <FormSection title="Текст">
+        <Section title="Текст">
           <Field label="Заголовок">
             <Choices>
               {CERTIFICATE_TITLES.map(t => (
@@ -309,9 +309,9 @@ const CertificateConstructor = observer(function CertificateConstructor() {
           )}
           {text('year', 'Рік', String(GRADUATION_YEAR), 10)}
           {templateOption?.hasAdditionalText && text('additionalText', 'Додатковий текст', 'Додаткова інформація', 150, false)}
-        </FormSection>
+        </Section>
 
-        <FormSection title="Кого нагороджуєте">
+        <Section title="Кого нагороджуєте">
           <Field label="Кожне ім'я з нового рядка" htmlFor="cc-names">
             <NamesTextarea
               id="cc-names"
@@ -329,7 +329,7 @@ const CertificateConstructor = observer(function CertificateConstructor() {
               autoSize={{ minRows: 2, maxRows: 4 }}
             />
           </Field>
-        </FormSection>
+        </Section>
       </ConstructorWork>
 
       <BuyBar

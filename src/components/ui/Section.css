@@ -1,34 +1,42 @@
-.cons-section {
+.section {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 26px 32px;
 }
 
-.cons-section > * {
+.section > * {
   grid-column: 1 / -1;
 }
 
-.cons-section > .cons-field--half {
+.section > .form-field--half {
   grid-column: auto;
 }
 
-.cons-section h2 {
+.section__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 24px;
   padding-top: 26px;
   border-top: 1.5px solid var(--line);
+}
+
+.section__head h2 {
   font-size: 27px;
   font-weight: 800;
   letter-spacing: -0.02em;
   line-height: 1.1;
+  overflow-wrap: anywhere;
 }
 
-.cons-note {
-  color: var(--muted);
-  font-size: 15px;
-  line-height: 1.45;
+.section__head p {
+  font-size: 19px;
+  font-weight: 700;
 }
 
 @media (max-width: 1000px) {
-  .cons-section > .cons-field--half {
+  .section > .form-field--half {
     grid-column: 1 / -1;
   }
 }

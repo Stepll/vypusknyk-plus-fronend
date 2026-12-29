@@ -1,0 +1,21 @@
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.form-label {
+  font-weight: 700;
+}
+
+.form-note {
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.form-error {
+  color: var(--error);
+  font-weight: 600;
+  line-height: 1.45;
+}

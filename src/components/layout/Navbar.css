@@ -148,6 +148,17 @@
   box-shadow: var(--shadow-lift);
   max-height: calc(100dvh - var(--nav-height));
   overflow: hidden auto;
+  animation: menu-open 0.2s ease;
+}
+
+@keyframes menu-open {
+  from {
+    clip-path: inset(0 0 100%);
+  }
+
+  to {
+    clip-path: inset(0);
+  }
 }
 
 .navbar__mobile-nav {

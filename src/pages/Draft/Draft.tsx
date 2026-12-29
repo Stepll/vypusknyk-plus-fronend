@@ -7,7 +7,10 @@ import type { CreateOrderPayload } from '../../api/orders'
 import { getOrderStatuses } from '../../api/order-statuses'
 import { getRibbonEmblems } from '../../api/ribbon-emblems'
 import type { OrderStatusResponse, RibbonEmblemResponse } from '../../api/types'
+import OrderTotal from '../../components/order/OrderTotal'
+import Facts from '../../components/ui/Facts'
 import PaymentRequisites from '../../components/ui/PaymentRequisites'
+import Section from '../../components/ui/Section'
 import { useRootStore } from '../../stores/RootStore'
 import { usePageMeta } from '../../hooks/usePageMeta'
 import { deliveryAddress, trackingUrl } from '../../utils/delivery'
@@ -17,7 +20,7 @@ import { formatPhone } from '../../utils/phone'
 import { paymentNote, productionDays } from '../../utils/shopTerms'
 import DraftEdit from './DraftEdit'
 import DraftItem from './DraftItem'
-import '../OrderDetail/OrderDetail.css'
+import '../../components/form/Field.css'
 import './Draft.css'
 
 const messageOf = (e: unknown) => e instanceof Error ? e.message : 'Щось пішло не так. Спробуйте ще раз'
@@ -88,19 +91,17 @@ const Draft = observer(function Draft() {
 
   if (!draft) {
     return (
-      <div className="od-page draft">
-        <div className="od-container draft__inner">
-          {error && (
-            <section className="od-section" role="alert">
-              <h1 className="od-title">Не вдалося відкрити замовлення</h1>
-              <p className="draft__lead">{error}</p>
-              <div className="draft-actions">
-                <Button type="primary" size="large" onClick={() => { setError(''); load().catch(e => setError(messageOf(e))) }}>Спробувати ще раз</Button>
-                <Link to="/contacts">Написати нам</Link>
-              </div>
-            </section>
-          )}
-        </div>
+      <div className="page container">
+        {error && (
+          <div role="alert">
+            <h1 className="page-title page-title--large">Не вдалося відкрити замовлення</h1>
+            <p className="page-lead">{error}</p>
+            <div className="draft-actions">
+              <Button type="primary" className="main-btn" onClick={() => { setError(''); load().catch(e => setError(messageOf(e))) }}>Спробувати ще раз</Button>
+              <Link to="/contacts" className="main-link">Написати нам</Link>
+            </div>
+          </div>
+        )}
       </div>
     )
   }
@@ -110,83 +111,73 @@ const Draft = observer(function Draft() {
   const { delivery } = order
 
   return (
-    <div className="od-page draft">
-      <div className="od-container draft__inner">
-        <header>
-          <h1 className="od-title">
-            {editing ? 'Виправте замовлення' : isDraft ? 'Перевірте замовлення' : `Замовлення ${order.orderNumber} прийнято`}
-          </h1>
-          {!editing && (
-            <p className="draft__lead">
-              {isDraft
-                ? `Його зібрав AI-помічник, а він міг помилитися.${named ? " Прочитайте кожне ім'я: саме так ми його й надрукуємо." : ''} Поки ви не підтвердите, ми нічого не виготовляємо.`
-                : `Стан: ${order.status}. Збережіть це посилання, за ним видно ваше замовлення.`}
-            </p>
-          )}
-        </header>
+    <div className="page container">
+      <h1 className="page-title page-title--large">
+        {editing ? 'Виправте замовлення' : isDraft ? 'Перевірте замовлення' : `Замовлення ${order.orderNumber} прийнято`}
+      </h1>
+      {!editing && (
+        <p className="page-lead">
+          {isDraft
+            ? `Його зібрав AI-помічник, а він міг помилитися.${named ? " Прочитайте кожне ім'я: саме так ми його й надрукуємо." : ''} Поки ви не підтвердите, ми нічого не виготовляємо.`
+            : `Стан: ${order.status}. Збережіть це посилання, за ним видно ваше замовлення.`}
+        </p>
+      )}
 
-        {editing ? (
-          <DraftEdit content={content} emblems={emblems} saving={busy} error={error} onSave={save} onCancel={cancelEdit} />
-        ) : (
-          <>
-            {!isDraft && !isFinalStatus(statuses, order.status) && <PaymentRequisites order={order} />}
+      {editing ? (
+        <DraftEdit content={content} emblems={emblems} saving={busy} error={error} onSave={save} onCancel={cancelEdit} />
+      ) : (
+        <div className="draft-parts">
+          {!isDraft && !isFinalStatus(statuses, order.status) && <PaymentRequisites order={order} />}
 
-            {content.items.map((item, i) => <DraftItem key={i} item={item} />)}
+          {content.items.map((item, i) => <DraftItem key={i} item={item} />)}
 
-            <section className="od-section">
-              <h2 className="draft-item__name">Отримувач і доставка</h2>
-              <dl className="draft-facts">
-                <div><dt>ПІБ</dt><dd>{order.recipient.fullName}</dd></div>
-                <div><dt>Телефон</dt><dd>{formatPhone(order.recipient.phone)}</dd></div>
-                <div><dt>Email</dt><dd>{content.email || 'не вказано, листів про замовлення не буде'}</dd></div>
-                <div><dt>{delivery.method === 'nova-poshta' ? 'Нова Пошта' : 'Укрпошта'}</dt><dd>{deliveryAddress(delivery)}</dd></div>
-                {delivery.trackingNumber && (
-                  <div>
-                    <dt>Посилка</dt>
-                    <dd><a href={trackingUrl(delivery.method, delivery.trackingNumber)} target="_blank" rel="noreferrer">{delivery.trackingNumber}</a></dd>
-                  </div>
-                )}
-                {order.comment && <div><dt>Коментар</dt><dd>{order.comment}</dd></div>}
-              </dl>
-            </section>
+          <Section title="Отримувач і доставка">
+            <Facts rows={[
+              ['ПІБ', order.recipient.fullName],
+              ['Телефон', formatPhone(order.recipient.phone)],
+              ['Email', content.email || 'не вказано, листів про замовлення не буде'],
+              [delivery.method === 'nova-poshta' ? 'Нова Пошта' : 'Укрпошта', deliveryAddress(delivery)],
+              ['Посилка', delivery.trackingNumber && (
+                <a href={trackingUrl(delivery.method, delivery.trackingNumber)} target="_blank" rel="noreferrer">{delivery.trackingNumber}</a>
+              )],
+              ['Коментар', order.comment],
+            ]} />
+          </Section>
 
-            <section className="od-section">
-              <h2 className="draft-item__name">Сума</h2>
-              <dl className="draft-facts">
-                {discount > 0 && <div><dt>Знижка</dt><dd>−{discount} грн</dd></div>}
-                <div><dt>Доставка</dt><dd>{order.freeDelivery ? 'безкоштовно' : 'за тарифом пошти, при отриманні'}</dd></div>
-                <div><dt>Оплата</dt><dd>{order.paymentName}</dd></div>
-                {order.paidAmount > 0 && <div><dt>Сплачено</dt><dd>{order.paidAmount} грн</dd></div>}
-              </dl>
-              <div className="od-total-row">
-                <span>Разом</span>
-                <span className="od-total-value">{order.total} грн</span>
-              </div>
-              {isDraft && settings.loaded && (
-                <p className="draft-hint">
-                  {paymentNote(order.payment, order.total, settings)} Орієнтовний термін виготовлення: {productionDays(settings)} робочих днів.
-                </p>
-              )}
-            </section>
-
-            {isDraft && (
-              <div className="od-section draft-actions">
-                {named && (
-                  <Checkbox checked={checked} onChange={e => setChecked(e.target.checked)}>
-                    Імена, класи й назву закладу перевірено, помилок немає
-                  </Checkbox>
-                )}
-                {error && <p className="draft-error" role="alert">{error}</p>}
-                <Button type="primary" size="large" loading={busy} disabled={named && !checked} onClick={confirm}>Підтвердити замовлення</Button>
-                <Button size="large" disabled={busy} onClick={() => { setEditing(true); setError(''); window.scrollTo(0, 0) }}>Виправити</Button>
-                <p className="draft-hint">
-                  Підтверджуючи, ви погоджуєтесь з <Link to="/terms">умовами використання</Link>
-                </p>
-              </div>
+          <Section title="Сума">
+            <Facts rows={[
+              ['Знижка', discount > 0 && `−${discount} грн`],
+              ['Доставка', order.freeDelivery ? 'безкоштовно' : 'за тарифом пошти, при отриманні'],
+              ['Оплата', order.paymentName],
+              ['Сплачено', order.paidAmount > 0 && `${order.paidAmount} грн`],
+            ]} />
+            <OrderTotal sum={order.total} />
+            {isDraft && settings.loaded && (
+              <p className="form-note">
+                {paymentNote(order.payment, order.total, settings)} Орієнтовний термін виготовлення: {productionDays(settings)} робочих днів.
+              </p>
             )}
-          </>
-        )}
-      </div>
+          </Section>
+
+          {isDraft && (
+            <div className="draft-confirm">
+              {named && (
+                <Checkbox checked={checked} onChange={e => setChecked(e.target.checked)}>
+                  Імена, класи й назву закладу перевірено, помилок немає
+                </Checkbox>
+              )}
+              {error && <p className="form-error" role="alert">{error}</p>}
+              <div className="draft-actions">
+                <Button type="primary" className="main-btn" loading={busy} disabled={named && !checked} onClick={confirm}>Підтвердити замовлення</Button>
+                <Button className="main-btn" disabled={busy} onClick={() => { setEditing(true); setError(''); window.scrollTo(0, 0) }}>Виправити</Button>
+              </div>
+              <p className="form-note">
+                Підтверджуючи, ви погоджуєтесь з <Link to="/terms">умовами використання</Link>
+              </p>
+            </div>
+          )}
+        </div>
+      )}
     </div>
   )
 })

@@ -1,0 +1,64 @@
+.auth {
+  position: relative;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+}
+
+.auth .container {
+  width: 100%;
+}
+
+.auth__form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  max-width: 440px;
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+.auth__form form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 22px;
+}
+
+.auth__form .main-link {
+  justify-self: start;
+}
+
+.auth__forgot {
+  margin-top: -14px;
+}
+
+/* The ribbons go past the edge of the screen */
+.auth__mat {
+  --cell: 76px;
+
+  position: absolute;
+  inset: var(--nav-height) 0 0 calc(50% + 40px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 76px;
+}
+
+.auth__mat > * {
+  width: 836px;
+  margin-left: 76px;
+}
+
+.auth__mat > :nth-child(2) {
+  margin-left: 0;
+}
+
+@media (max-width: 1000px) {
+  .auth {
+    align-items: flex-start;
+  }
+
+  .auth__mat {
+    display: none;
+  }
+}

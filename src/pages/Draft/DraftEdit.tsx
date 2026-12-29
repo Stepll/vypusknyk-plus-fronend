@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useState } from 'react'
 import { Button, Input, InputNumber, Select } from 'antd'
 import { observer } from 'mobx-react-lite'
 import type { CreateOrderPayload, OrderItemPayload } from '../../api/orders'
@@ -6,6 +6,8 @@ import type { ConstructorRulesResponse, DeliveryMethodResponse, PaymentMethodRes
 import { getConstructorRules } from '../../api/constructor-rules'
 import { getDeliveryMethods } from '../../api/delivery-methods'
 import { getPaymentMethods } from '../../api/payment-methods'
+import Field from '../../components/form/Field'
+import Section from '../../components/ui/Section'
 import NamesTextarea from '../../components/ui/NamesTextarea'
 import NamesFields from '../../components/ui/NamesFields'
 import { itemNamesCount, quantityFor, readyTexts, tidyItem } from '../../utils/draft'
@@ -24,16 +26,6 @@ interface Props {
 }
 
 const EMPTY_POINT: NovaPoshtaPoint = { city: '', warehouse: '' }
-
-function Field({ id, label, error, children }: { id: string; label: string; error?: string; children: ReactNode }) {
-  return (
-    <div className="draft-field">
-      <label htmlFor={id}>{label}</label>
-      {children}
-      {error && <span className="draft-error">{error}</span>}
-    </div>
-  )
-}
 
 function ItemFields({ id, item, rules, emblems, onChange }: {
   id: string
@@ -71,11 +63,10 @@ function ItemFields({ id, item, rules, emblems, onChange }: {
   }
 
   return (
-    <section className="od-section">
-      <h2 className="draft-item__name">{item.name}</h2>
+    <Section title={item.name}>
 
       {ribbon && (
-        <Field id={`${id}-text`} label="Напис на стрічці">
+        <Field htmlFor={`${id}-text`} label="Напис на стрічці">
           {texts
             ? <Select id={`${id}-text`} size="large" value={ribbon.mainText} options={texts.map(value => ({ value, label: value }))}
                 onChange={mainText => onChange({ ...item, ribbonCustomization: { ...ribbon, mainText } })} />
@@ -86,7 +77,7 @@ function ItemFields({ id, item, rules, emblems, onChange }: {
 
       {hasClasses && (
         <>
-          <Field id={`${id}-school`} label="Навчальний заклад">
+          <Field htmlFor={`${id}-school`} label="Навчальний заклад">
             <Input id={`${id}-school`} size="large" value={ribbon?.school || namesData?.school} onChange={e => changeSchool(e.target.value)} />
           </Field>
           <NamesFields
@@ -97,20 +88,20 @@ function ItemFields({ id, item, rules, emblems, onChange }: {
       )}
 
       {(badge || certificate) && (
-        <Field id={`${id}-names`} label="Кожне ім'я з нового рядка">
+        <Field htmlFor={`${id}-names`} label="Кожне ім'я з нового рядка">
           <NamesTextarea id={`${id}-names`} value={list} onChange={changeList} />
         </Field>
       )}
 
-      <Field id={`${id}-qty`} label="Кількість, шт">
+      <Field htmlFor={`${id}-qty`} label="Кількість, шт">
         <InputNumber id={`${id}-qty`} size="large" min={Math.max(itemNamesCount(item), 1)} max={100_000} precision={0} value={item.qty}
           onChange={qty => { if (qty) onChange({ ...item, qty }) }} />
       </Field>
 
       {(ribbon || badge || certificate) && (
-        <p className="draft-hint">Потрібен інший колір, матеріал чи дизайн? Напишіть про це в коментарі внизу, менеджер уточнить.</p>
+        <p className="form-note">Потрібен інший колір, матеріал чи дизайн? Напишіть про це в коментарі внизу, менеджер уточнить.</p>
       )}
-    </section>
+    </Section>
   )
 }
 
@@ -175,7 +166,7 @@ const DraftEdit = observer(function DraftEdit({ content, emblems, saving, error,
   }
 
   return (
-    <>
+    <div className="draft-parts">
       {form.items.map((item, i) => (
         <ItemFields
           key={i}
@@ -187,23 +178,20 @@ const DraftEdit = observer(function DraftEdit({ content, emblems, saving, error,
         />
       ))}
 
-      <section className="od-section">
-        <h2 className="draft-item__name">Отримувач</h2>
-        <Field id="draft-name" label="ПІБ" error={errors.fullName}>
+      <Section title="Отримувач">
+        <Field htmlFor="draft-name" label="ПІБ" error={errors.fullName}>
           <Input id="draft-name" size="large" value={recipient.fullName} onChange={e => patch({ recipient: { ...recipient, fullName: e.target.value } })} />
         </Field>
-        <Field id="draft-phone" label="Телефон" error={errors.phone}>
+        <Field htmlFor="draft-phone" half label="Телефон" error={errors.phone}>
           <Input id="draft-phone" size="large" type="tel" value={recipient.phone} onChange={e => patch({ recipient: { ...recipient, phone: formatPhone(e.target.value) } })} />
         </Field>
-        <Field id="draft-email" label="Email" error={errors.email}>
+        <Field htmlFor="draft-email" half label="Email" error={errors.email} note="Надішлемо реквізити, підтвердження оплати й номер посилки">
           <Input id="draft-email" size="large" type="email" value={form.email} onChange={e => patch({ email: e.target.value })} />
-          <p className="draft-hint">Надішлемо реквізити, підтвердження оплати й номер посилки</p>
         </Field>
-      </section>
+      </Section>
 
-      <section className="od-section">
-        <h2 className="draft-item__name">Доставка й оплата</h2>
-        <Field id="draft-delivery" label="Служба доставки">
+      <Section title="Доставка й оплата">
+        <Field htmlFor="draft-delivery" label="Служба доставки">
           <Select id="draft-delivery" size="large" value={delivery.method} onChange={changeMethod}
             options={deliveryMethods.map(m => ({ value: m.slug, label: m.name }))} />
         </Field>
@@ -215,39 +203,41 @@ const DraftEdit = observer(function DraftEdit({ content, emblems, saving, error,
           </div>
         )}
         {isNovaPoshta && point && (['city', 'warehouse'] as const).map(field => (
-          <Field key={field} id={`draft-${field}`} label={field === 'city' ? 'Місто' : 'Відділення або поштомат'} error={errors[field]}>
+          <Field key={field} htmlFor={`draft-${field}`} label={field === 'city' ? 'Місто' : 'Відділення або поштомат'} error={errors[field]}>
             <NovaPoshtaField id={`draft-${field}`} field={field} point={point} manual={manual} hasError={!!errors[field]}
               onChange={changePoint} onUnavailable={() => setManual(true)} />
           </Field>
         ))}
         {!isNovaPoshta && (
           <>
-            <Field id="draft-city" label="Місто" error={errors.city}>
+            <Field htmlFor="draft-city" half label="Місто" error={errors.city}>
               <Input id="draft-city" size="large" value={delivery.city} onChange={e => patch({ delivery: { ...delivery, city: e.target.value } })} />
             </Field>
-            <Field id="draft-postal" label="Поштовий індекс" error={errors.postalCode}>
+            <Field htmlFor="draft-postal" half label="Поштовий індекс" error={errors.postalCode}>
               <Input id="draft-postal" size="large" inputMode="numeric" value={delivery.postalCode} onChange={e => patch({ delivery: { ...delivery, postalCode: e.target.value } })} />
             </Field>
           </>
         )}
 
-        <Field id="draft-payment" label="Оплата" error={errors.payment}>
+        <Field htmlFor="draft-payment" label="Оплата" error={errors.payment}>
           <Select id="draft-payment" size="large" value={form.payment} onChange={payment => patch({ payment })}
             options={payments.map(m => ({ value: m.slug, label: m.name }))} />
         </Field>
-        <Field id="draft-comment" label="Коментар">
+        <Field htmlFor="draft-comment" label="Коментар">
           <Input.TextArea id="draft-comment" value={form.comment} maxLength={1000} autoSize={{ minRows: 3, maxRows: 8 }}
             onChange={e => patch({ comment: e.target.value })} />
         </Field>
-      </section>
+      </Section>
 
-      <div className="od-section draft-actions">
-        {Object.keys(errors).length > 0 && <p className="draft-error" role="alert">{Object.values(errors).join('. ')}</p>}
-        {error && <p className="draft-error" role="alert">{error}</p>}
-        <Button type="primary" size="large" loading={saving} onClick={save}>Зберегти й перевірити</Button>
-        <Button size="large" disabled={saving} onClick={onCancel}>Скасувати зміни</Button>
+      <div className="draft-confirm">
+        {Object.keys(errors).length > 0 && <p className="form-error" role="alert">{Object.values(errors).join('. ')}</p>}
+        {error && <p className="form-error" role="alert">{error}</p>}
+        <div className="draft-actions">
+          <Button type="primary" className="main-btn" loading={saving} onClick={save}>Зберегти й перевірити</Button>
+          <Button className="main-btn" disabled={saving} onClick={onCancel}>Скасувати зміни</Button>
+        </div>
       </div>
-    </>
+    </div>
   )
 })
 

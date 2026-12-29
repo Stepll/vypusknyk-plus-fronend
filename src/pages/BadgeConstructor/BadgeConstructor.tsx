@@ -2,12 +2,12 @@ import { useState, useEffect, useRef, type CSSProperties } from 'react'
 import { Button, Input, Slider } from 'antd'
 import { UploadOutlined } from '@ant-design/icons'
 import { observer } from 'mobx-react-lite'
-import Choice, { Choices } from '../../components/constructor/Choice'
+import Choice, { Choices } from '../../components/form/Choice'
 import ConstructorHead from '../../components/constructor/ConstructorHead'
 import ConstructorTotal from '../../components/constructor/ConstructorTotal'
 import ConstructorWork from '../../components/constructor/ConstructorWork'
-import Field from '../../components/constructor/Field'
-import FormSection from '../../components/constructor/FormSection'
+import Field from '../../components/form/Field'
+import Section from '../../components/ui/Section'
 import BadgeEditorPreview from '../../components/ui/BadgeEditorPreview'
 import BuyBar from '../../components/ui/BuyBar'
 import { MatRuler } from '../../components/ui/CuttingMat'
@@ -229,10 +229,10 @@ const BadgeConstructor = observer(function BadgeConstructor() {
       />
 
       <ConstructorWork preview={preview} total={totalRow}>
-        <FormSection title="Фото і розмір">
+        <Section title="Фото і розмір">
           <Field label="Фото">
             <input ref={fileInputRef} type="file" accept="image/*" onChange={handleFileChange} hidden />
-            <div className="cons-choices">
+            <div className="form-choices">
               <Button size="large" icon={<UploadOutlined />} onClick={() => fileInputRef.current?.click()}>
                 {form.photoUrl ? 'Замінити фото' : 'Завантажити фото'}
               </Button>
@@ -246,7 +246,7 @@ const BadgeConstructor = observer(function BadgeConstructor() {
                 </Button>
               )}
             </div>
-            {!form.photoUrl && <p className="cons-note">JPG, PNG або WebP</p>}
+            {!form.photoUrl && <p className="form-note">JPG, PNG або WebP</p>}
           </Field>
 
           {presetImages.some(img => img.imageUrl) && (
@@ -304,9 +304,9 @@ const BadgeConstructor = observer(function BadgeConstructor() {
               ))}
             </Choices>
           </Field>
-        </FormSection>
+        </Section>
 
-        <FormSection title="Написи">
+        <Section title="Написи">
           <Field label="Напис зверху" htmlFor="bc-top">
             <Input
               id="bc-top"
@@ -375,9 +375,9 @@ const BadgeConstructor = observer(function BadgeConstructor() {
               </Choices>
             </Field>
           )}
-        </FormSection>
+        </Section>
 
-        <FormSection title="Іменні значки">
+        <Section title="Іменні значки">
           <Field label="Кожне ім'я з нового рядка" htmlFor="bc-names">
             <NamesTextarea
               id="bc-names"
@@ -405,7 +405,7 @@ const BadgeConstructor = observer(function BadgeConstructor() {
               autoSize={{ minRows: 2, maxRows: 4 }}
             />
           </Field>
-        </FormSection>
+        </Section>
       </ConstructorWork>
 
       <BuyBar

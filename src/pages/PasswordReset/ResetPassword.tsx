@@ -1,9 +1,10 @@
-import { useState } from 'react'
+import { useState, type FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { Button, Input } from 'antd'
 import { api } from '../../api/client'
+import Field from '../../components/form/Field'
 import { useRootStore } from '../../stores/RootStore'
-import '../Auth/Auth.css'
+import AuthLayout from '../Auth/AuthLayout'
 
 export default function ResetPassword() {
   const { toast } = useRootStore()
@@ -16,8 +17,9 @@ export default function ResetPassword() {
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
 
-  async function handleSubmit() {
-    if (password.length < 8) { setError('Пароль — мінімум 8 символів'); return }
+  async function handleSubmit(event: FormEvent) {
+    event.preventDefault()
+    if (password.length < 8) { setError('Пароль має бути від 8 символів'); return }
     if (password !== repeat) { setError('Паролі не збігаються'); return }
     setLoading(true)
     setError('')
@@ -33,46 +35,34 @@ export default function ResetPassword() {
   }
 
   return (
-    <div className="auth-page">
-      <div className="auth-card">
-        <Link to="/" className="auth-logo">Випускник +</Link>
-        <div className="auth-form">
-          {token ? (
-            <>
-              <div className="auth-field">
-                <label className="auth-label" htmlFor="reset-password">Новий пароль</label>
-                <Input.Password
-                  id="reset-password"
-                  autoComplete="new-password"
-                  value={password}
-                  onChange={e => { setPassword(e.target.value); setError('') }}
-                  placeholder="Мінімум 8 символів"
-                  size="large"
-                />
-              </div>
-              <div className="auth-field">
-                <label className="auth-label" htmlFor="reset-repeat">Повторіть пароль</label>
-                <Input.Password
-                  id="reset-repeat"
-                  autoComplete="new-password"
-                  value={repeat}
-                  onChange={e => { setRepeat(e.target.value); setError('') }}
-                  size="large"
-                  status={error ? 'error' : undefined}
-                  onPressEnter={handleSubmit}
-                />
-                {error && <span className="auth-error">{error}</span>}
-              </div>
-              <Button type="primary" className="auth-submit-btn" onClick={handleSubmit} loading={loading}>
-                Змінити пароль
-              </Button>
-            </>
-          ) : (
-            <p>Посилання неповне. Відкрийте його з листа ще раз або запросіть нове.</p>
-          )}
-          <Link to="/forgot-password" className="auth-forgot">Надіслати нове посилання</Link>
-        </div>
-      </div>
-    </div>
+    <AuthLayout title="Новий пароль">
+      {token ? (
+        <form onSubmit={handleSubmit} noValidate>
+          <Field htmlFor="reset-password" label="Новий пароль" note="Від 8 символів">
+            <Input.Password
+              id="reset-password"
+              autoComplete="new-password"
+              value={password}
+              onChange={e => { setPassword(e.target.value); setError('') }}
+              size="large"
+            />
+          </Field>
+          <Field htmlFor="reset-repeat" label="Повторіть пароль" error={error}>
+            <Input.Password
+              id="reset-repeat"
+              autoComplete="new-password"
+              value={repeat}
+              onChange={e => { setRepeat(e.target.value); setError('') }}
+              size="large"
+              status={error ? 'error' : undefined}
+            />
+          </Field>
+          <Button type="primary" htmlType="submit" className="main-btn" loading={loading}>Змінити пароль</Button>
+        </form>
+      ) : (
+        <p>Посилання неповне. Відкрийте його з листа ще раз або запросіть нове.</p>
+      )}
+      <Link to="/forgot-password" className="main-link">Надіслати нове посилання</Link>
+    </AuthLayout>
   )
 }

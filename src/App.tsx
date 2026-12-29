@@ -64,12 +64,10 @@ function AppInner() {
 
   if (settings.loaded && settings.getBool('maintenance_mode', false)) {
     return (
-      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '100vh', gap: 16, padding: 24, textAlign: 'center' }}>
-        <h1 className="page-title" style={{ margin: 0 }}>Технічні роботи</h1>
-        <p style={{ margin: 0, color: 'var(--muted)', maxWidth: 480 }}>
-          {settings.get('maintenance_text', 'Сайт тимчасово недоступний. Спробуйте пізніше.')}
-        </p>
-      </div>
+      <main className="page container">
+        <h1 className="page-title page-title--large">Технічні роботи</h1>
+        <p className="page-lead">{settings.get('maintenance_text', 'Сайт тимчасово недоступний. Спробуйте пізніше.')}</p>
+      </main>
     )
   }
 

@@ -2,11 +2,11 @@ import { useState, useEffect, useRef } from 'react'
 import { useLocation } from 'react-router-dom'
 import { Input, Tooltip, Select } from 'antd'
 import { observer } from 'mobx-react-lite'
-import Choice, { Choices, type OptionStatus } from '../../components/constructor/Choice'
+import Choice, { Choices, type OptionStatus } from '../../components/form/Choice'
 import ConstructorHead from '../../components/constructor/ConstructorHead'
 import ConstructorTotal from '../../components/constructor/ConstructorTotal'
-import Field from '../../components/constructor/Field'
-import FormSection from '../../components/constructor/FormSection'
+import Field from '../../components/form/Field'
+import Section from '../../components/ui/Section'
 import BuyBar from '../../components/ui/BuyBar'
 import CuttingMat from '../../components/ui/CuttingMat'
 import MeasuringTape from '../../components/ui/MeasuringTape'
@@ -354,7 +354,7 @@ const RibbonConstructor = observer(function RibbonConstructor() {
 
       <div className="container rc-layout">
 
-        <FormSection title="Список класу">
+        <Section title="Список класу">
           <NamesFields
             groups={namesData.groups}
             onChange={groups => setNamesData(prev => ({ ...prev, groups }))}
@@ -397,10 +397,10 @@ const RibbonConstructor = observer(function RibbonConstructor() {
               autoSize={{ minRows: 2, maxRows: 4 }}
             />
           </Field>
-          <p className="cons-note">Випускник чи Випускниця визначимо за іменем під час виготовлення.</p>
-        </FormSection>
+          <p className="form-note">Випускник чи Випускниця визначимо за іменем під час виготовлення.</p>
+        </Section>
 
-        <FormSection title="Вигляд">
+        <Section title="Вигляд">
 
           <Field label="Основний напис" htmlFor="rc-main-text">
             {mainTextRule ? (
@@ -540,8 +540,8 @@ const RibbonConstructor = observer(function RibbonConstructor() {
               })}
             </Choices>
           </Field>
-          <p className="cons-note">Справжня стрічка може трохи відрізнятися від малюнка.</p>
-        </FormSection>
+          <p className="form-note">Справжня стрічка може трохи відрізнятися від малюнка.</p>
+        </Section>
 
       </div>
 

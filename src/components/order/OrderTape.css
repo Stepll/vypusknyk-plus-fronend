@@ -1,0 +1,49 @@
+.order-tape {
+  display: flex;
+  list-style: none;
+}
+
+/* A long mark at the start of the step and short ones along it */
+.order-tape__step {
+  --mark: var(--line-strong);
+
+  flex: 1;
+  padding: 26px 8px 10px 10px;
+  background:
+    linear-gradient(var(--mark), var(--mark)) 0 0 / 1.5px 100% no-repeat,
+    repeating-linear-gradient(90deg, var(--mark) 0 1.5px, transparent 1.5px 12.5%) 0 0 / 100% 10px no-repeat,
+    var(--paper);
+  color: var(--muted);
+  line-height: 1.25;
+}
+
+.order-tape__step--done {
+  --mark: var(--tape-ink);
+
+  background-color: var(--tape);
+  color: var(--tape-ink);
+}
+
+.order-tape__step[aria-current] {
+  font-weight: 800;
+}
+
+/* Four names do not fit in a row of a phone */
+@media (max-width: 640px) {
+  .order-tape {
+    flex-direction: column;
+  }
+
+  .order-tape__step {
+    flex: none;
+    padding: 9px 12px 9px 34px;
+    background:
+      linear-gradient(var(--mark), var(--mark)) 0 0 / 24px 1.5px no-repeat,
+      linear-gradient(var(--mark), var(--mark)) 0 50% / 12px 1.5px no-repeat,
+      var(--paper);
+  }
+
+  .order-tape__step--done {
+    background-color: var(--tape);
+  }
+}

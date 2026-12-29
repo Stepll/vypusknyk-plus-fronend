@@ -1,10 +1,12 @@
-import { useState } from 'react'
+import { useState, type FormEvent } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { Input, Button } from 'antd'
-import { motion, AnimatePresence } from 'framer-motion'
 import { observer } from 'mobx-react-lite'
 import { useGoogleLogin } from '@react-oauth/google'
+import Field from '../../components/form/Field'
+import Tabs from '../../components/ui/Tabs'
 import { useRootStore } from '../../stores/RootStore'
+import AuthLayout from './AuthLayout'
 import './Auth.css'
 
 type Mode = 'login' | 'register'
@@ -56,18 +58,9 @@ function GoogleLogin() {
   })
 
   return (
-    <>
-      <div className="auth-divider">
-        <span className="auth-divider__line" />
-        <span className="auth-divider__text">або</span>
-        <span className="auth-divider__line" />
-      </div>
-
-      <button className="auth-google-btn" onClick={() => handleGoogle()}>
-        <GoogleIcon />
-        Продовжити з Google
-      </button>
-    </>
+    <Button className="main-btn auth-google" icon={<GoogleIcon />} onClick={() => handleGoogle()}>
+      Продовжити з Google
+    </Button>
   )
 }
 
@@ -95,11 +88,12 @@ const Auth = observer(function Auth() {
     if (!validateEmail(form.email)) e.email = 'Введіть коректний email'
     if (!form.password) e.password = 'Введіть пароль'
     // Older accounts may have a shorter password, so the length matters only for a new one
-    else if (mode === 'register' && form.password.length < 8) e.password = 'Пароль — мінімум 8 символів'
+    else if (mode === 'register' && form.password.length < 8) e.password = 'Пароль має бути від 8 символів'
     return e
   }
 
-  async function handleSubmit() {
+  async function handleSubmit(event: FormEvent) {
+    event.preventDefault()
     const e = validate()
     if (Object.keys(e).length > 0) { setErrors(e); return }
     try {
@@ -118,86 +112,46 @@ const Auth = observer(function Auth() {
   }
 
   return (
-    <div className="auth-page">
-      <motion.div
-        className="auth-card"
-        initial={{ opacity: 0, y: 32, scale: 0.97 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-      >
-        <Link to="/" className="auth-logo">Випускник +</Link>
+    <AuthLayout title={mode === 'login' ? 'Вхід' : 'Реєстрація'}>
+      <Tabs<Mode>
+        label="Вхід чи реєстрація"
+        tabs={[{ key: 'login', label: 'Увійти' }, { key: 'register', label: 'Створити акаунт' }]}
+        current={mode}
+        onChange={switchMode}
+      />
 
-        {/* Mode toggle */}
-        <div className="auth-toggle">
-          <button
-            className={`auth-toggle__btn ${mode === 'login' ? 'auth-toggle__btn--active' : ''}`}
-            onClick={() => switchMode('login')}
-          >
-            Вхід
-          </button>
-          <button
-            className={`auth-toggle__btn ${mode === 'register' ? 'auth-toggle__btn--active' : ''}`}
-            onClick={() => switchMode('register')}
-          >
-            Реєстрація
-          </button>
-        </div>
+      <form onSubmit={handleSubmit} noValidate>
+        <Field htmlFor="auth-email" label="Email" error={errors.email}>
+          <Input
+            id="auth-email"
+            type="email"
+            autoComplete="email"
+            value={form.email}
+            onChange={e => set('email', e.target.value)}
+            size="large"
+            status={errors.email ? 'error' : undefined}
+          />
+        </Field>
 
-        {/* Form */}
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={mode}
-            className="auth-form"
-            initial={{ opacity: 0, x: mode === 'login' ? -16 : 16 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: mode === 'login' ? 16 : -16 }}
-            transition={{ duration: 0.2 }}
-          >
-            <div className="auth-field">
-              <label className="auth-label">Email</label>
-              <Input
-                value={form.email}
-                onChange={e => set('email', e.target.value)}
-                placeholder="email@example.com"
-                size="large"
-                status={errors.email ? 'error' : undefined}
-                onPressEnter={handleSubmit}
-              />
-              {errors.email && <span className="auth-error">{errors.email}</span>}
-            </div>
+        <Field htmlFor="auth-password" label="Пароль" error={errors.password} note={mode === 'register' && 'Від 8 символів'}>
+          <Input.Password
+            id="auth-password"
+            autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+            value={form.password}
+            onChange={e => set('password', e.target.value)}
+            size="large"
+            status={errors.password ? 'error' : undefined}
+          />
+        </Field>
+        {mode === 'login' && <Link to="/forgot-password" className="main-link auth__forgot">Забули пароль?</Link>}
 
-            <div className="auth-field">
-              <div className="auth-label-row">
-                <label className="auth-label">Пароль</label>
-                {mode === 'login' && (
-                  <Link to="/forgot-password" className="auth-forgot">Забули пароль?</Link>
-                )}
-              </div>
-              <Input.Password
-                value={form.password}
-                onChange={e => set('password', e.target.value)}
-                placeholder={mode === 'login' ? 'Ваш пароль' : 'Мінімум 8 символів'}
-                size="large"
-                status={errors.password ? 'error' : undefined}
-                onPressEnter={handleSubmit}
-              />
-              {errors.password && <span className="auth-error">{errors.password}</span>}
-            </div>
+        <Button type="primary" htmlType="submit" className="main-btn" loading={auth.loading}>
+          {mode === 'login' ? 'Увійти' : 'Створити акаунт'}
+        </Button>
+      </form>
 
-            <Button
-              type="primary"
-              className="auth-submit-btn"
-              onClick={handleSubmit}
-              loading={auth.loading}
-            >
-              {mode === 'login' ? 'Увійти' : 'Зареєструватись'}
-            </Button>
-
-            {GOOGLE_ENABLED && <GoogleLogin />}
-          </motion.div>
-        </AnimatePresence>
-      </motion.div>
-    </div>
+      {GOOGLE_ENABLED && <GoogleLogin />}
+    </AuthLayout>
   )
 })
 

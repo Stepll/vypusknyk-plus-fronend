@@ -32,22 +32,22 @@ export default function DeliveryPrice({ point, amount, afterpayment, free }: Pro
   if (free && !moneyTransfer) return null
 
   return (
-    <div className="co-delivery-price">
+    <>
       {!free && (
-        <div className="co-sidebar__row">
+        <p className="cart-summary__row">
           <span>Доставка Новою Поштою</span>
           <span>≈ {Math.ceil(delivery)} грн</span>
-        </div>
+        </p>
       )}
       {moneyTransfer > 0 && (
-        <div className="co-sidebar__row">
+        <p className="cart-summary__row">
           <span>Комісія за переказ</span>
           <span>≈ {Math.ceil(moneyTransfer)} грн</span>
-        </div>
+        </p>
       )}
-      <p className="co-delivery-price__note">
+      <p className="form-note">
         Сплачується Новій Пошті при отриманні, окремо від суми замовлення. Розраховано для посилки до 2 кг.
       </p>
-    </div>
+    </>
   )
 }

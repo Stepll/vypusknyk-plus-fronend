@@ -1,4 +1,7 @@
 import DesignRibbon from '../../components/ui/DesignRibbon'
+import Facts from '../../components/ui/Facts'
+import MatStrip from '../../components/ui/MatStrip'
+import Section from '../../components/ui/Section'
 import type { OrderItemPayload } from '../../api/orders'
 import { itemFacts } from '../../utils/itemFacts'
 import { itemNamesCount, lineTotal, nameGroups, repeatedNames } from '../../utils/draft'
@@ -13,26 +16,20 @@ export default function DraftItem({ item }: { item: OrderItemPayload }) {
   const repeated = repeatedNames(groups)
   const school = ribbon?.school || item.namesData?.school
 
-  const facts = [...(school?.trim() ? [['Навчальний заклад', school]] : []), ...itemFacts(item)]
+  const facts: [string, string][] = [...(school?.trim() ? [['Навчальний заклад', school] as [string, string]] : []), ...itemFacts(item)]
 
   const preview = (group?: ClassGroup) => ribbon && (
-    <DesignRibbon design={ribbon} className={group?.className} names={group && splitNames(group.names)} whole />
+    <MatStrip>
+      <DesignRibbon design={ribbon} className={group?.className} names={group && splitNames(group.names)} whole />
+    </MatStrip>
   )
 
   return (
-    <section className="od-section draft-item">
-      <div className="draft-item__head">
-        <h2 className="draft-item__name">{item.name}</h2>
-        <span className="draft-item__sum">{item.qty} шт, {lineTotal(item)} грн</span>
-      </div>
+    <Section title={item.name} aside={`${item.qty} шт, ${lineTotal(item)} грн`}>
 
       {groups.length === 0 && preview()}
 
-      {facts.length > 0 && (
-        <dl className="draft-facts">
-          {facts.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
-        </dl>
-      )}
+      {facts.length > 0 && <Facts rows={facts} />}
 
       {groups.map((group, i) => {
         const names = splitNames(group.names)
@@ -59,6 +56,6 @@ export default function DraftItem({ item }: { item: OrderItemPayload }) {
         </p>
       )}
       {count === 0 && ribbon && <p className="draft-note">Імен немає: стрічки будуть однакові.</p>}
-    </section>
+    </Section>
   )
 }

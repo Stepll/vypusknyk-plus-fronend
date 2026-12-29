@@ -1,111 +1,38 @@
-import { useState } from 'react'
-import { useLocation, Navigate, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useLocation } from 'react-router-dom'
 import { Button } from 'antd'
 import { observer } from 'mobx-react-lite'
-import { motion, AnimatePresence } from 'framer-motion'
 import type { OrderResponse } from '../../api/types'
+import CuttingMat from '../../components/ui/CuttingMat'
 import PaymentRequisites from '../../components/ui/PaymentRequisites'
+import RibbonEditorPreview from '../../components/ui/RibbonEditorPreview'
 import { useRootStore } from '../../stores/RootStore'
+import '../NotFound/NotFound.css'
 import './OrderSuccess.css'
 
 const OrderSuccess = observer(function OrderSuccess() {
-  const location = useLocation()
-  const navigate = useNavigate()
   const { auth } = useRootStore()
-  const { order } = (location.state ?? {}) as { order?: OrderResponse }
+  const { order } = (useLocation().state ?? {}) as { order?: OrderResponse }
 
-  const [exiting, setExiting] = useState(false)
-
-  if (!order) {
-    return <Navigate to="/" replace />
-  }
-
-  function handleNavigate(to: string) {
-    setExiting(true)
-    setTimeout(() => navigate(to), 320)
-  }
+  if (!order) return <Navigate to="/" replace />
 
   return (
-    <div className="os-page">
-      <AnimatePresence>
-        {!exiting && (
-          <motion.div
-            className="os-card"
-            initial={{ opacity: 0, y: 40, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -24, scale: 0.96 }}
-            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-          >
-            <motion.div
-              className="os-icon"
-              initial={{ scale: 0.4, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              transition={{ delay: 0.18, duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-            >
-              <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <circle cx="32" cy="32" r="30" fill="#e3ebe5" stroke="#2f5649" strokeWidth="2" />
-                <path
-                  d="M20 33 L28 41 L44 23"
-                  stroke="#2f5649"
-                  strokeWidth="3.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  fill="none"
-                />
-              </svg>
-            </motion.div>
-
-            <motion.h1
-              className="os-title"
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.25, duration: 0.3 }}
-            >
-              Замовлення прийнято!
-            </motion.h1>
-
-            <motion.p
-              className="os-order-number"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.32, duration: 0.3 }}
-            >
-              {order.orderNumber}
-            </motion.p>
-
-            <motion.p
-              className="os-subtitle"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.38, duration: 0.3 }}
-            >
-              Ми зв'яжемось з вами найближчим часом для підтвердження.
-            </motion.p>
-
-            <PaymentRequisites order={order} />
-
-            <motion.div
-              className="os-actions"
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.44, duration: 0.3 }}
-            >
-              <Button type="primary" className="os-btn os-btn--primary" onClick={() => handleNavigate('/')}>
-                На головну
-              </Button>
-              <Button
-                className="os-btn os-btn--secondary"
-                onClick={() => handleNavigate(auth.isLoggedIn ? '/account' : '/orders/guest')}
-              >
-                Мої замовлення
-              </Button>
-              <Button className="os-btn os-btn--secondary" onClick={() => handleNavigate('/catalog')}>
-                До каталогу
-              </Button>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+    <div className="not-found">
+      <CuttingMat>
+        <RibbonEditorPreview mainText="Дякуємо!" color="red" whole />
+      </CuttingMat>
+      <div className="container">
+        <h1 className="page-title page-title--large">Замовлення прийнято</h1>
+        <p className="page-lead">
+          Номер замовлення <strong>{order.orderNumber}</strong>. Ми зв'яжемось з вами найближчим часом для підтвердження.
+        </p>
+        <div className="order-success__payment"><PaymentRequisites order={order} /></div>
+        <div className="order-success__actions">
+          <Link to={auth.isLoggedIn ? '/account?tab=orders' : '/orders/guest'}>
+            <Button type="primary" className="main-btn">Мої замовлення</Button>
+          </Link>
+          <Link to="/catalog" className="main-link">Повернутися до каталогу</Link>
+        </div>
+      </div>
     </div>
   )
 })

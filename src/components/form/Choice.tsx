@@ -22,7 +22,7 @@ export default function Choice({ kind, active, onClick, label, status, style, ch
     <Tooltip title={title}>
       <button
         type="button"
-        className={`cons-choice cons-choice--${kind} ${status?.disabled ? 'cons-choice--unfit' : ''}`}
+        className={`form-choice form-choice--${kind} ${status?.disabled ? 'form-choice--unfit' : ''}`}
         aria-pressed={active}
         aria-label={label}
         style={style}
@@ -36,5 +36,5 @@ export default function Choice({ kind, active, onClick, label, status, style, ch
 
 /** Choices in a row, squares of colour stand closer to each other */
 export function Choices({ colors, children }: { colors?: boolean; children: ReactNode }) {
-  return <div className={colors ? 'cons-choices cons-choices--color' : 'cons-choices'}>{children}</div>
+  return <div className={colors ? 'form-choices form-choices--color' : 'form-choices'}>{children}</div>
 }

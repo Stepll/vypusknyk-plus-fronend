@@ -1,0 +1,69 @@
+.saved-design {
+  display: grid;
+  grid-template-columns: 60% minmax(0, 1fr);
+  background: var(--paper);
+  box-shadow: var(--shadow-paper);
+}
+
+/* The mat fills the height of the row, the ribbon lies in the middle of it */
+.saved-design .mat-strip {
+  display: grid;
+  align-content: center;
+  min-height: 200px;
+}
+
+.saved-design__canvas {
+  --cell: 34px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.saved-design__canvas canvas {
+  width: auto !important;
+  max-width: 100%;
+  height: 190px !important;
+}
+
+.saved-design__text {
+  display: grid;
+  align-content: center;
+  gap: 6px;
+  padding: 24px 28px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.saved-design__text h2 {
+  font-size: 23px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.saved-design__text p:last-of-type {
+  color: var(--muted);
+}
+
+.saved-design__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+@media (max-width: 860px) {
+  .saved-design {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .saved-design .mat-strip {
+    min-height: 0;
+  }
+
+  .saved-design__text {
+    padding: 18px 16px 20px;
+  }
+}

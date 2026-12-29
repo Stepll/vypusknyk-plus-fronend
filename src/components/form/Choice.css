@@ -1,10 +1,10 @@
-.cons-choices {
+.form-choices {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
 }
 
-.cons-choice {
+.form-choice {
   border: 1.5px solid var(--line-strong);
   background: var(--paper);
   color: var(--text);
@@ -12,29 +12,29 @@
   cursor: pointer;
 }
 
-.cons-choice:hover {
+.form-choice:hover {
   border-color: var(--mat);
   background: var(--soft);
 }
 
-.cons-choice[aria-pressed='true'] {
+.form-choice[aria-pressed='true'] {
   border-color: var(--mat);
   background: var(--mat);
   color: #ffffff;
 }
 
-.cons-choice--unfit {
+.form-choice--unfit {
   border-style: dashed;
   color: var(--muted);
 }
 
-.cons-choice--chip {
+.form-choice--chip {
   min-height: 46px;
   padding: 0 16px;
   font-size: 16px;
 }
 
-.cons-choice--emblem {
+.form-choice--emblem {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -43,18 +43,18 @@
   padding: 7px;
 }
 
-.cons-choice--emblem svg {
+.form-choice--emblem svg {
   width: 100%;
   height: 100%;
 }
 
 /* Squares of cloth. The empty border keeps them far enough from each other for a finger */
-.cons-choices--color {
+.form-choices--color {
   gap: 2px;
   margin: -4px;
 }
 
-.cons-choice--color {
+.form-choice--color {
   width: 50px;
   height: 50px;
   padding: 6px;
@@ -62,20 +62,20 @@
   background: none !important;
 }
 
-.cons-choice--color span {
+.form-choice--color span {
   display: block;
   height: 100%;
   box-shadow: 0 0 0 1px var(--line-strong);
 }
 
-.cons-choice--color:hover span {
+.form-choice--color:hover span {
   box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--line-strong);
 }
 
-.cons-choice--color[aria-pressed='true'] span {
+.form-choice--color[aria-pressed='true'] span {
   box-shadow: 0 0 0 1px var(--line-strong), 0 0 0 3px var(--bg), 0 0 0 6px var(--text);
 }
 
-.cons-choice--color.cons-choice--unfit span {
+.form-choice--color.form-choice--unfit span {
   opacity: 0.4;
 }
