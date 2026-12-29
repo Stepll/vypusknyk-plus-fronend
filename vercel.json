@@ -5,6 +5,12 @@
   },
   "redirects": [
     {
+      "source": "/",
+      "has": [{ "type": "host", "value": "vypusknyk-plus-fronend.vercel.app" }],
+      "destination": "https://vypusk.com.ua/",
+      "permanent": true
+    },
+    {
       "source": "/:path*",
       "has": [{ "type": "host", "value": "vypusknyk-plus-fronend.vercel.app" }],
       "destination": "https://vypusk.com.ua/:path*",
