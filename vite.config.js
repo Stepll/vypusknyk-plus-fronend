@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url'
 
 // Link previews need full addresses. Vercel gives the main domain itself, so a new
 // domain is picked up on the next build
-const siteUrl = `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL || 'vypusknyk-plus-fronend.vercel.app'}`
+const siteUrl = `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL || 'vypusk.com.ua'}`
 
 const siteUrlInHtml = {
   name: 'site-url',
@@ -39,7 +39,7 @@ const textFiles = {
 }
 
 // For AI assistants: what the shop is and how to order through its tools (the backend serves them at /mcp)
-const apiUrl = process.env.VITE_API_URL || 'https://75.119.152.4.sslip.io'
+const apiUrl = process.env.VITE_API_URL || 'https://api.vypusk.com.ua'
 const llmsTxt = `# Випускник+
 
 > Український інтернет-магазин: іменні стрічки на випускний, медалі, значки та грамоти для шкіл і садочків. Дизайн складається онлайн, доставка Новою Поштою або Укрпоштою по всій Україні, ціни в гривнях.

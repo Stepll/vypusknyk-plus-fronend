@@ -38,7 +38,7 @@ async function loadProductIds() {
 }
 
 export async function GET() {
-  const site = `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL || 'vypusknyk-plus-fronend.vercel.app'}`
+  const site = `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL || 'vypusk.com.ua'}`
 
   let ids
   try {
