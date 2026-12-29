@@ -6,6 +6,7 @@ import { observer } from 'mobx-react-lite'
 import { useRootStore } from '../../stores/RootStore'
 import { cartItemTotal, hasNames, toOrderItem } from '../../stores/CartStore'
 import { createOrder } from '../../api/orders'
+import { orderChannel } from '../../utils/channel'
 import { getGuestToken } from '../../api/guest'
 import { getDeliveryMethods } from '../../api/delivery-methods'
 import { getPaymentMethods } from '../../api/payment-methods'
@@ -281,6 +282,7 @@ const Checkout = observer(function Checkout() {
         guestToken: auth.isLoggedIn ? undefined : getGuestToken(),
         userPromoCardId: selectedPromoCardId ?? undefined,
         expectedTotal: discountInfo?.finalTotal,
+        channel: orderChannel(),
       })
       setSubmitted(true)
       cart.clear()

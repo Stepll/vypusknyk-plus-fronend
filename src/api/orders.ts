@@ -35,6 +35,8 @@ export interface CreateOrderPayload {
   userPromoCardId?: number | null
   /** What the buyer saw: the server refuses the order if a discount has ended meanwhile */
   expectedTotal?: number
+  /** What brought the buyer to the shop, for statistics */
+  channel?: string
 }
 
 export function createOrder(payload: CreateOrderPayload): Promise<OrderResponse> {

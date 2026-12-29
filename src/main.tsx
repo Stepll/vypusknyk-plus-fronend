@@ -4,6 +4,7 @@ import { BrowserRouter } from 'react-router-dom'
 import { GoogleOAuthProvider } from '@react-oauth/google'
 import './index.css'
 import App from './App'
+import { countVisit } from './utils/channel'
 
 const root = document.getElementById('root')
 if (!root) throw new Error('Root element not found')
@@ -17,3 +18,5 @@ createRoot(root).render(
     </GoogleOAuthProvider>
   </StrictMode>,
 )
+
+countVisit()
