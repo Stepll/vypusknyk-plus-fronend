@@ -1,7 +1,5 @@
 import { useState, useEffect } from 'react'
-import { motion } from 'framer-motion'
-import { Button } from 'antd'
-import AnimatedSection from '../../components/ui/AnimatedSection'
+import { Button, Input, Select } from 'antd'
 import { getPageContent, pageContentPath } from '../../api/page-content'
 import { initialData } from '../../ssr/initialData'
 import './Contacts.css'
@@ -30,26 +28,16 @@ const DEFAULT_CONTENT: ContactsContent = {
   },
 }
 
-// ─── Types ────────────────────────────────────────────────────────────────────
+// ─── Letter ───────────────────────────────────────────────────────────────────
 
-type Topic = 'order' | 'design' | 'question' | 'wholesale' | 'other'
-
-interface FormState { name: string; contact: string; topic: Topic; message: string }
-
-const TOPICS: { value: Topic; label: string }[] = [
-  { value: 'order',     label: 'Замовлення' },
-  { value: 'design',    label: 'Власний дизайн' },
-  { value: 'wholesale', label: 'Оптове замовлення' },
-  { value: 'question',  label: 'Питання' },
-  { value: 'other',     label: 'Інше' },
-]
+const TOPICS = ['Замовлення', 'Власний дизайн', 'Оптове замовлення', 'Питання', 'Інше']
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
 export default function Contacts() {
   const [cms, setCms] = useState(() => initialData<ContactsContent>(pageContentPath('contacts')) ?? DEFAULT_CONTENT)
-  const [form, setForm] = useState<FormState>({ name: '', contact: '', topic: 'order', message: '' })
-  const [submitted, setSubmitted] = useState(false)
+  const [topic, setTopic] = useState(TOPICS[0])
+  const [text, setText] = useState('')
 
   useEffect(() => {
     getPageContent<ContactsContent>('contacts').then(setCms).catch(() => {})
@@ -57,153 +45,80 @@ export default function Contacts() {
 
   const { hero, contactInfo, wholesale } = cms
 
-  // Build phone messengers from phoneHref
   const phoneNumber = contactInfo.phoneHref.replace('tel:', '')
-  const contactItems = [
-    {
-      label: 'Телефон', value: contactInfo.phone, href: contactInfo.phoneHref, sub: null,
-      messengers: [
-        { label: 'Viber',    href: `viber://chat?number=${phoneNumber}` },
-        { label: 'Telegram', href: `https://t.me/${phoneNumber}` },
-      ],
-    },
-    { label: 'Email', value: contactInfo.email, href: `mailto:${contactInfo.email}`, sub: 'Відповідаємо протягом дня', messengers: [] },
-    { label: 'Instagram', value: contactInfo.instagramHandle, href: contactInfo.instagramHref, sub: null, messengers: [] },
-    { label: 'Години роботи', value: contactInfo.businessHours, href: null, sub: 'Лише онлайн', messengers: [] },
-  ]
 
-  function handleChange(field: keyof FormState, value: string) {
-    setForm(prev => ({ ...prev, [field]: value }))
-  }
-
+  /** The shop has no address on the server for messages, so the letter goes from the mail of the buyer */
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
-    setSubmitted(true)
+    window.location.href = `mailto:${contactInfo.email}?subject=${encodeURIComponent(topic)}&body=${encodeURIComponent(text)}`
   }
 
   return (
-    <div className="contacts-page">
+    <div className="page contacts-page">
 
-      {/* ── Hero ── */}
-      <section className="contacts-hero">
-        <div className="contacts-hero__content">
-          <motion.p className="contacts-hero__label" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}>
-            {hero.label}
-          </motion.p>
-          <motion.h1 className="contacts-hero__title" initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35, delay: 0.08 }}>
-            {hero.title}
-          </motion.h1>
-          <motion.p className="contacts-hero__subtitle" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35, delay: 0.16 }}>
-            {hero.subtitle}
-          </motion.p>
+      <div className="container">
+        <h1 className="page-title page-title--large">{hero.title}</h1>
+        <p className="page-lead">{hero.subtitle}</p>
+
+        <div className="contacts-main">
+          <ul className="contacts-list">
+            <li>
+              <a href={contactInfo.phoneHref}>{contactInfo.phone}</a>
+              <p>{contactInfo.businessHours}</p>
+              <p className="contacts-list__apps">
+                <a href={`viber://chat?number=${phoneNumber}`}>Viber</a>
+                <a href={`https://t.me/${phoneNumber}`} target="_blank" rel="noopener noreferrer">Telegram</a>
+              </p>
+            </li>
+            <li>
+              <a href={`mailto:${contactInfo.email}`}>{contactInfo.email}</a>
+              <p>Відповідаємо протягом дня</p>
+            </li>
+            <li>
+              <a href={contactInfo.instagramHref} target="_blank" rel="noopener noreferrer">{contactInfo.instagramHandle}</a>
+              <p>Instagram</p>
+            </li>
+          </ul>
+
+          <form className="contacts-form" onSubmit={handleSubmit}>
+            <h2>Написати листа</h2>
+            <label htmlFor="contacts-topic">Тема</label>
+            <Select
+              id="contacts-topic"
+              size="large"
+              value={topic}
+              onChange={setTopic}
+              options={TOPICS.map(t => ({ value: t, label: t }))}
+            />
+            <label htmlFor="contacts-text">Повідомлення</label>
+            <Input.TextArea
+              id="contacts-text"
+              value={text}
+              onChange={e => setText(e.target.value)}
+              placeholder="Наприклад: потрібно 28 стрічок на випускний 20 червня"
+              rows={5}
+              maxLength={1500}
+              required
+            />
+            <Button type="primary" htmlType="submit" className="main-btn">Написати листа</Button>
+            <p>Відкриється ваша пошта з готовим текстом. Залишиться натиснути «Надіслати».</p>
+          </form>
         </div>
-      </section>
+      </div>
 
-      {/* ── Main block: form + contacts ── */}
-      <section className="contacts-main">
-        <div className="contacts-container">
-          <div className="contacts-main__grid">
-
-            {/* Form */}
-            <AnimatedSection direction="left">
-              <div className="contacts-form-wrap">
-                <h2 className="contacts-form-wrap__title">Написати нам</h2>
-
-                {submitted ? (
-                  <div className="contacts-form-success">
-                    <p className="contacts-form-success__icon">✓</p>
-                    <p className="contacts-form-success__title">Повідомлення надіслано</p>
-                    <p className="contacts-form-success__desc">Ми зв'яжемося з вами найближчим часом.</p>
-                    <button className="contacts-form-success__reset" onClick={() => { setSubmitted(false); setForm({ name: '', contact: '', topic: 'order', message: '' }) }}>
-                      Надіслати ще одне
-                    </button>
-                  </div>
-                ) : (
-                  <form className="contacts-form" onSubmit={handleSubmit}>
-                    <div className="contacts-form__row">
-                      <label className="contacts-form__label">
-                        Ваше ім'я
-                        <input className="contacts-form__input" type="text" placeholder="Олена Петренко" value={form.name} onChange={e => handleChange('name', e.target.value)} required />
-                      </label>
-                    </div>
-                    <div className="contacts-form__row">
-                      <label className="contacts-form__label">
-                        Телефон або email
-                        <input className="contacts-form__input" type="text" placeholder="+380 67 671 45 10" value={form.contact} onChange={e => handleChange('contact', e.target.value)} required />
-                      </label>
-                    </div>
-                    <div className="contacts-form__row">
-                      <label className="contacts-form__label">
-                        Тема
-                        <select className="contacts-form__select" value={form.topic} onChange={e => handleChange('topic', e.target.value)}>
-                          {TOPICS.map(t => (<option key={t.value} value={t.value}>{t.label}</option>))}
-                        </select>
-                      </label>
-                    </div>
-                    <div className="contacts-form__row">
-                      <label className="contacts-form__label">
-                        Повідомлення
-                        <textarea className="contacts-form__textarea" placeholder="Опишіть ваш запит..." rows={5} value={form.message} onChange={e => handleChange('message', e.target.value)} required />
-                      </label>
-                    </div>
-                    <Button htmlType="submit" className="contacts-form__submit">Надіслати</Button>
-                  </form>
-                )}
-              </div>
-            </AnimatedSection>
-
-            {/* Contact info */}
-            <AnimatedSection direction="right">
-              <div className="contacts-info">
-                <h2 className="contacts-info__title">Зв'язатися напряму</h2>
-                <div className="contacts-info__list">
-                  {contactItems.map(item => (
-                    <div key={item.label} className="contacts-info-item">
-                      <p className="contacts-info-item__label">{item.label}</p>
-                      {item.href ? (
-                        <a href={item.href} className="contacts-info-item__value contacts-info-item__value--link" target={item.href.startsWith('http') ? '_blank' : undefined} rel={item.href.startsWith('http') ? 'noopener noreferrer' : undefined}>
-                          {item.value}
-                        </a>
-                      ) : (
-                        <span className="contacts-info-item__value">{item.value}</span>
-                      )}
-                      {item.sub && <p className="contacts-info-item__sub">{item.sub}</p>}
-                      {item.messengers.length > 0 && (
-                        <div className="contacts-info-item__messengers">
-                          {item.messengers.map(m => (
-                            <a key={m.label} href={m.href} className="contacts-info-item__msg-btn">{m.label}</a>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </AnimatedSection>
-
+      <section className="contacts-wholesale mat">
+        <div className="container">
+          <div>
+            <h2 className="page-title">{wholesale.title}</h2>
+            <p>{wholesale.desc}</p>
+            <ul>
+              {wholesale.listItems.map(item => <li key={item}>{item}</li>)}
+            </ul>
           </div>
-        </div>
-      </section>
-
-      {/* ── Wholesale / schools block ── */}
-      <section className="contacts-wholesale">
-        <div className="contacts-container">
-          <AnimatedSection direction="up">
-            <div className="contacts-wholesale__card">
-              <div className="contacts-wholesale__text">
-                <p className="contacts-wholesale__label">{wholesale.eyebrow}</p>
-                <h2 className="contacts-wholesale__title">{wholesale.title}</h2>
-                <p className="contacts-wholesale__desc">{wholesale.desc}</p>
-                <ul className="contacts-wholesale__list">
-                  {wholesale.listItems.map((item, i) => <li key={i}>{item}</li>)}
-                </ul>
-              </div>
-              <div className="contacts-wholesale__actions">
-                <a href={wholesale.viberHref} className="contacts-wholesale__btn">Написати у Viber</a>
-                <a href={wholesale.telegramHref} className="contacts-wholesale__btn contacts-wholesale__btn--secondary">Написати у Telegram</a>
-              </div>
-            </div>
-          </AnimatedSection>
+          <div className="contacts-wholesale__buttons">
+            <Button className="main-btn" href={wholesale.viberHref}>Написати у Viber</Button>
+            <Button className="main-btn" href={wholesale.telegramHref}>Написати у Telegram</Button>
+          </div>
         </div>
       </section>
 

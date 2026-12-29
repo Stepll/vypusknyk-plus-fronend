@@ -6,14 +6,12 @@ import { confirmDraft, getDraft, updateDraft, type OrderDraft } from '../../api/
 import type { CreateOrderPayload } from '../../api/orders'
 import { getOrderStatuses } from '../../api/order-statuses'
 import { getRibbonEmblems } from '../../api/ribbon-emblems'
-import { getRibbonFonts } from '../../api/ribbon-fonts'
-import type { OrderStatusResponse, RibbonEmblemResponse, RibbonFontResponse } from '../../api/types'
+import type { OrderStatusResponse, RibbonEmblemResponse } from '../../api/types'
 import PaymentRequisites from '../../components/ui/PaymentRequisites'
 import { useRootStore } from '../../stores/RootStore'
 import { usePageMeta } from '../../hooks/usePageMeta'
 import { deliveryAddress, trackingUrl } from '../../utils/delivery'
 import { itemNamesCount } from '../../utils/draft'
-import { loadFonts } from '../../utils/loadFonts'
 import { isFinalStatus } from '../../utils/orderStatus'
 import { formatPhone } from '../../utils/phone'
 import { paymentNote, productionDays } from '../../utils/shopTerms'
@@ -29,7 +27,6 @@ const Draft = observer(function Draft() {
   const { token = '' } = useParams<{ token: string }>()
   const { settings } = useRootStore()
   const [draft, setDraft] = useState<OrderDraft | null>(null)
-  const [fonts, setFonts] = useState<RibbonFontResponse[]>([])
   const [emblems, setEmblems] = useState<RibbonEmblemResponse[]>([])
   const [statuses, setStatuses] = useState<OrderStatusResponse[]>([])
   const [error, setError] = useState('')
@@ -41,7 +38,6 @@ const Draft = observer(function Draft() {
 
   useEffect(() => {
     load().catch(e => setError(messageOf(e)))
-    getRibbonFonts().then(all => { loadFonts(all); setFonts(all) }).catch(() => {})
     getRibbonEmblems().then(setEmblems).catch(() => {})
     getOrderStatuses().then(setStatuses).catch(() => {})
   }, [load])
@@ -135,7 +131,7 @@ const Draft = observer(function Draft() {
           <>
             {!isDraft && !isFinalStatus(statuses, order.status) && <PaymentRequisites order={order} />}
 
-            {content.items.map((item, i) => <DraftItem key={i} item={item} fonts={fonts} emblems={emblems} />)}
+            {content.items.map((item, i) => <DraftItem key={i} item={item} />)}
 
             <section className="od-section">
               <h2 className="draft-item__name">Отримувач і доставка</h2>

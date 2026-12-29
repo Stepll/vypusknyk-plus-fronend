@@ -1,16 +1,11 @@
 import { useState, useMemo, useEffect } from 'react'
 import { Link } from 'react-router-dom'
-import { motion } from 'framer-motion'
 import { Button } from 'antd'
 import { getPageContent, pageContentPath } from '../../api/page-content'
 import { initialData } from '../../ssr/initialData'
+import { plural } from '../../utils/plural'
+import YearTape from './YearTape'
 import './Events.css'
-
-// ─── Constants ────────────────────────────────────────────────────────────────
-
-const DOT_SPACING = 170
-const PADDING_TOP  = 80
-const PADDING_BOT  = 320
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -40,132 +35,52 @@ const DEFAULT_HERO = { eyebrow: 'Шкільний рік', title: 'Шкільн�
 
 // ─── School-year helpers ──────────────────────────────────────────────────────
 
-type EventStatus = 'past' | 'urgent' | 'upcoming'
+const DAY = 86400000
 
-function schoolYearStartYear(now: Date): number {
-  const m = now.getMonth() + 1
-  return m <= 6 ? now.getFullYear() - 1 : now.getFullYear()
+/** July and August belong to the year that is about to start */
+const startYear = (now: Date) => now.getFullYear() - (now.getMonth() < 6 ? 1 : 0)
+
+const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate())
+
+const eventDate = (ev: SchoolEvent, now: Date) =>
+  new Date(startYear(now) + (ev.month >= 9 ? 0 : 1), ev.month - 1, ev.day)
+
+const daysLeft = (ev: SchoolEvent, now: Date) =>
+  Math.round((eventDate(ev, now).getTime() - startOfDay(now).getTime()) / DAY)
+
+function daysLabel(days: number): string {
+  if (days < 0) return 'Минуло'
+  if (days === 0) return 'Сьогодні'
+  if (days === 1) return 'Завтра'
+  return `Через ${days} ${plural(days, ['день', 'дні', 'днів'])}`
 }
 
-function eventDate(ev: SchoolEvent, now: Date): Date {
-  const sy = schoolYearStartYear(now)
-  return new Date(ev.month >= 9 ? sy : sy + 1, ev.month - 1, ev.day)
-}
+const SOON = 14
 
-function getStatus(ev: SchoolEvent, now: Date): EventStatus {
-  const today = new Date(now); today.setHours(0, 0, 0, 0)
-  const ed    = eventDate(ev, now); ed.setHours(0, 0, 0, 0)
-  const diff  = Math.round((ed.getTime() - today.getTime()) / 86400000)
-  if (diff < 0)   return 'past'
-  if (diff <= 14) return 'urgent'
-  return 'upcoming'
-}
-
-function getDayLabel(ev: SchoolEvent, now: Date): string {
-  const today = new Date(now); today.setHours(0, 0, 0, 0)
-  const ed    = eventDate(ev, now); ed.setHours(0, 0, 0, 0)
-  const diff  = Math.round((ed.getTime() - today.getTime()) / 86400000)
-  if (diff < 0)   return 'Минуло'
-  if (diff === 0) return 'Сьогодні'
-  if (diff === 1) return 'Завтра'
-  return `${diff} днів`
-}
-
-/** `after` is how many events are already over: on a phone the marker stands in the list behind them */
-function computeMarker(events: SchoolEvent[], now: Date): { y: number; isRight: boolean; after: number } {
-  const today   = new Date(now); today.setHours(0, 0, 0, 0)
-  const statuses = events.map(ev => getStatus(ev, now))
-  const nextIdx  = statuses.findIndex(s => s !== 'past')
-
-  if (nextIdx === -1) {
-    const lastIdx = events.length - 1
-    return { y: PADDING_TOP + lastIdx * DOT_SPACING + 56, isRight: lastIdx % 2 === 0, after: events.length }
-  }
-
-  if (nextIdx === 0) return { y: PADDING_TOP - 56, isRight: true, after: 0 }
-
-  const prevIdx = nextIdx - 1
-  const prev    = eventDate(events[prevIdx], now); prev.setHours(0, 0, 0, 0)
-  const next    = eventDate(events[nextIdx], now); next.setHours(0, 0, 0, 0)
-  const total   = (next.getTime() - prev.getTime()) / 86400000
-  const elapsed = (today.getTime() - prev.getTime()) / 86400000
-  const fraction = Math.max(0.05, Math.min(0.95, elapsed / total))
-
-  const y = PADDING_TOP + prevIdx * DOT_SPACING + fraction * DOT_SPACING
-  const sectorIdx  = fraction < 0.5 ? prevIdx : nextIdx
-  const cardIsRight = sectorIdx % 2 !== 0
-  return { y, isRight: !cardIsRight, after: nextIdx }
-}
-
-// ─── EventCard ────────────────────────────────────────────────────────────────
-
-interface EventCardProps {
-  event: SchoolEvent; index: number; isRight: boolean; status: EventStatus
-  dayLabel: string; isOpen: boolean; onOpenChange: (open: boolean) => void
-}
-
-function EventCard({ event, index, isRight, status, dayLabel, isOpen, onOpenChange }: EventCardProps) {
-  const top    = PADDING_TOP + index * DOT_SPACING - 20
-  const isPast = status === 'past'
-
+function EventRow({ event, days }: { event: SchoolEvent; days: number }) {
+  const isPast = days < 0
   return (
-    <div
-      className={`ev-card ${isRight ? 'ev-card--right' : ''} ev-card--${status} ${isOpen ? 'ev-card--open' : ''}`}
-      style={{ top, order: index * 2 }}
-      onPointerEnter={e => { if (e.pointerType === 'mouse') onOpenChange(true) }}
-      onPointerLeave={e => { if (e.pointerType === 'mouse') onOpenChange(false) }}
-    >
-      <h2>
-        <button
-          type="button"
-          className="ev-header"
-          aria-expanded={isOpen}
-          onClick={e => {
-            // The mouse has opened the card already, a click must not close it
-            if ((e.nativeEvent as PointerEvent).pointerType !== 'mouse') onOpenChange(!isOpen)
-          }}
-        >
-          <span className="ev-title">{event.title}</span>
-          <span className={`ev-day-label ev-day-label--${status}`}>{dayLabel}</span>
-          <span className={`ev-chevron ${isOpen ? 'ev-chevron--open' : ''}`} aria-hidden="true">›</span>
-        </button>
-      </h2>
-
-      <motion.div
-        className="ev-body"
-        initial={false}
-        animate={{ height: isOpen ? 'auto' : 0, opacity: isOpen ? 1 : 0 }}
-        transition={{ duration: 0.28, ease: 'easeInOut' }}
-        style={{ overflow: 'hidden' }}
-        inert={!isOpen}
-      >
-        <div className="ev-body-date">
-          <span className={`ev-date ev-date--${status}`}>{event.dateLabel}</span>
-        </div>
-
-        <p className="ev-desc">{event.desc}</p>
-
-        {event.discount && (
-          <div className="ev-discount">
-            <span className="ev-discount__badge">{event.discount.label}</span>
-            <p className="ev-discount__text">{event.discount.description}</p>
-          </div>
+    <li className={isPast ? 'event event--past' : 'event'}>
+      <p className="event__when">
+        <strong>{event.dateLabel}</strong>
+        <span className={!isPast && days <= SOON ? 'event__days event__days--soon' : 'event__days'}>{daysLabel(days)}</span>
+      </p>
+      <div>
+        <h2>{event.title}</h2>
+        <p>{event.desc}</p>
+        {event.discount && !isPast && (
+          <p className="event__discount">
+            <strong>{event.discount.label}</strong>
+            {event.discount.description}
+          </p>
         )}
-
-        {!isPast && (
-          <div className="ev-actions">
-            <Link to="/catalog">
-              <Button className="ev-btn-primary">
-                {status === 'urgent' ? 'Замовити зараз' : 'Переглянути товари'}
-              </Button>
-            </Link>
-            <Link to="/constructor">
-              <Button className="ev-btn-secondary">Конструктор</Button>
-            </Link>
-          </div>
-        )}
-      </motion.div>
-    </div>
+      </div>
+      {!isPast && (
+        <Link to="/catalog">
+          <Button size="large" type={days <= SOON ? 'primary' : 'default'}>Обрати товари</Button>
+        </Link>
+      )}
+    </li>
   )
 }
 
@@ -181,7 +96,6 @@ export default function Events() {
   const [initial] = useState(() => initialData<EventsContent>(pageContentPath('events')))
   const [events, setEvents] = useState(() => initial ? toEvents(initial) : DEFAULT_EVENTS)
   const [hero, setHero] = useState(initial?.hero ?? DEFAULT_HERO)
-  const [openId, setOpenId] = useState<string | null>(null)
 
   useEffect(() => {
     getPageContent<EventsContent>('events').then(data => {
@@ -190,67 +104,26 @@ export default function Events() {
     }).catch(() => {})
   }, [])
 
-  const now        = useMemo(() => new Date(), [])
-  const marker     = useMemo(() => computeMarker(events, now), [events, now])
-  const containerH = PADDING_TOP + (events.length - 1) * DOT_SPACING + PADDING_BOT
+  const now = useMemo(() => new Date(), [])
+  // The nearest one first, those that are over at the end
+  const rows = events
+    .map(event => ({ event, days: daysLeft(event, now) }))
+    .sort((a, b) => Number(a.days < 0) - Number(b.days < 0) || a.days - b.days)
 
   return (
-    <div className="events-page">
+    <div className="page">
+      <div className="container">
+        <h1 className="page-title page-title--large">{hero.title}</h1>
+        <p className="page-lead">{hero.subtitle}</p>
+      </div>
 
-      {/* ── Hero ── */}
-      <section className="events-hero">
-        <div className="events-hero__content">
-          <motion.p className="events-hero__label" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}>
-            {hero.eyebrow}
-          </motion.p>
-          <motion.h1 className="events-hero__title" initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35, delay: 0.08 }}>
-            {hero.title}
-          </motion.h1>
-          <motion.p className="events-hero__subtitle" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35, delay: 0.16 }}>
-            {hero.subtitle}
-          </motion.p>
-        </div>
-      </section>
+      <YearTape startYear={startYear(now)} today={now} dates={events.map(ev => eventDate(ev, now))} />
 
-      {/* ── Timeline ── */}
-      <section className="timeline-section">
+      <ul className="container event-list">
+        {rows.map(row => <EventRow key={row.event.id} {...row} />)}
+      </ul>
 
-        <div className="timeline-container" style={{ height: containerH }}>
-
-          <div className="timeline-line" />
-
-          {events.map((ev, i) => {
-            const dotY  = PADDING_TOP + i * DOT_SPACING
-            const status = getStatus(ev, now)
-            return (
-              <div key={ev.id + '-dot'} className={`tl-dot tl-dot--${status}`} style={{ top: dotY }} />
-            )
-          })}
-
-          {events.map((ev, i) => (
-            <EventCard
-              key={ev.id}
-              event={ev}
-              index={i}
-              isRight={i % 2 !== 0}
-              status={getStatus(ev, now)}
-              dayLabel={getDayLabel(ev, now)}
-              isOpen={openId === ev.id}
-              onOpenChange={open => setOpenId(open ? ev.id : null)}
-            />
-          ))}
-
-          <div
-            className={`today-marker ${!marker.isRight ? 'today-marker--left' : ''}`}
-            style={{ top: marker.y, order: marker.after * 2 - 1 }}
-          >
-            <div className="today-marker__arrow" />
-            <span className="today-marker__label">Ви тут</span>
-          </div>
-
-        </div>
-      </section>
-
+      <p className="container"><Link to="/constructor" className="main-link">Створити власний дизайн у конструкторі</Link></p>
     </div>
   )
 }

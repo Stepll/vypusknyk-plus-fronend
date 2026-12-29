@@ -5,7 +5,7 @@
 /* ── Heading ─────────────────────────────────────────────────────────────── */
 
 .rc-head {
-  padding: 26px 0 14px;
+  padding: 22px 0 14px;
   background: var(--mat);
   color: var(--mat-text);
 }
@@ -14,27 +14,11 @@
   outline-color: #ffffff;
 }
 
-.rc-breadcrumbs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  font-size: 15px;
-}
-
-.rc-breadcrumbs a {
-  color: inherit;
-}
-
-.rc-breadcrumbs a:hover {
-  text-decoration: underline;
-}
-
 .rc-head__row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 24px;
-  margin-top: 10px;
 }
 
 .rc-head .page-title {
@@ -280,14 +264,13 @@
   }
 
   .rc-head {
-    padding: 14px 0 10px;
+    padding: 10px 0;
   }
 
   .rc-head__row {
     flex-direction: column;
     align-items: stretch;
     gap: 4px;
-    margin-top: 6px;
   }
 
   .rc-design {

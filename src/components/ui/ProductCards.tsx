@@ -19,7 +19,7 @@ export function ProductBadges({ product }: { product: Product }) {
 
 /** The ribbon of a product, whole and to scale */
 export function ProductRibbon({ product, ...text }: {
-  product: Product
+  product: Pick<Product, 'name' | 'color'>
   names?: string[]
   className?: string
   school?: string

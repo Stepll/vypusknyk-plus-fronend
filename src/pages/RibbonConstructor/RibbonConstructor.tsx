@@ -1,8 +1,9 @@
 import { useState, useEffect, useRef } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { useLocation } from 'react-router-dom'
 import { Button, Input, Tooltip, Select } from 'antd'
 import { EditOutlined } from '@ant-design/icons'
 import { observer } from 'mobx-react-lite'
+import Breadcrumbs from '../../components/ui/Breadcrumbs'
 import BuyBar from '../../components/ui/BuyBar'
 import CuttingMat from '../../components/ui/CuttingMat'
 import MeasuringTape from '../../components/ui/MeasuringTape'
@@ -349,13 +350,10 @@ const RibbonConstructor = observer(function RibbonConstructor() {
 
       <div className="rc-head">
         <div className="container">
-          <nav className="rc-breadcrumbs" aria-label="Шлях">
-            <Link to="/">Головна</Link>
-            <span aria-hidden="true">/</span>
-            <Link to="/constructor">Конструктори</Link>
-            <span aria-hidden="true">/</span>
-            <span>Стрічка</span>
-          </nav>
+          <Breadcrumbs
+            path={[{ label: 'Головна', to: '/' }, { label: 'Конструктори', to: '/constructor' }]}
+            current="Стрічка"
+          />
           <div className="rc-head__row">
             <h1 className="page-title">Дизайн стрічки</h1>
             <div className="rc-design">

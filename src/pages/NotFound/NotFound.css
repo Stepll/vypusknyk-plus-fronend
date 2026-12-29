@@ -1,80 +1,15 @@
-.nf-page {
-  min-height: 100vh;
-  background: transparent;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 40px 24px;
+.not-found {
+  padding: var(--nav-height) 0 88px;
 }
 
-.nf-card {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 20px;
-  max-width: 560px;
-  width: 100%;
-  text-align: center;
+.not-found .cutting-mat {
+  padding-top: 24px;
 }
 
-/* ── Ribbon ──────────────────────────────────────────────────────────────── */
-
-.nf-ribbon-wrap {
-  width: 100%;
-  animation: nf-float 3.5s ease-in-out infinite;
+.not-found .container {
+  padding-top: 44px;
 }
 
-.nf-ribbon-svg {
-  width: 100%;
-  height: auto;
-  display: block;
-  filter: drop-shadow(0 8px 24px rgba(0, 0, 0, 0.35));
-}
-
-@keyframes nf-float {
-  0%, 100% { transform: translateY(0) rotate(-1deg); }
-  50%       { transform: translateY(-10px) rotate(1deg); }
-}
-
-/* ── Text ────────────────────────────────────────────────────────────────── */
-
-.nf-title {
-  font-size: 26px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  color: var(--text);
-  margin: 0;
-  line-height: 1.1;
-}
-
-.nf-subtitle {
-  font-size: 16px;
-  color: var(--muted);
-  margin: 0;
-  line-height: 1.6;
-}
-
-/* ── Button ──────────────────────────────────────────────────────────────── */
-
-.nf-btn {
-  height: 46px !important;
-  font-size: 16px !important;
-  font-weight: 700 !important;
-  padding: 0 32px !important;
-  background: var(--mat) !important;
-  border-color: var(--mat) !important;
-}
-
-.nf-btn:hover {
-  background: var(--mat-dark) !important;
-  border-color: var(--mat) !important;
-}
-
-@media (max-width: 480px) {
-  .nf-title {
-  font-weight: 800;
-  letter-spacing: -0.02em;
-    font-size: 20px;
-    line-height: 1.1;
-  }
+.not-found .main-btn {
+  margin-top: 26px;
 }

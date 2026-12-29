@@ -1,473 +1,180 @@
-.events-page {
-  min-height: 100vh;
-  background: transparent;
+/* ── School year as a tape ───────────────────────────────────────────────── */
+
+.year-tape {
+  margin-top: 34px;
+  overflow-x: clip;
 }
 
-/* ── Hero ─────────────────────────────────────────────────────────────────── */
-
-.events-hero {
-  background: transparent;
-  padding: calc(var(--nav-height) + 48px) 24px 40px;
+.year-tape__today {
+  position: relative;
+  left: clamp(54px, 100% * var(--at), 100% - 54px);
+  display: inline-block;
+  width: 108px;
+  padding: 7px 0 8px;
+  transform: translateX(-50%);
+  background: var(--text);
+  color: #ffffff;
+  font-weight: 700;
+  line-height: 1.2;
   text-align: center;
 }
 
-.events-hero__content {
-  max-width: 640px;
-  margin: 0 auto;
-}
-
-.events-hero__label {
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--mat);
-  margin-bottom: 16px;
-}
-
-.events-hero__title {
-  font-size: 52px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  color: var(--text);
-  margin: 0 0 16px;
-  line-height: 1.1;
-}
-
-.events-hero__subtitle {
-  font-size: 17px;
-  color: var(--muted);
-  line-height: 1.7;
-  margin: 0;
-}
-
-/* ── Timeline section ─────────────────────────────────────────────────────── */
-
-.timeline-section {
-  padding: 80px 24px 100px;
-}
-
-.timeline-container {
-  max-width: 860px;
-  margin: 0 auto;
+.year-tape__body {
   position: relative;
-}
-
-/* Vertical center line */
-.timeline-line {
-  position: absolute;
-  left: 50%;
-  top: 0;
-  bottom: 0;
-  width: 2px;
-  background: var(--line);
-  transform: translateX(-50%);
-  z-index: 0;
-}
-
-/* ── Dots ─────────────────────────────────────────────────────────────────── */
-
-.tl-dot {
-  position: absolute;
-  left: 50%;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  border: 3px solid var(--paper);
-  transform: translate(-50%, -50%);
-  z-index: 2;
-}
-
-.tl-dot--past     {
-  background: var(--muted);
-  box-shadow: 0 0 0 2px var(--muted);
-}
-.tl-dot--upcoming {
-  background: var(--mat);
-  box-shadow: 0 0 0 2px var(--mat);
-}
-.tl-dot--urgent   {
-  background: var(--tape);
-  box-shadow: 0 0 0 2px var(--tape);
-  animation: pulse-dot 1.5s ease-in-out infinite;
-}
-
-@keyframes pulse-dot {
-  0%, 100% { box-shadow: 0 0 0 2px var(--tape); }
-  50%       { box-shadow: 0 0 0 6px rgba(236, 212, 136, 0.35); }
-}
-
-/* ── Event cards ──────────────────────────────────────────────────────────── */
-
-.ev-card {
-  position: absolute;
-  width: calc(50% - 56px);
-  right: calc(50% + 28px);
-  background: var(--paper);
-  padding: 14px 18px;
-  box-shadow: var(--shadow-paper);
-  border-right: 4px solid transparent;
-  border-left: none;
-  cursor: default;
-  z-index: 1;
-  transition: box-shadow 0.2s;
-}
-
-/* Right-side card */
-.ev-card--right {
-  right: auto;
-  left: calc(50% + 28px);
-  border-right: none;
-  border-left: 4px solid transparent;
-}
-
-/* Open card covers surrounding elements */
-.ev-card--open {
-  z-index: 10;
-  box-shadow: var(--shadow-lift);
-}
-
-/* Status colors on the inner border — opacity only when NOT open */
-.ev-card--past:not(.ev-card--open)     {
-  opacity: 0.65;
-}
-.ev-card--past                          {
-  border-color: var(--line);
-}
-.ev-card--upcoming                      {
-  border-color: var(--mat);
-}
-.ev-card--urgent                        {
-  border-color: var(--tape);
-}
-
-/* ── Card header ──────────────────────────────────────────────────────────── */
-
-.ev-header {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  padding: 0;
-  border: none;
-  background: none;
-  font-family: inherit;
-  text-align: left;
-  cursor: inherit;
-}
-
-.ev-title {
-  font-size: 16px;
-  font-weight: 700;
-  color: var(--text);
-  margin: 0;
-  flex: 1;
-}
-
-/* Day label (Минуло / 11 днів / Завтра) inside the header */
-.ev-day-label {
-  font-size: 13px;
-  font-weight: 700;
-  white-space: nowrap;
-  padding: 3px 10px;
-  flex-shrink: 0;
-}
-
-.ev-day-label--past     {
-  background: transparent;
-  color: var(--muted);
-}
-.ev-day-label--upcoming {
-  background: var(--soft);
-  color: var(--mat);
-}
-.ev-day-label--urgent   {
-  background: var(--tape);
+  height: 76px;
   color: var(--tape-ink);
 }
 
-.ev-chevron {
-  font-size: 20px;
-  color: var(--line-strong);
-  transition: transform 0.25s, color 0.2s;
-  line-height: 1;
-  flex-shrink: 0;
+/* The metal tip is on the left, on the right the tape goes past the screen */
+.year-tape__body::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 -10px;
+  width: 100vw;
+  border-left: 10px solid #aeb5b0;
+  background: var(--tape);
+  box-shadow: 0 10px 16px -10px rgba(20, 35, 28, 0.55);
 }
 
-.ev-card:hover .ev-chevron {
-  color: var(--muted);
+.year-tape__month,
+.year-tape__event {
+  position: absolute;
+  left: calc(100% * var(--at));
 }
 
-.ev-chevron--open {
-  transform: rotate(90deg);
-  color: var(--text) !important;
+/* A long mark for the month and three short ones inside it */
+.year-tape__month {
+  top: 0;
+  width: 10%;
+  height: 100%;
+  background:
+    linear-gradient(currentColor, currentColor) 0 0 / 1.5px 30px no-repeat,
+    linear-gradient(90deg, currentColor 1.5px, transparent 1.5px) 0 0 / 25% 14px repeat-x;
 }
 
-/* ── Card body (expandable) ───────────────────────────────────────────────── */
-
-/* Date — large, centered, top of expanded body */
-.ev-body-date {
-  display: flex;
-  justify-content: center;
-  padding: 14px 0 4px;
-}
-
-.ev-date {
-  font-size: 14px;
+.year-tape__month span {
+  position: absolute;
+  bottom: 12px;
+  left: 8px;
+  font-size: 17px;
   font-weight: 700;
 }
 
-.ev-date--past     {
-  color: var(--muted);
-}
-.ev-date--upcoming {
-  color: var(--mat);
-}
-.ev-date--urgent   {
-  color: var(--text);
-}
-
-.ev-desc {
-  font-size: 15px;
-  color: var(--muted);
-  line-height: 1.6;
-  margin: 10px 0 14px;
+/* A clip on the edge of the tape */
+.year-tape__event {
+  bottom: -9px;
+  width: 14px;
+  height: 26px;
+  margin-left: -7px;
+  background: var(--mat);
+  box-shadow: 0 0 0 2px var(--tape);
 }
 
-/* ── Discount block ───────────────────────────────────────────────────────── */
+/* ── Events ──────────────────────────────────────────────────────────────── */
 
-.ev-discount {
-  background: var(--soft);
-  border: 1px solid var(--line-strong);
-  padding: 12px 14px;
-  margin-bottom: 14px;
+.event-list {
+  margin-top: 48px;
+  list-style: none;
 }
 
-.ev-discount__badge {
+.event {
+  display: grid;
+  grid-template-columns: 210px minmax(0, 1fr) auto;
+  gap: 32px;
+  align-items: start;
+  padding: 28px 0;
+  border-top: 1.5px solid var(--line);
+}
+
+.event__when strong {
+  display: block;
+  font-size: 21px;
+  line-height: 1.25;
+}
+
+.event__days {
   display: inline-block;
-  font-size: 13px;
-  font-weight: 700;
-  background: var(--soft);
-  color: var(--mat);
-  padding: 3px 10px;
-  margin-bottom: 6px;
-}
-
-.ev-discount__text {
-  font-size: 14px;
+  margin-top: 6px;
   color: var(--muted);
+}
+
+.event__days--soon {
+  padding: 2px 9px;
+  background: var(--tape);
+  color: var(--tape-ink);
+  font-weight: 600;
+}
+
+.event h2 {
+  margin-bottom: 6px;
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.event p {
+  max-width: 64ch;
+  font-size: 17px;
   line-height: 1.5;
-  margin: 0;
 }
 
-/* ── Actions ──────────────────────────────────────────────────────────────── */
-
-.ev-actions {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-  padding-bottom: 2px;
+.event .event__discount {
+  margin-top: 12px;
+  font-size: 16px;
 }
 
-.ev-btn-primary {
-  background: var(--mat) !important;
-  color: #ffffff !important;
-  border-color: var(--mat) !important;
-  font-weight: 700 !important;
-  font-size: 14px !important;
-  height: 36px !important;
-  padding: 0 18px !important;
+.event__discount strong {
+  display: block;
 }
 
-.ev-btn-primary:hover {
-  background: var(--mat-dark) !important;
-  border-color: var(--mat) !important;
-  transition: all 0.2s !important;
+.event--past {
+  color: var(--muted);
 }
 
-.ev-btn-secondary {
-  background: transparent !important;
-  color: var(--muted) !important;
-  border: 1.5px solid var(--line) !important;
-  font-weight: 600 !important;
-  font-size: 14px !important;
-  height: 36px !important;
-  padding: 0 18px !important;
-}
+@media (max-width: 760px) {
+  .year-tape {
+    margin-top: 22px;
+  }
 
-.ev-btn-secondary:hover {
-  border-color: var(--mat) !important;
-  color: var(--mat) !important;
-  transition: all 0.2s !important;
-}
+  .year-tape__month span {
+    bottom: 14px;
+    left: 4px;
+    width: 3ch;
+    overflow: hidden;
+    font-size: 14px;
+  }
 
-/* ── Today marker ─────────────────────────────────────────────────────────── */
+  .event-list {
+    margin-top: 32px;
+  }
 
-/*
-  Default: marker on RIGHT side of center line.
-  - left: 50% → container left edge at line
-  - flex: [arrow ◀] [label]
-  - Arrow border-right (◀) → tip is at left edge of arrow = at 50% = line ✓
-  - Arrow points LEFT toward the line ✓
-*/
-.today-marker {
-    position: absolute;
-    left: 50%;
-    transform: translateY(-50%);
-    display: flex;
-    align-items: center;
+  .event {
+    grid-template-columns: minmax(0, 1fr);
     gap: 10px;
-    z-index: 5;
-    width: max-content;
-    pointer-events: none;
+    padding: 20px 0;
   }
 
-/*
-  Left-side variant: marker on LEFT side of center line.
-  - right: 50% → container right edge at line
-  - flex-direction: row-reverse → visual order: [label] [arrow ▶]
-  - Arrow border-left (▶) → tip is at right edge of arrow = at 50% = line ✓
-  - Arrow points RIGHT toward the line ✓
-*/
-.today-marker--left {
-    left: auto;
-    right: 50%;
-    flex-direction: row-reverse;
-  }
-
-.today-marker__arrow {
-  width: 0;
-  height: 0;
-  flex-shrink: 0;
-  filter: drop-shadow(0 0 5px rgba(233, 30, 140, 0.45));
-  border-top: 8px solid transparent;
-  border-bottom: 8px solid transparent;
-  border-right: 13px solid var(--mat);
-}
-
-/* Left-side marker: arrow points right ▶ toward line */
-.today-marker--left .today-marker__arrow {
-  border-right: none;
-  border-left: 13px solid var(--mat);
-}
-
-.today-marker__label {
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--mat);
-  background: var(--soft);
-  border: 1.5px solid var(--line-strong);
-  padding: 4px 14px;
-  white-space: nowrap;
-}
-
-/* ── Responsive ───────────────────────────────────────────────────────────── */
-
-@media (max-width: 768px) {
-  .events-hero {
-    padding: calc(var(--nav-height) + 24px) var(--page-pad) 12px;
-  }
-
-  .events-hero__label,
-  .events-hero__title {
-    margin-bottom: 8px;
-  }
-
-  .events-hero__title {
-    font-size: 48px;
-  }
-
-  .events-hero__subtitle {
-    font-size: 16px;
-    line-height: 1.5;
-  }
-
-  /* The time line becomes a plain list: a tap opens a card and moves the rest down */
-  .timeline-section {
-    padding: 24px var(--page-pad) 48px;
-  }
-
-  .timeline-container {
+  .event__when {
     display: flex;
-    flex-direction: column;
+    align-items: baseline;
+    justify-content: space-between;
     gap: 12px;
-    height: auto !important;
   }
 
-  .timeline-line,
-  .tl-dot {
-    display: none;
+  .event__when strong {
+    font-size: 18px;
   }
 
-  .ev-card,
-  .ev-card--right {
-    position: relative;
-    top: auto !important;
-    right: auto;
-    left: auto;
+  .event h2 {
+    font-size: 22px;
+  }
+
+  .event p {
+    font-size: 16px;
+  }
+
+  .event .ant-btn {
     width: 100%;
-    padding: 0 16px;
-    border-right: none;
-    border-left: 4px solid transparent;
-  }
-
-  .ev-card--past {
-    border-left-color: var(--line-strong);
-  }
-
-  .ev-card--upcoming {
-    border-left-color: var(--mat);
-  }
-
-  .ev-card--urgent {
-    border-left-color: var(--tape);
-  }
-
-  .ev-header {
-    min-height: 56px;
-    cursor: pointer;
-  }
-
-  .ev-title {
-    font-size: 17px;
-  }
-
-  .ev-body-date {
-    justify-content: flex-start;
-    padding: 0;
-  }
-
-  .ev-desc {
-    margin: 4px 0 12px;
-  }
-
-  .ev-actions {
-    padding-bottom: 16px;
-  }
-
-  .ev-actions a {
-    flex: 1 1 auto;
-  }
-
-  .ev-actions .ant-btn {
-    width: 100%;
-    height: 44px !important;
-  }
-
-  .today-marker,
-  .today-marker--left {
-    position: static;
-    flex-direction: row;
-    width: auto;
-    transform: none;
-  }
-
-  .today-marker__arrow {
-    display: none;
-  }
-
-  .today-marker::after {
-    content: '';
-    flex: 1;
-    height: 2px;
-    background: var(--line-strong);
   }
 }

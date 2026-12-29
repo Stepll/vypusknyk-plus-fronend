@@ -3,12 +3,13 @@ import { Link, useNavigate } from 'react-router-dom'
 import { Button } from 'antd'
 import { observer } from 'mobx-react-lite'
 import ChangingRibbon, { LookPicker, useChangingLook } from '../../components/ui/ChangingRibbon'
-import CountUp from '../../components/ui/CountUp'
 import CuttingMat from '../../components/ui/CuttingMat'
 import MeasuringTape from '../../components/ui/MeasuringTape'
 import ProductPicture from '../../components/ui/ProductPicture'
 import QtyStepper from '../../components/ui/QtyStepper'
 import RibbonEditorPreview, { type RibbonEditorPreviewProps } from '../../components/ui/RibbonEditorPreview'
+import Stats from '../../components/ui/Stats'
+import Steps from '../../components/ui/Steps'
 import { getPageContent, pageContentPath } from '../../api/page-content'
 import { getProducts, productsPath } from '../../api/products'
 import type { PagedResponse, ProductResponse } from '../../api/types'
@@ -203,24 +204,12 @@ export default function Home() {
           ))}
         </ul>
         <p className="home-prices__links">
-          <Link to="/catalog">{hero.button1Text}</Link>
-          <Link to="/constructor">{hero.button2Text}</Link>
+          <Link to="/catalog" className="main-link">{hero.button1Text}</Link>
+          <Link to="/constructor" className="main-link">{hero.button2Text}</Link>
         </p>
       </section>
 
-      <section className="home-steps">
-        <div className="container">
-          <h2 className="page-title">{howItWorks.sectionTitle}</h2>
-          <ol>
-            {howItWorks.steps.map((item, i) => (
-              <li key={i}>
-                <h3>{item.title}</h3>
-                <p>{item.desc}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
+      <Steps title={howItWorks.sectionTitle} steps={howItWorks.steps} />
 
       <section className="home-gallery container">
         <h2 className="page-title">{gallery.sectionTitle}</h2>
@@ -251,14 +240,7 @@ export default function Home() {
             </blockquote>
           ))}
         </div>
-        <dl className="home-stats">
-          {stats.map(stat => (
-            <div key={stat.label}>
-              <dd><CountUp to={stat.value} suffix={stat.suffix} /></dd>
-              <dt>{stat.label}</dt>
-            </div>
-          ))}
-        </dl>
+        <Stats items={stats} />
       </section>
 
       <section className="home-banner mat">

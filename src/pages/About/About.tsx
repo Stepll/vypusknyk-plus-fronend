@@ -1,10 +1,10 @@
 import { useState, useEffect } from 'react'
 import { observer } from 'mobx-react-lite'
-import { motion } from 'framer-motion'
 import { Link } from 'react-router-dom'
 import { Button } from 'antd'
-import AnimatedSection from '../../components/ui/AnimatedSection'
-import CountUp from '../../components/ui/CountUp'
+import RibbonEditorPreview from '../../components/ui/RibbonEditorPreview'
+import Stats from '../../components/ui/Stats'
+import Steps from '../../components/ui/Steps'
 import { getPageContent, pageContentPath } from '../../api/page-content'
 import { initialData } from '../../ssr/initialData'
 import { useRootStore } from '../../stores/RootStore'
@@ -69,17 +69,6 @@ const DEFAULT: AboutContent = {
   },
 }
 
-// ─── FAQ item ─────────────────────────────────────────────────────────────────
-
-function FaqItem({ q, a }: { q: string; a: string }) {
-  return (
-    <div className="faq-item">
-      <p className="faq-item__q">{q}</p>
-      <p className="faq-item__a">{a}</p>
-    </div>
-  )
-}
-
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
 const About = observer(function About() {
@@ -92,172 +81,82 @@ const About = observer(function About() {
 
   const { hero, stats, whoWeAre, howWeWork, whyUs, faq, contacts } = cms
 
-  const phoneNumber = contacts.phoneHref.replace('tel:', '')
-
   return (
-    <div className="about-page">
+    <div className="page">
 
-      {/* ── Hero ── */}
-      <section className="about-hero">
-        <div className="about-hero__content">
-          <motion.p className="about-hero__label" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}>
-            {hero.label}
-          </motion.p>
-          <motion.h1 className="about-hero__title" initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35, delay: 0.08 }}>
-            {hero.title}
-          </motion.h1>
+      <div className="container">
+        <h1 className="page-title about-title">{hero.title}</h1>
+        <Stats items={stats} />
+      </div>
+
+      <section className="container about-who">
+        <div>
+          <h2 className="page-title">{whoWeAre.title}</h2>
+          <p>{whoWeAre.paragraph1}</p>
+          <p>{whoWeAre.paragraph2}</p>
+        </div>
+        <div className="about-who__picture mat">
+          {whoWeAre.photoUrl
+            ? <img src={whoWeAre.photoUrl} alt="Фото виробництва" loading="lazy" />
+            : <RibbonEditorPreview color="white" textColor="black" tight />}
         </div>
       </section>
 
-      {/* ── Stats ── */}
-      <section className="about-stats">
-        <div className="about-container">
-          <div className="about-stats__grid">
-            {stats.map((s, i) => (
-              <AnimatedSection key={s.label} delay={i * 0.12} direction="up">
-                <div className="about-stat">
-                  <div className="about-stat__value"><CountUp to={s.value} suffix={s.suffix} /></div>
-                  <div className="about-stat__label">{s.label}</div>
-                </div>
-              </AnimatedSection>
-            ))}
-          </div>
-        </div>
+      <Steps
+        title={howWeWork.title}
+        steps={howWeWork.steps.map(step => ({
+          title: step.title,
+          desc: [fillTerms(step.desc, settings), step.note].filter(Boolean).join(' '),
+        }))}
+      />
+
+      <section className="container about-section">
+        <h2 className="page-title">{whyUs.title}</h2>
+        <ul className="about-why">
+          {whyUs.items.map(item => (
+            <li key={item.title}>
+              <h3>{item.title}</h3>
+              <p>{fillTerms(item.desc, settings)}</p>
+            </li>
+          ))}
+        </ul>
       </section>
 
-      {/* ── Who we are ── */}
-      <section className="about-who">
-        <div className="about-container about-who__inner">
-          <AnimatedSection direction="left">
-            <div className="about-who__text">
-              <p className="section-label">{whoWeAre.sectionLabel}</p>
-              <h2 className="about-section-title">{whoWeAre.title}</h2>
-              <p className="about-who__desc">{whoWeAre.paragraph1}</p>
-              <p className="about-who__desc">{whoWeAre.paragraph2}</p>
-            </div>
-          </AnimatedSection>
-          <AnimatedSection direction="right">
-            <div className="about-who__photo-wrap">
-              {whoWeAre.photoUrl ? (
-                <img src={whoWeAre.photoUrl} alt="Фото виробництва" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: 12 }} />
-              ) : (
-                <div className="about-who__photo-placeholder">
-                  <span className="about-who__photo-hint">Фото виробництва</span>
-                </div>
-              )}
-            </div>
-          </AnimatedSection>
+      <section className="container about-section about-faq">
+        <div>
+          <h2 className="page-title">{faq.title}</h2>
+          <Link to="/faq" className="main-link">Усі питання та відповіді</Link>
         </div>
+        <ul>
+          {faq.items.map(item => (
+            <li key={item.q}>
+              <h3>{item.q}</h3>
+              <p>{fillTerms(item.a, settings)}</p>
+            </li>
+          ))}
+        </ul>
       </section>
 
-      {/* ── How we work ── */}
-      <section className="about-steps">
-        <div className="about-container">
-          <AnimatedSection className="text-center">
-            <p className="section-label">{howWeWork.sectionLabel}</p>
-            <h2 className="about-section-title about-section-title--center">{howWeWork.title}</h2>
-          </AnimatedSection>
-
-          <div className="about-steps__grid">
-            {howWeWork.steps.map((step, i) => (
-              <AnimatedSection key={step.num} delay={i * 0.12} direction="up">
-                <div className="about-step">
-                  <div className="about-step__num">{step.num}</div>
-                  <h3 className="about-step__title">{step.title}</h3>
-                  <p className="about-step__desc">{fillTerms(step.desc, settings)}</p>
-                  {step.note && <p className="about-step__note">{step.note}</p>}
-                </div>
-              </AnimatedSection>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ── Why us ── */}
-      <section className="about-why">
-        <div className="about-container">
-          <AnimatedSection className="text-center">
-            <p className="section-label">{whyUs.sectionLabel}</p>
-            <h2 className="about-section-title about-section-title--center">{whyUs.title}</h2>
-          </AnimatedSection>
-
-          <div className="about-why__grid">
-            {whyUs.items.map((item, i) => (
-              <AnimatedSection key={item.title} delay={i * 0.1} direction="up">
-                <div className="about-why-card">
-                  <h3 className="about-why-card__title">{item.title}</h3>
-                  <p className="about-why-card__desc">{fillTerms(item.desc, settings)}</p>
-                </div>
-              </AnimatedSection>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ── FAQ ── */}
-      <section className="about-faq">
-        <div className="about-container about-faq__inner">
-          <AnimatedSection direction="left">
-            <p className="section-label">{faq.sectionLabel}</p>
-            <h2 className="about-section-title">{faq.title}</h2>
-            <Link to="/faq">Усі питання та відповіді</Link>
-          </AnimatedSection>
-          <div className="about-faq__list">
-            {faq.items.map((item, i) => (
-              <AnimatedSection key={i} delay={i * 0.1} direction="up">
-                <FaqItem q={item.q} a={fillTerms(item.a, settings)} />
-              </AnimatedSection>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ── Contacts ── */}
-      <section className="about-contacts">
-        <div className="about-container">
-          <AnimatedSection className="text-center">
-            <p className="section-label">Зв'язок</p>
-            <h2 className="about-section-title about-section-title--center">Контакти</h2>
-          </AnimatedSection>
-
-          <div className="about-contacts__grid">
-            <AnimatedSection delay={0} direction="up">
-              <div className="about-contact-card">
-                <p className="about-contact-card__label">Телефон</p>
-                <a href={contacts.phoneHref} className="about-contact-card__value">{contacts.phone}</a>
-                <div className="about-contact-card__messengers">
-                  <a href={`viber://chat?number=${phoneNumber}`} className="about-contact-card__msg-btn">Viber</a>
-                  <a href={`https://t.me/${phoneNumber}`} className="about-contact-card__msg-btn">Telegram</a>
-                </div>
-              </div>
-            </AnimatedSection>
-
-            <AnimatedSection delay={0.1} direction="up">
-              <div className="about-contact-card">
-                <p className="about-contact-card__label">Email</p>
-                <a href={`mailto:${contacts.email}`} className="about-contact-card__value">{contacts.email}</a>
-                <p className="about-contact-card__hours">{contacts.businessHours}</p>
-              </div>
-            </AnimatedSection>
-
-            <AnimatedSection delay={0.2} direction="up">
-              <div className="about-contact-card">
-                <p className="about-contact-card__label">Instagram</p>
-                <a href={contacts.instagramHref} target="_blank" rel="noopener noreferrer" className="about-contact-card__value">
-                  {contacts.instagramHandle}
-                </a>
-                <p className="about-contact-card__hours">Працюємо лише онлайн</p>
-              </div>
-            </AnimatedSection>
-          </div>
-
-          <AnimatedSection className="text-center" delay={0.3} direction="up">
-            <div className="about-contacts__cta">
-              <Link to="/catalog"><Button className="about-cta-btn">Переглянути каталог</Button></Link>
-              <Link to="/constructor"><Button className="about-cta-btn-secondary">Конструктор стрічок</Button></Link>
-            </div>
-          </AnimatedSection>
-        </div>
+      <section className="container about-section">
+        <h2 className="page-title">Контакти</h2>
+        <ul className="about-contacts">
+          <li>
+            <a href={contacts.phoneHref}>{contacts.phone}</a>
+            <p>{contacts.businessHours}</p>
+          </li>
+          <li>
+            <a href={`mailto:${contacts.email}`}>{contacts.email}</a>
+            <p>Працюємо лише онлайн</p>
+          </li>
+          <li>
+            <a href={contacts.instagramHref} target="_blank" rel="noopener noreferrer">{contacts.instagramHandle}</a>
+            <p>Instagram</p>
+          </li>
+        </ul>
+        <p className="about-buttons">
+          <Link to="/catalog"><Button type="primary" className="main-btn">Переглянути каталог</Button></Link>
+          <Link to="/constructor"><Button className="main-btn">Відкрити конструктор</Button></Link>
+        </p>
       </section>
 
     </div>

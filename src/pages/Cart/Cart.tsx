@@ -1,41 +1,59 @@
 import { useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Button } from 'antd'
-import PeakSeasonBanner from '../../components/ui/PeakSeasonBanner'
 import { observer } from 'mobx-react-lite'
-import { useRootStore } from '../../stores/RootStore'
-import { cartItemTotal, CartItem } from '../../stores/CartStore'
 import PriceBreakdown from '../../components/cart/PriceBreakdown'
-import { COLOR_LABELS, MATERIAL_LABELS, PRINT_LABELS } from '../../constants/ribbonLabels'
+import Breadcrumbs from '../../components/ui/Breadcrumbs'
+import DesignRibbon from '../../components/ui/DesignRibbon'
+import PeakSeasonBanner from '../../components/ui/PeakSeasonBanner'
+import { ProductRibbon } from '../../components/ui/ProductCards'
+import ProductPicture from '../../components/ui/ProductPicture'
+import QtyStepper from '../../components/ui/QtyStepper'
+import { cartItemTotal, type CartItem } from '../../stores/CartStore'
+import { useRootStore } from '../../stores/RootStore'
+import type { RibbonColor } from '../../types/product'
+import { itemFacts } from '../../utils/itemFacts'
+import { splitNames, type NamesData } from '../../utils/names'
+import { freeDeliveryFrom, isDeliveryFree } from '../../utils/shopTerms'
 import './Cart.css'
 
-function NamesDetails({ item }: { item: CartItem }) {
-  if (!item.namesData) return null
-  const { school, groups } = item.namesData
-  const hasContent = school.trim() !== '' || groups.some(g => g.names.trim() !== '')
-  if (!hasContent) return null
+/** The thing as it will be made. A ribbon lies on the mat along the whole card */
+function Picture({ item }: { item: CartItem }) {
+  const { ribbonCustomization: design, namesData } = item
+  const text = {
+    names: namesData?.groups.flatMap(g => splitNames(g.names)),
+    className: namesData?.groups[0]?.className || undefined,
+  }
+  const color = item.productColor as RibbonColor | undefined
+
+  if (design) return <div className="cart-item__mat mat"><DesignRibbon design={design} {...text} whole /></div>
+  if (item.productCategory === 'Стрічки') {
+    return (
+      <div className="cart-item__mat mat">
+        <ProductRibbon product={{ name: item.productName, color }} school={namesData?.school || undefined} {...text} />
+      </div>
+    )
+  }
+  return (
+    <div className="cart-item__picture">
+      <ProductPicture product={{ name: item.productName, categoryName: item.productCategory, color }} />
+    </div>
+  )
+}
+
+function Names({ data }: { data: NamesData }) {
+  const groups = data.groups.filter(g => splitNames(g.names).length > 0)
+  if (!data.school.trim() && groups.length === 0) return null
 
   return (
     <div className="cart-item__names">
-      {school.trim() !== '' && (
-        <p className="cart-item__names-school">{school}</p>
-      )}
-      {groups.map((g, i) => {
-        const lines = g.names.split('\n').filter(l => l.trim() !== '')
-        if (lines.length === 0) return null
-        return (
-          <div key={i} className="cart-item__names-group">
-            {g.className.trim() !== '' && (
-              <span className="cart-item__names-class">{g.className}</span>
-            )}
-            <ul className="cart-item__names-list">
-              {lines.map((name, j) => (
-                <li key={j}>{name}</li>
-              ))}
-            </ul>
-          </div>
-        )
-      })}
+      {data.school.trim() && <p>{data.school}</p>}
+      {groups.map((g, i) => (
+        <p key={i}>
+          {g.className.trim() && <strong>{g.className}: </strong>}
+          {splitNames(g.names).join(', ')}
+        </p>
+      ))}
     </div>
   )
 }
@@ -48,240 +66,80 @@ const Cart = observer(function Cart() {
     cart.refreshPrices().then(messages => messages.forEach(m => toast.show(m)))
   }, [cart, toast])
 
+  const heading = (
+    <>
+      <Breadcrumbs path={[{ label: 'Головна', to: '/' }]} current="Кошик" />
+      <h1 className="page-title page-title--large">{cart.items.length > 0 ? 'Кошик' : 'Кошик порожній'}</h1>
+    </>
+  )
+
   if (cart.items.length === 0) {
     return (
-      <div className="cart-page">
-        <div className="cart-top-band">
-          <div className="cart-page__container">
-            <nav className="cart-breadcrumbs">
-              <Link to="/" className="cart-breadcrumbs__link">Головна</Link>
-              <span className="cart-breadcrumbs__sep">/</span>
-              <span className="cart-breadcrumbs__current">Кошик</span>
-            </nav>
-          </div>
-        </div>
-        <div className="cart-page__container">
-          <div className="cart-empty">
-            <div className="cart-empty__illustration">
-              <svg viewBox="0 0 240 220" fill="none" xmlns="http://www.w3.org/2000/svg">
-                {/* Bag body */}
-                <rect x="40" y="80" width="160" height="110" rx="18" fill="#e9f0fa" />
-                <rect x="40" y="80" width="160" height="110" rx="18" stroke="#cfdcee" strokeWidth="2" />
-                {/* Bag handle */}
-                <path d="M85 80 C85 50 155 50 155 80" stroke="#a9bddb" strokeWidth="6" strokeLinecap="round" fill="none" />
-                {/* Ribbon on bag */}
-                <rect x="100" y="118" width="40" height="12" rx="4" fill="#e9f0fa" />
-                <rect x="116" y="108" width="8" height="32" rx="4" fill="#e9f0fa" />
-                {/* Little star decorations */}
-                <path d="M30 55 L32 49 L34 55 L40 55 L35 59 L37 65 L32 61 L27 65 L29 59 L24 55 Z" fill="#cfdcee" />
-                <path d="M195 42 L196.5 38 L198 42 L202 42 L199 44.5 L200 48.5 L196.5 46 L193 48.5 L194 44.5 L191 42 Z" fill="#e9f0fa" />
-                <circle cx="208" cy="72" r="5" fill="#cfdcee" opacity="0.7" />
-                <circle cx="28" cy="100" r="4" fill="#e9f0fa" opacity="0.6" />
-                {/* Dashed lines suggesting empty */}
-                <line x1="72" y1="130" x2="100" y2="130" stroke="#cfdcee" strokeWidth="2.5" strokeLinecap="round" strokeDasharray="6 5" />
-                <line x1="140" y1="130" x2="168" y2="130" stroke="#cfdcee" strokeWidth="2.5" strokeLinecap="round" strokeDasharray="6 5" />
-                <line x1="72" y1="152" x2="168" y2="152" stroke="#cfdcee" strokeWidth="2.5" strokeLinecap="round" strokeDasharray="6 5" />
-                <line x1="90" y1="170" x2="150" y2="170" stroke="#cfdcee" strokeWidth="2" strokeLinecap="round" strokeDasharray="6 5" />
-              </svg>
-            </div>
-            <h2 className="cart-empty__title">Кошик порожній</h2>
-            <p className="cart-empty__text">Додайте товари зі каталогу, щоб оформити замовлення</p>
-            <Link to="/catalog">
-              <Button type="primary" className="cart-empty__btn">Перейти до каталогу</Button>
-            </Link>
-          </div>
-        </div>
+      <div className="page container">
+        {heading}
+        <p className="page-lead">Оберіть стрічку в каталозі або створіть свою в конструкторі.</p>
+        <p className="cart-empty">
+          <Link to="/catalog"><Button type="primary" className="main-btn">Перейти до каталогу</Button></Link>
+          <Link to="/constructor/ribbon"><Button className="main-btn">Відкрити конструктор</Button></Link>
+        </p>
       </div>
     )
   }
 
+  const total = cart.totalPrice
+  const minAmount = settings.getNumber('min_order_amount', 0)
+  const belowMin = minAmount > 0 && total < minAmount
+  const freeFrom = freeDeliveryFrom(settings)
+
   return (
-    <div className="cart-page">
-      <div className="cart-top-band">
-        <div className="cart-page__container">
-          <nav className="cart-breadcrumbs">
-            <Link to="/" className="cart-breadcrumbs__link">Головна</Link>
-            <span className="cart-breadcrumbs__sep">/</span>
-            <span className="cart-breadcrumbs__current">Кошик</span>
-          </nav>
-        </div>
-      </div>
-
+    <div className="page">
       <PeakSeasonBanner />
-      <div className="cart-page__container">
+      <div className="container">
+        {heading}
+
         <div className="cart-layout">
-
-          {/* Items */}
-          <div className="cart-items">
-            <h1 className="cart-title">
-              Кошик
-              <span className="cart-title__count">{cart.totalQty} шт</span>
-            </h1>
-
+          <ul className="cart-items">
             {cart.items.map(item => (
-              <div key={item.id} className="cart-item">
-                <div className="cart-item__color-bar" />
-
-                <div className="cart-item__body">
-                  <div className="cart-item__header">
-                    <div>
-                      <h3 className="cart-item__name">{item.productName}</h3>
-                      <PriceBreakdown item={item} className="cart-item__breakdown" />
-                    </div>
-                    <button
-                      className="cart-item__remove"
-                      onClick={() => cart.removeItem(item.id)}
-                      aria-label="Видалити"
-                    >
-                      ×
-                    </button>
-                  </div>
-
-                  {item.badgeCustomization && (
-                    <div className="cart-item__ribbon-params">
-                      <div className="cart-item__ribbon-params-row">
-                        <span className="cart-item__ribbon-params-label">Розмір:</span>
-                        <span>{item.badgeCustomization.sizeLabel}</span>
-                      </div>
-                      {item.badgeCustomization.topText && (
-                        <div className="cart-item__ribbon-params-row">
-                          <span className="cart-item__ribbon-params-label">Зверху:</span>
-                          <span>{item.badgeCustomization.topText}</span>
+              <li key={item.id} className="cart-item">
+                <Picture item={item} />
+                <div className="cart-item__text">
+                  <h2>{item.productName}</h2>
+                  <PriceBreakdown item={item} className="cart-item__price" />
+                  {itemFacts(item).length > 0 && (
+                    <dl className="cart-item__facts">
+                      {itemFacts(item).map(([label, value]) => (
+                        <div key={label}>
+                          <dt>{label}:</dt>
+                          <dd>{value}</dd>
                         </div>
-                      )}
-                      {item.badgeCustomization.bottomText && (
-                        <div className="cart-item__ribbon-params-row">
-                          <span className="cart-item__ribbon-params-label">Знизу:</span>
-                          <span>{item.badgeCustomization.bottomText}</span>
-                        </div>
-                      )}
-                      {item.badgeCustomization.comment && (
-                        <div className="cart-item__ribbon-params-row">
-                          <span className="cart-item__ribbon-params-label">Коментар:</span>
-                          <span>{item.badgeCustomization.comment}</span>
-                        </div>
-                      )}
-                    </div>
+                      ))}
+                    </dl>
                   )}
-
-                  {item.ribbonCustomization && (
-                    <div className="cart-item__ribbon-params">
-                      <div className="cart-item__ribbon-params-row">
-                        <span className="cart-item__ribbon-params-label">Колір:</span>
-                        <span>{COLOR_LABELS[item.ribbonCustomization.color] ?? item.ribbonCustomization.color}</span>
-                      </div>
-                      <div className="cart-item__ribbon-params-row">
-                        <span className="cart-item__ribbon-params-label">Матеріал:</span>
-                        <span>{MATERIAL_LABELS[item.ribbonCustomization.material] ?? item.ribbonCustomization.material}</span>
-                      </div>
-                      <div className="cart-item__ribbon-params-row">
-                        <span className="cart-item__ribbon-params-label">Напис:</span>
-                        <span>{PRINT_LABELS[item.ribbonCustomization.printType] ?? item.ribbonCustomization.printType}</span>
-                      </div>
-                      <div className="cart-item__ribbon-params-row">
-                        <span className="cart-item__ribbon-params-label">Текст:</span>
-                        <span>{item.ribbonCustomization.mainText}</span>
-                      </div>
-                      {item.ribbonCustomization.school && (
-                        <div className="cart-item__ribbon-params-row">
-                          <span className="cart-item__ribbon-params-label">Школа:</span>
-                          <span>{item.ribbonCustomization.school}</span>
-                        </div>
-                      )}
-                      {item.ribbonCustomization.comment && (
-                        <div className="cart-item__ribbon-params-row">
-                          <span className="cart-item__ribbon-params-label">Коментар:</span>
-                          <span>{item.ribbonCustomization.comment}</span>
-                        </div>
-                      )}
-                    </div>
-                  )}
-
-                  <NamesDetails item={item} />
-
-                  <div className="cart-item__footer">
-                    <div className="cart-item__qty">
-                      <button
-                        className="cart-item__qty-btn"
-                        aria-label="Менше"
-                        onClick={() => cart.updateQty(item.id, item.qty - 1)}
-                        disabled={item.qty <= 1}
-                      >
-                        −
-                      </button>
-                      <span className="cart-item__qty-val">{item.qty}</span>
-                      <button
-                        className="cart-item__qty-btn"
-                        aria-label="Більше"
-                        onClick={() => cart.updateQty(item.id, item.qty + 1)}
-                      >
-                        +
-                      </button>
-                    </div>
-                    <span className="cart-item__total">{cartItemTotal(item)} грн</span>
-                  </div>
+                  {item.namesData && <Names data={item.namesData} />}
                 </div>
-              </div>
+                <div className="cart-item__side">
+                  <p className="cart-item__total">{cartItemTotal(item)} грн</p>
+                  <QtyStepper value={item.qty} onChange={qty => cart.updateQty(item.id, qty)} />
+                  <button type="button" className="cart-item__remove" onClick={() => cart.removeItem(item.id)}>Видалити</button>
+                </div>
+              </li>
             ))}
-          </div>
+          </ul>
 
-          {/* Summary */}
-          <div className="cart-summary">
-            <h2 className="cart-summary__title">Разом</h2>
-
-            <div className="cart-summary__rows">
-              {cart.items.map(item => (
-                <div key={item.id} className="cart-summary__item">
-                  <div className="cart-summary__row">
-                    <span className="cart-summary__row-name">{item.productName}</span>
-                    <span className="cart-summary__row-price">{cartItemTotal(item)} грн</span>
-                  </div>
-                  <PriceBreakdown item={item} className="cart-summary__row-qty" />
-                  {item.ribbonCustomization && (
-                    <div className="cart-summary__ribbon-params">
-                      <span>{COLOR_LABELS[item.ribbonCustomization.color] ?? item.ribbonCustomization.color}</span>
-                      <span>{MATERIAL_LABELS[item.ribbonCustomization.material] ?? item.ribbonCustomization.material}</span>
-                      <span>{PRINT_LABELS[item.ribbonCustomization.printType] ?? item.ribbonCustomization.printType}</span>
-                    </div>
-                  )}
-                </div>
-              ))}
-            </div>
-
-            <div className="cart-summary__divider" />
-
-            <div className="cart-summary__total">
-              <span>До сплати</span>
-              <span className="cart-summary__total-value">{cart.totalPrice} грн</span>
-            </div>
-
-            {(() => {
-              const minAmount = settings.getNumber('min_order_amount', 0)
-              const belowMin = minAmount > 0 && cart.totalPrice < minAmount
-              return (
-                <>
-                  <Button
-                    type="primary"
-                    className="cart-summary__order-btn"
-                    onClick={() => navigate('/checkout')}
-                    disabled={belowMin}
-                  >
-                    Оформити замовлення
-                  </Button>
-                  {belowMin && (
-                    <p style={{ margin: '8px 0 0', fontSize: 13, color: 'var(--error)', textAlign: 'center' }}>
-                      Мінімальна сума замовлення — {minAmount} грн
-                    </p>
-                  )}
-                </>
-              )
-            })()}
-
-            <Link to="/catalog" className="cart-summary__continue">
-              Продовжити покупки
-            </Link>
-          </div>
-
+          <aside className="cart-summary paper">
+            <h2>Разом</h2>
+            <p className="cart-summary__sum">{total} грн</p>
+            <p>
+              {isDeliveryFree(total, settings)
+                ? 'Доставка безкоштовна.'
+                : `Доставка за тарифами пошти.${freeFrom > 0 ? ` До безкоштовної не вистачає ${freeFrom - total} грн.` : ''}`}
+            </p>
+            <Button type="primary" block className="main-btn" onClick={() => navigate('/checkout')} disabled={belowMin}>
+              Оформити замовлення
+            </Button>
+            {belowMin && <p className="cart-summary__min">Мінімальна сума замовлення {minAmount} грн</p>}
+            <Link to="/catalog" className="main-link">Продовжити покупки</Link>
+          </aside>
         </div>
       </div>
     </div>

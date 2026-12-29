@@ -1,0 +1,41 @@
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 32px 40px;
+  margin-top: 60px;
+  padding-top: 34px;
+  border-top: 1.5px solid var(--line);
+}
+
+.stats > div {
+  display: flex;
+  flex-direction: column;
+}
+
+.stats dd {
+  font-size: 46px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.stats dt {
+  margin-top: 4px;
+}
+
+@media (max-width: 760px) {
+  .stats {
+    gap: 14px;
+    margin-top: 36px;
+    padding-top: 22px;
+  }
+
+  .stats dd {
+    font-size: clamp(25px, 7.6vw, 46px);
+  }
+
+  .stats dt {
+    font-size: 14px;
+    line-height: 1.3;
+  }
+}

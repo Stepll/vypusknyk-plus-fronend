@@ -7,6 +7,7 @@ import { Product } from '../../types/product'
 import { getProduct, getProducts, productPath, productsPath } from '../../api/products'
 import type { PagedResponse, ProductResponse } from '../../api/types'
 import { initialData } from '../../ssr/initialData'
+import Breadcrumbs from '../../components/ui/Breadcrumbs'
 import BuyBar from '../../components/ui/BuyBar'
 import CuttingMat from '../../components/ui/CuttingMat'
 import MeasuringTape from '../../components/ui/MeasuringTape'
@@ -167,13 +168,7 @@ const ProductPage = observer(function ProductPage() {
 
   const heading = (
     <>
-      <nav className="product-path" aria-label="Шлях">
-        <Link to="/">Головна</Link>
-        <span aria-hidden="true">/</span>
-        <Link to="/catalog">Каталог</Link>
-        <span aria-hidden="true">/</span>
-        <span>{product.name}</span>
-      </nav>
+      <Breadcrumbs path={[{ label: 'Головна', to: '/' }, { label: 'Каталог', to: '/catalog' }]} current={product.name} />
       <h1 className="page-title">{product.name}</h1>
       <ProductBadges product={product} />
     </>

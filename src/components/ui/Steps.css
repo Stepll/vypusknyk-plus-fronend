@@ -1,0 +1,37 @@
+.steps {
+  margin-top: 84px;
+  padding: 64px 0 68px;
+  background: var(--soft);
+}
+
+.steps ol {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 32px;
+  margin-top: 28px;
+  list-style: none;
+}
+
+.steps h3 {
+  margin-bottom: 6px;
+  color: var(--mat);
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.steps li p {
+  line-height: 1.5;
+}
+
+@media (max-width: 760px) {
+  .steps {
+    margin-top: 48px;
+    padding: 44px 0;
+  }
+
+  .steps ol {
+    gap: 18px 28px;
+    margin-top: 18px;
+  }
+}

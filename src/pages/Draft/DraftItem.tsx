@@ -1,52 +1,22 @@
-import RibbonEditorPreview from '../../components/ui/RibbonEditorPreview'
+import DesignRibbon from '../../components/ui/DesignRibbon'
 import type { OrderItemPayload } from '../../api/orders'
-import type { RibbonEmblemResponse, RibbonFontResponse } from '../../api/types'
-import type { RibbonState } from '../../constants/ribbonRules'
-import { COLOR_LABELS, MATERIAL_LABELS, PRINT_LABELS } from '../../constants/ribbonLabels'
+import { itemFacts } from '../../utils/itemFacts'
 import { itemNamesCount, lineTotal, nameGroups, repeatedNames } from '../../utils/draft'
 import { splitNames, type ClassGroup } from '../../utils/names'
 import { plural } from '../../utils/plural'
 
-interface Props {
-  item: OrderItemPayload
-  fonts: RibbonFontResponse[]
-  emblems: RibbonEmblemResponse[]
-}
-
 /** One thing of the order as it will be made: how it looks and every name */
-export default function DraftItem({ item, fonts, emblems }: Props) {
+export default function DraftItem({ item }: { item: OrderItemPayload }) {
   const ribbon = item.ribbonCustomization
-  const { badgeCustomization: badge, certificateCustomization: certificate } = item
   const groups = nameGroups(item)
   const count = itemNamesCount(item)
   const repeated = repeatedNames(groups)
   const school = ribbon?.school || item.namesData?.school
 
-  const design = ribbon
-    ? [['Напис', ribbon.mainText], ['Колір', COLOR_LABELS[ribbon.color] ?? ribbon.color],
-       ['Матеріал', MATERIAL_LABELS[ribbon.material] ?? ribbon.material], ['Друк', PRINT_LABELS[ribbon.printType] ?? ribbon.printType],
-       ['Побажання', ribbon.comment]]
-    : badge
-      ? [['Розмір', badge.sizeLabel], ['Напис зверху', badge.topText], ['Напис знизу', badge.bottomText], ['Побажання', badge.comment]]
-      : certificate
-        ? [['Шаблон', certificate.templateName], ['Папір', certificate.paperTypeName], ['Заголовок', certificate.title], ['Текст', certificate.bodyText],
-           ['Організація', certificate.organization], ['Рік', certificate.year],
-           ['Підпис', [certificate.signerTitle, certificate.signerName].filter(Boolean).join(' ')],
-           ['Другий підпис', [certificate.signer2Title, certificate.signer2Name].filter(Boolean).join(' ')],
-           ['Додатковий текст', certificate.additionalText], ['Побажання', certificate.comment]]
-        : []
-
-  const facts = [['Навчальний заклад', school], ...design].filter(([, value]) => value?.trim())
+  const facts = [...(school?.trim() ? [['Навчальний заклад', school]] : []), ...itemFacts(item)]
 
   const preview = (group?: ClassGroup) => ribbon && (
-    <RibbonEditorPreview
-      {...ribbon as unknown as RibbonState}
-      className={group?.className}
-      names={group && splitNames(group.names)}
-      fontFamily={fonts.find(f => f.slug === ribbon.font)?.fontFamily}
-      emblems={emblems}
-      tight
-    />
+    <DesignRibbon design={ribbon} className={group?.className} names={group && splitNames(group.names)} whole />
   )
 
   return (

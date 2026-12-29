@@ -2,22 +2,6 @@
   padding: var(--nav-height) 0 88px;
 }
 
-.product-path {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-bottom: 10px;
-  font-size: 15px;
-}
-
-.product-path a {
-  color: inherit;
-}
-
-.product-path a:hover {
-  text-decoration: underline;
-}
-
 .product-page .product-badges {
   margin-top: 14px;
 }
@@ -25,7 +9,7 @@
 /* ── Ribbon to scale on the mat ──────────────────────────────────────────── */
 
 .product-head {
-  padding: 26px 0 16px;
+  padding: 22px 0 16px;
   background: var(--mat);
   color: var(--mat-text);
 }
@@ -176,13 +160,7 @@
   }
 
   .product-head {
-    padding: 14px 0 12px;
-  }
-
-  /* The name stands right below as the title */
-  .product-path span:last-child,
-  .product-path span:nth-last-child(2) {
-    display: none;
+    padding: 10px 0 12px;
   }
 
   .product-top {

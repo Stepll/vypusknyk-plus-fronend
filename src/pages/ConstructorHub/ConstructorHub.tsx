@@ -1,7 +1,9 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { Button } from 'antd'
+import Breadcrumbs from '../../components/ui/Breadcrumbs'
 import PeakSeasonBanner from '../../components/ui/PeakSeasonBanner'
+import { BadgeDrawing, CertificateDrawing } from '../../components/ui/ProductPicture'
 import RibbonEditorPreview from '../../components/ui/RibbonEditorPreview'
 import { getPageContent, pageContentPath } from '../../api/page-content'
 import { initialData } from '../../ssr/initialData'
@@ -21,53 +23,16 @@ const DEFAULT: ConstructorsContent = {
   cert: { title: 'Грамота', desc: 'Оберіть шаблон, введіть назву нагороди та дані — отримайте готовий макет для друку.' },
 }
 
-function RibbonIllustration() {
+function HubItem({ title, desc, to, children }: { title: string; desc: string; to: string; children: ReactNode }) {
   return (
-    <div className="hub-card__ribbon-preview">
-      <RibbonEditorPreview color="red" names={['Марія Іваненко']} className="11-А" school="Ліцей №42" tight />
-    </div>
-  )
-}
-
-
-function BadgeIllustration() {
-  return (
-    <div className="hub-card__illustration hub-card__illustration--badge">
-      <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <circle cx="60" cy="60" r="50" fill="#cfdcee" />
-        <circle cx="60" cy="60" r="50" fill="none" stroke="#1f3a93" strokeWidth="3" strokeDasharray="8 5" />
-        <circle cx="60" cy="60" r="36" fill="#ffffff" />
-        {/* Person silhouette */}
-        <circle cx="60" cy="50" r="11" fill="#1f3a93" opacity="0.7" />
-        <path d="M38 82 Q38 66 60 66 Q82 66 82 82" fill="#1f3a93" opacity="0.7" />
-        {/* Top arc text dots */}
-        <circle cx="27" cy="45" r="2.5" fill="#1f3a93" opacity="0.4" />
-        <circle cx="33" cy="31" r="2.5" fill="#1f3a93" opacity="0.4" />
-        <circle cx="45" cy="21" r="2.5" fill="#1f3a93" opacity="0.4" />
-        <circle cx="60" cy="17" r="2.5" fill="#1f3a93" opacity="0.55" />
-        <circle cx="75" cy="21" r="2.5" fill="#1f3a93" opacity="0.4" />
-        <circle cx="87" cy="31" r="2.5" fill="#1f3a93" opacity="0.4" />
-        <circle cx="93" cy="45" r="2.5" fill="#1f3a93" opacity="0.4" />
-      </svg>
-    </div>
-  )
-}
-
-function CertIllustration() {
-  return (
-    <div className="hub-card__illustration hub-card__illustration--cert">
-      <svg viewBox="0 0 100 130" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <rect x="8" y="8" width="84" height="114" rx="6" fill="#ffffff" stroke="#a9bddb" strokeWidth="2" />
-        <rect x="16" y="20" width="68" height="6" rx="3" fill="#cfdcee" />
-        <rect x="24" y="34" width="52" height="4" rx="2" fill="#cfdcee" />
-        <rect x="28" y="44" width="44" height="4" rx="2" fill="#cfdcee" />
-        <rect x="20" y="58" width="60" height="3" rx="1.5" fill="#a9bddb" />
-        <rect x="20" y="66" width="60" height="3" rx="1.5" fill="#a9bddb" />
-        <rect x="20" y="74" width="40" height="3" rx="1.5" fill="#a9bddb" />
-        <circle cx="50" cy="98" r="10" fill="#cfdcee" />
-        <path d="M44 98 L48 102 L56 94" stroke="#1f3a93" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-    </div>
+    <li className="hub-item">
+      <div className="hub-item__mat mat">{children}</div>
+      <div className="hub-item__text">
+        <h2>{title}</h2>
+        <p>{desc}</p>
+        <Link to={to}><Button type="primary" className="main-btn">Відкрити конструктор</Button></Link>
+      </div>
+    </li>
   )
 }
 
@@ -79,72 +44,30 @@ export default function ConstructorHub() {
   }, [])
 
   return (
-    <div className="hub-page">
-      <div className="hub-top-band">
-        <div className="hub-container">
-          <nav className="hub-breadcrumbs">
-            <Link to="/" className="hub-breadcrumbs__link">Головна</Link>
-            <span className="hub-breadcrumbs__sep">/</span>
-            <span className="hub-breadcrumbs__current">Конструктори</span>
-          </nav>
-          <div className="hub-hero">
-            <h1 className="hub-hero__title">{cms.hero.title}</h1>
-            <p className="hub-hero__sub">{cms.hero.subtitle}</p>
-          </div>
-        </div>
-      </div>
+    <div className="page">
       <PeakSeasonBanner />
+      <div className="container">
+        <Breadcrumbs path={[{ label: 'Головна', to: '/' }]} current="Конструктори" />
+        <h1 className="page-title page-title--large">{cms.hero.title}</h1>
+        <p className="page-lead">{cms.hero.subtitle}</p>
 
-      <div className="hub-container">
-        {/* Ribbon — full row */}
-        <div className="hub-card hub-card--wide paper">
-          <div className="hub-card--wide__inner">
-            <RibbonIllustration />
-            <div className="hub-card__body">
-              <div className="hub-card__header">
-                <h2 className="hub-card__title">{cms.ribbon.title}</h2>
-              </div>
-              <p className="hub-card__desc">{cms.ribbon.desc}</p>
-              <Link to="/constructor/ribbon">
-                <Button type="primary" className="hub-card__btn">Відкрити конструктор</Button>
-              </Link>
-            </div>
-          </div>
-        </div>
-
-        {/* Badge — full row */}
-        <div className="hub-card hub-card--wide paper">
-          <div className="hub-card--wide__inner">
-            <BadgeIllustration />
-            <div className="hub-card__body">
-              <div className="hub-card__header">
-                <h2 className="hub-card__title">Значок</h2>
-              </div>
-              <p className="hub-card__desc">
-                Завантажте фото, задайте написи по колу — верхній і нижній. Підтримка іменних значків для цілого класу.
-              </p>
-              <Link to="/constructor/badge">
-                <Button type="primary" className="hub-card__btn">Відкрити конструктор</Button>
-              </Link>
-            </div>
-          </div>
-        </div>
-
-        {/* Certificate — full row */}
-        <div className="hub-card hub-card--wide paper">
-          <div className="hub-card--wide__inner">
-            <CertIllustration />
-            <div className="hub-card__body">
-              <div className="hub-card__header">
-                <h2 className="hub-card__title">{cms.cert.title}</h2>
-              </div>
-              <p className="hub-card__desc">{cms.cert.desc}</p>
-              <Link to="/constructor/certificate">
-                <Button type="primary" className="hub-card__btn">Відкрити конструктор</Button>
-              </Link>
-            </div>
-          </div>
-        </div>
+        <ul className="hub-list">
+          <HubItem title={cms.ribbon.title} desc={cms.ribbon.desc} to="/constructor/ribbon">
+            <RibbonEditorPreview color="red" names={['Марія Іваненко']} className="11-А" school="Ліцей №42" tight />
+          </HubItem>
+          <HubItem
+            title="Значок"
+            desc="Завантажте фото, додайте написи по колу, верхній і нижній. Можна замовити іменні значки на весь клас."
+            to="/constructor/badge"
+          >
+            <svg viewBox="0 0 400 260" role="img" aria-label="Значок, малюнок"><BadgeDrawing /></svg>
+          </HubItem>
+          <HubItem title={cms.cert.title} desc={cms.cert.desc} to="/constructor/certificate">
+            <svg viewBox="0 0 400 260" role="img" aria-label="Грамота, малюнок">
+              <CertificateDrawing title="Грамота" />
+            </svg>
+          </HubItem>
+        </ul>
       </div>
     </div>
   )

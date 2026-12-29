@@ -170,7 +170,7 @@ export default function Catalog() {
       <PeakSeasonBanner />
 
       <div className="container">
-        <h1 className="page-title catalog-title">Каталог</h1>
+        <h1 className="page-title page-title--large catalog-title">Каталог</h1>
 
         <div className="catalog-toolbar">
           <div className="catalog-toolbar__filters">{categoryFilter}</div>

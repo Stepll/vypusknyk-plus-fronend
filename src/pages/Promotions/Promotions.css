@@ -1,521 +1,120 @@
-/* ═══════════════════════════════════════════════════════════════
-   PROMOTIONS PAGE
-   ═══════════════════════════════════════════════════════════════ */
-
-.promotions-page {
-     min-height: 100vh;
-   }
-
-/* ─── Hero ────────────────────────────────────────────────────── */
-
-.promo-hero {
-  position: relative;
-  overflow: hidden;
-  background: transparent;
-  padding: calc(var(--nav-height) + 56px) var(--page-pad) 64px;
-  text-align: center;
-  color: var(--mat);
-}
-
-.promo-hero__content {
-  position: relative;
-  z-index: 1;
-  max-width: 640px;
-  margin: 0 auto;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 16px;
-}
-
-.promo-hero__title {
-  font-size: clamp(46px, 7vw, 72px);
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  line-height: 1.1;
-  margin: 0;
-}
-
-.promo-hero__subtitle {
-  font-size: 17px;
-  opacity: 0.85;
-  max-width: 480px;
-  line-height: 1.6;
-  margin: 0;
-}
-
-/* ─── Section ─────────────────────────────────────────────────── */
-
 .promo-section {
-  padding: 72px var(--page-pad);
-  background: var(--paper);
+  margin-top: 60px;
 }
 
-.promo-section--dark {
-  background: var(--soft);
-}
-
-.promo-section__inner {
-  max-width: 1100px;
-  margin: 0 auto;
-}
-
-.promo-section__header {
-  text-align: center;
-  margin-bottom: 48px;
-}
-
-.promo-section__title {
-  font-size: 28px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  color: var(--text);
-  margin: 0 0 10px;
-  line-height: 1.1;
-}
-
-.promo-section__subtitle {
-  font-size: 16px;
-  color: var(--muted);
-  margin: 0;
-}
-
-/* ─── Promotion cards grid ────────────────────────────────────── */
-
-.promo-cards-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 24px;
-}
-
-.promo-card {
-  position: relative;
-  background: var(--paper);
-  border: 1.5px solid var(--line);
-  padding: 28px;
-  box-shadow: var(--shadow-paper);
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  transition: transform 0.2s, box-shadow 0.2s;
-}
-
-.promo-card:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--shadow-lift);
-}
-
-.promo-card--upcoming {
-  opacity: 0.85;
-  border-style: dashed;
-}
-
-.promo-card__badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 13px;
-  font-weight: 700;
-  padding: 4px 10px;
-  align-self: flex-start;
-  background: var(--soft);
-  color: var(--mat);
-}
-
-.promo-card--upcoming .promo-card__badge {
-  background: var(--soft);
-  color: var(--text);
-}
-
-.promo-card__discount {
-  font-size: 40px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  color: var(--text);
-  line-height: 1.1;
-}
-
-.promo-card__name {
-  font-size: 18px;
-  font-weight: 700;
-  color: var(--text);
-}
-
-.promo-card__desc {
-  font-size: 15px;
-  color: var(--muted);
-  line-height: 1.5;
-}
-
-.promo-card__meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 4px;
-}
-
-.promo-card__meta span {
-  font-size: 13px;
-  color: var(--muted);
-  background: var(--soft);
-  padding: 3px 10px;
-  border: 1px solid var(--line);
-}
-
-.promo-card__cta {
-  margin-top: auto;
-}
-
-/* ─── Activate ────────────────────────────────────────────────── */
-
-.promo-activate {
-  max-width: 520px;
-  margin: 0 auto 48px;
-}
-
-.promo-activate__row {
-  display: flex;
-  gap: 10px;
-}
-
-.promo-activate__input {
-  flex: 1;
-}
-
-.promo-activate__btn {
-  font-weight: 600 !important;
-  padding: 0 24px !important;
-}
-
-/* ─── Tickets grid ────────────────────────────────────────────── */
-
-.promo-tickets-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 24px;
-}
-
-/* ─── Ticket card ─────────────────────────────────────────────── */
-
-.promo-ticket-wrap {
-  perspective: 900px;
-}
-
-.promo-ticket {
-  overflow: visible;
-  filter: drop-shadow(0 6px 20px color-mix(in srgb, var(--ticket-color) 40%, transparent));
-  transform-style: preserve-3d;
-  will-change: transform;
-}
-
-.promo-ticket__main {
-  background: var(--ticket-color);
-  background: linear-gradient(135deg, var(--ticket-color) 0%, color-mix(in srgb, var(--ticket-color) 75%, #000) 100%);
-  border-radius: 16px 16px 0 0;
-  padding: 24px 24px 20px;
-  color: #fff;
-  position: relative;
-  overflow: hidden;
-  min-height: 130px;
-}
-
-.promo-ticket__circle {
-  position: absolute;
-  width: 90px;
-  height: 90px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.12);
-  pointer-events: none;
-}
-
-.promo-ticket__circle--tr {
-  top: -30px;
-  right: -20px;
-}
-
-.promo-ticket__circle--bl {
-  bottom: -40px;
-  left: -20px;
-  width: 70px;
-  height: 70px;
-  background: rgba(255, 255, 255, 0.08);
-}
-
-.promo-ticket__brand {
-  font-size: 10px;
-  font-weight: 700;
-  opacity: 0.7;
-  margin-bottom: 10px;
-}
-
-.promo-ticket__name {
-  font-size: 18px;
-  font-weight: 700;
-  line-height: 1.2;
-  margin-bottom: 6px;
-}
-
-.promo-ticket__discount {
-  font-size: 28px;
-  font-weight: 700;
-  opacity: 0.97;
-}
-
-.promo-ticket__desc {
-  font-size: 12px;
-  opacity: 0.75;
-  margin-top: 6px;
-  line-height: 1.4;
-}
-
-.promo-ticket__divider {
-  background: var(--ticket-color);
-  background: linear-gradient(135deg, var(--ticket-color) 0%, color-mix(in srgb, var(--ticket-color) 75%, #000) 100%);
-  display: flex;
-  align-items: center;
-  padding: 0 24px;
-  height: 28px;
-  -webkit-mask-image: radial-gradient(circle 14px at 0% 50%, transparent 98%, black 100%),
-    radial-gradient(circle 14px at 100% 50%, transparent 98%, black 100%);
-  -webkit-mask-composite: destination-in;
-  mask-image: radial-gradient(circle 14px at 0% 50%, transparent 98%, black 100%),
-    radial-gradient(circle 14px at 100% 50%, transparent 98%, black 100%);
-  mask-composite: intersect;
-}
-
-.promo-ticket__line {
-  flex: 1;
-  border-top: 2px dashed rgba(255, 255, 255, 0.4);
-}
-
-.promo-ticket__footer {
-  background: var(--ticket-color);
-  background: linear-gradient(135deg, var(--ticket-color) 0%, color-mix(in srgb, var(--ticket-color) 75%, #000) 100%);
-  border-radius: 0 0 16px 16px;
-  padding: 12px 24px 18px;
-  display: flex;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.promo-ticket__footer span {
-  font-size: 12px;
-  color: var(--muted);
-  background: rgba(255, 255, 255, 0.15);
-  padding: 3px 10px;
-}
-
-/* ─── Empty / Login CTA ───────────────────────────────────────── */
-
-.promo-empty {
-  text-align: center;
-  padding: 48px 24px;
-  color: var(--muted);
-}
-
-.promo-empty__icon {
-  display: flex;
-  justify-content: center;
-  margin-bottom: 12px;
-}
-
-.promo-empty__sub {
-  font-size: 14px;
-  margin-top: 4px;
-}
-
-.promo-login-cta {
-  text-align: center;
-  padding: 48px 24px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-  color: var(--muted);
-}
-
-.promo-login-cta__icon {
-  display: flex;
-  justify-content: center;
-}
-
-/* ─── Task cards ──────────────────────────────────────────────── */
-
-.task-cards-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 20px;
-}
-
-.task-card {
-  background: var(--paper);
-  border: 1.5px solid var(--line);
-  padding: 24px;
-  box-shadow: var(--shadow-paper);
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  transition: transform 0.2s, box-shadow 0.2s;
-}
-
-.task-card:hover {
-  transform: translateY(-3px);
-  box-shadow: var(--shadow-lift);
-}
-
-.task-card--done {
-  border-color: var(--line-strong);
-  background: var(--soft);
-}
-
-.task-card__reward {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.task-card__reward-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--task-color);
-  flex-shrink: 0;
-}
-
-.task-card__reward-name {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--text);
-  flex: 1;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.task-card__reward-discount {
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--task-color);
-  background: color-mix(in srgb, var(--task-color) 12%, transparent);
-  padding: 2px 8px;
-  flex-shrink: 0;
-}
-
-.task-card__name {
+.promo-section > p {
+  margin-top: 10px;
   font-size: 17px;
+}
+
+.promo-section > .main-link,
+.promo-section .main-btn {
+  margin-top: 18px;
+}
+
+.coupons {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 32px 20px;
+  margin-top: 24px;
+  list-style: none;
+}
+
+.coupon h3 {
+  margin: 14px 0 4px;
+  font-size: 20px;
   font-weight: 700;
-  color: var(--text);
   line-height: 1.3;
 }
 
-.task-card__desc {
-  font-size: 14px;
-  color: var(--muted);
+.coupon p {
   line-height: 1.5;
 }
 
-.task-card__meta {
-  font-size: 13px;
+/* A piece of the tape: the metal tip on the left, the marks on top */
+.coupon .coupon__discount {
+  padding: 34px 16px 14px 20px;
+  border-left: 10px solid #aeb5b0;
+  background:
+    repeating-linear-gradient(90deg, var(--tape-ink) 0 1.5px, transparent 1.5px 60px) 10px 0 / 100% 22px no-repeat,
+    repeating-linear-gradient(90deg, var(--tape-ink) 0 1.5px, transparent 1.5px 12px) 10px 0 / 100% 11px no-repeat,
+    var(--tape);
+  color: var(--tape-ink);
+  font-size: 42px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.coupon .coupon__terms {
+  margin-top: 6px;
   color: var(--muted);
 }
 
-.task-card__meta--deadline {
-  color: #8a5a00;
-  font-weight: 500;
+.coupon__terms::first-letter {
+  text-transform: uppercase;
 }
 
-.task-card__progress {
-  margin-top: 4px;
+.coupon__done {
+  color: var(--mat);
+  font-weight: 700;
 }
 
-.task-card__progress-bar {
-  height: 6px;
-  background: var(--soft);
-  overflow: hidden;
-  margin-bottom: 4px;
-}
-
-.task-card__progress-fill {
-  height: 100%;
-  transition: width 0.4s ease;
-}
-
-.task-card__progress-label {
-  font-size: 13px;
-  color: var(--muted);
-  text-align: right;
-}
-
-.task-card__completed {
+.coupon__progress {
   display: flex;
   align-items: center;
-  gap: 6px;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--mat);
-  margin-top: 4px;
+  gap: 12px;
+  margin-top: 8px;
 }
 
-/* ─── Responsive ──────────────────────────────────────────────── */
+.coupon__progress progress {
+  flex: 1;
+  height: 10px;
+  appearance: none;
+  border: none;
+  background: var(--line);
+}
 
-@media (max-width: 600px) {
-  .promo-hero {
-    padding: calc(var(--nav-height) + 24px) var(--page-pad) 36px;
-  }
+.coupon__progress progress::-webkit-progress-bar {
+  background: var(--line);
+}
 
-  .promo-hero__content {
-    gap: 12px;
-  }
+.coupon__progress progress::-webkit-progress-value {
+  background: var(--mat);
+}
 
+.coupon__progress progress::-moz-progress-bar {
+  background: var(--mat);
+}
+
+.promo-code {
+  display: grid;
+  grid-template-columns: minmax(0, 320px) auto;
+  gap: 6px 10px;
+  justify-content: start;
+  margin: 20px 0 14px;
+}
+
+.promo-code label {
+  grid-column: 1 / -1;
+  font-weight: 700;
+}
+
+.promo-code input {
+  letter-spacing: 0.06em;
+}
+
+@media (max-width: 760px) {
   .promo-section {
-    padding: 40px var(--page-pad);
+    margin-top: 40px;
   }
 
-  .promo-section__header {
-    margin-bottom: 22px;
+  .promo-section > p {
+    font-size: 16px;
   }
 
-  .promo-section__title {
-    margin-bottom: 4px;
-  }
-
-  .promo-activate {
-    margin-bottom: 20px;
-  }
-
-  .promo-activate__row {
-    flex-direction: column;
-  }
-
-  .promo-cards-grid,
-  .promo-tickets-grid,
-  .task-cards-grid {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 16px;
-  }
-
-  .promo-card,
-  .task-card {
-    padding: 18px;
-  }
-
-  .promo-card {
-    gap: 6px;
-  }
-
-  /* The badge stands beside the discount */
-  .promo-card__badge {
-    position: absolute;
-    top: 18px;
-    right: 18px;
-  }
-
-  .promo-card__cta .ant-btn {
-    height: 44px;
-  }
-
-  .promo-login-cta,
-  .promo-empty {
-    padding: 12px 0;
+  .coupons {
+    gap: 26px;
+    margin-top: 16px;
   }
 }

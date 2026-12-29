@@ -4,7 +4,6 @@
 
 .catalog-title {
   padding: 40px 0 24px;
-  font-size: clamp(38px, 5.7vw, 72px);
 }
 
 /* ── Filters ─────────────────────────────────────────────────────────────── */

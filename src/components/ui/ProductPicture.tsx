@@ -82,7 +82,7 @@ function Medal() {
   )
 }
 
-function Certificate({ title }: { title: string }) {
+export function CertificateDrawing({ title }: { title: string }) {
   return (
     <g>
       <rect x="84" y="44" width="240" height="172" fill={SHADOW} opacity="0.3" />
@@ -103,6 +103,28 @@ function Certificate({ title }: { title: string }) {
   )
 }
 
+/** A round badge with a photo and two inscriptions along its edge */
+export function BadgeDrawing() {
+  const id = `badge-${useId().replace(/:/g, '')}`
+  return (
+    <g>
+      <defs>
+        <path id={`${id}-top`} d="M118 130 A82 82 0 0 1 282 130" />
+        <path id={`${id}-bottom`} d="M103 130 A97 97 0 0 0 297 130" />
+      </defs>
+      <circle cx="204" cy="138" r="110" fill="#0a1914" opacity="0.3" />
+      <circle cx="200" cy="130" r="110" fill="#ffffff" />
+      <circle cx="200" cy="130" r="72" fill={fabricHex('blue')} />
+      <circle cx="200" cy="112" r="22" fill="#ffffff" />
+      <path d="M156 184 Q160 144 200 144 Q240 144 244 184 A72 72 0 0 1 156 184Z" fill="#ffffff" />
+      <g fontSize="21" fontWeight="700" fontFamily="var(--font-body)" fill="#23282d" textAnchor="middle">
+        <text><textPath href={`#${id}-top`} startOffset="50%">Випускник {GRADUATION_YEAR}</textPath></text>
+        <text><textPath href={`#${id}-bottom`} startOffset="50%">11-А, Ліцей №42</textPath></text>
+      </g>
+    </g>
+  )
+}
+
 function Pendant() {
   return (
     <g>
@@ -119,23 +141,28 @@ function Pendant() {
 function Kit() {
   return (
     <g>
-      <g transform="translate(-22 2) scale(0.92)"><Certificate title="Грамота" /></g>
+      <g transform="translate(-22 2) scale(0.92)"><CertificateDrawing title="Грамота" /></g>
       <g transform="translate(196 62) scale(0.62)"><Medal /></g>
     </g>
   )
 }
 
-function Drawing({ product }: { product: Product }) {
+type Pictured = Pick<Product, 'name' | 'categoryName' | 'color' | 'imageUrl'>
+
+function Drawing({ product }: { product: Pictured }) {
   const { name, categoryName, color } = product
   if (/набір/i.test(name)) return <Kit />
   if (categoryName === 'Стрічки') return <Ribbon name={name} color={color} />
   if (categoryName === 'Медалі') return <Medal />
-  if (categoryName === 'Грамоти') return <Certificate title={/диплом/i.test(name) ? 'Диплом' : 'Грамота'} />
+  if (categoryName === 'badge') return <BadgeDrawing />
+  if (categoryName === 'Грамоти' || categoryName === 'certificate') {
+    return <CertificateDrawing title={/диплом/i.test(name) ? 'Диплом' : 'Грамота'} />
+  }
   return <Pendant />
 }
 
 /** Product photo, or a drawing of the product while there is no photo */
-export default function ProductPicture({ product }: { product: Product }) {
+export default function ProductPicture({ product }: { product: Pictured }) {
   if (product.imageUrl) {
     return (
       <div

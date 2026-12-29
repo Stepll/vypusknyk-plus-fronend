@@ -36,44 +36,23 @@ const InfoPage = observer(function InfoPage() {
       .finally(() => setLoading(false))
   }, [slug])
 
-  if (loading) {
-    return (
-      <div className="info-page">
-        <div className="info-page__hero" />
-        <div className="info-page__container">
-          <div className="info-page__skeleton" />
-        </div>
-      </div>
-    )
-  }
+  if (loading) return <div className="page container" aria-busy="true" />
 
   if (error || !page) {
     return (
-      <div className="info-page">
-        <div className="info-page__container" style={{ paddingTop: 80, paddingBottom: 80 }}>
-          <p className="info-page__not-found">Сторінку не знайдено</p>
-        </div>
+      <div className="page container">
+        <h1 className="page-title page-title--large">Сторінку не знайдено</h1>
+        <Link to="/" className="main-link">На головну</Link>
       </div>
     )
   }
 
   return (
-    <div className="info-page">
-      <div className="info-page__hero">
-        <div className="info-page__hero-content">
-          <h1 className="info-page__title">{page.title}</h1>
-          {page.updatedAt && (
-            <p className="info-page__updated">
-              Оновлено: {new Date(page.updatedAt).toLocaleDateString('uk-UA')}
-            </p>
-          )}
-        </div>
-      </div>
-
-      <div className="info-page__container">
-        <div className="info-page__body">
-          <ReactMarkdown remarkPlugins={[remarkGfm]} components={MARKDOWN}>{fillTerms(page.content, settings)}</ReactMarkdown>
-        </div>
+    <div className="page container">
+      <h1 className="page-title page-title--large">{page.title}</h1>
+      {page.updatedAt && <p className="info-updated">Оновлено {new Date(page.updatedAt).toLocaleDateString('uk-UA')}</p>}
+      <div className="info-body">
+        <ReactMarkdown remarkPlugins={[remarkGfm]} components={MARKDOWN}>{fillTerms(page.content, settings)}</ReactMarkdown>
       </div>
     </div>
   )
