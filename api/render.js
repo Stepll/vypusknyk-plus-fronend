@@ -30,3 +30,6 @@ export async function GET(request) {
     return respond(template, 200, 'no-store')
   }
 }
+
+// Link checkers and some bots ask for the headers only
+export const HEAD = GET
