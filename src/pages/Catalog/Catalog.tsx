@@ -50,6 +50,7 @@ export default function Catalog() {
   const [loading, setLoading] = useState(() => !initialData(productsPath))
 
   const [activeCategoryIds, setActiveCategoryIds] = useState<number[]>([])
+  const [activeSubcategoryIds, setActiveSubcategoryIds] = useState<number[]>([])
   const [activeColors, setActiveColors] = useState<RibbonColor[]>([])
   const [onlyNew, setOnlyNew] = useState(false)
   const [filtersOpen, setFiltersOpen] = useState(false)
@@ -68,10 +69,22 @@ export default function Catalog() {
       .finally(() => setLoading(false))
   }, [])
 
-  const toggleCategory = (id: number) => {
+  const toggleCategory = ({ id, subcategories }: ProductCategoryResponse) => {
     setActiveCategoryIds(prev =>
       prev.includes(id) ? prev.filter(c => c !== id) : [...prev, id]
     )
+    setActiveSubcategoryIds(prev => prev.filter(sub => !subcategories.some(s => s.id === sub)))
+  }
+
+  const toggleSubcategory = (id: number) => {
+    setActiveSubcategoryIds(prev =>
+      prev.includes(id) ? prev.filter(s => s !== id) : [...prev, id]
+    )
+  }
+
+  const showAllCategories = () => {
+    setActiveCategoryIds([])
+    setActiveSubcategoryIds([])
   }
 
   const toggleColor = (color: RibbonColor) => {
@@ -81,19 +94,22 @@ export default function Catalog() {
   }
 
   const clearFilters = () => {
-    setActiveCategoryIds([])
+    showAllCategories()
     setActiveColors([])
     setOnlyNew(false)
   }
 
-  const filterCount = activeCategoryIds.length + activeColors.length + (onlyNew ? 1 : 0)
+  const filterCount = activeCategoryIds.length + activeSubcategoryIds.length + activeColors.length + (onlyNew ? 1 : 0)
   const hasFilters = filterCount > 0
 
   const filtered = useMemo(() => {
     let result = [...products]
 
     if (activeCategoryIds.length > 0) {
-      result = result.filter(p => activeCategoryIds.includes(p.categoryId))
+      // A category without chosen subcategories is shown as a whole
+      const narrowed = categories.filter(c => c.subcategories.some(s => activeSubcategoryIds.includes(s.id))).map(c => c.id)
+      result = result.filter(p => activeCategoryIds.includes(p.categoryId)
+        && (!narrowed.includes(p.categoryId) || (p.subcategoryId != null && activeSubcategoryIds.includes(p.subcategoryId))))
     }
     if (activeColors.length > 0) {
       result = result.filter(p => p.color && activeColors.includes(p.color))
@@ -110,35 +126,61 @@ export default function Catalog() {
     }
 
     return result
-  }, [products, activeCategoryIds, activeColors, onlyNew, sort])
+  }, [products, categories, activeCategoryIds, activeSubcategoryIds, activeColors, onlyNew, sort])
 
-  // Colours that no ribbon has would only lead to an empty page
+  // Categories, subcategories and colours without products would only lead to an empty page
+  const shownCategories = categories.filter(cat => products.some(p => p.categoryId === cat.id))
+  // A subcategory that holds the whole category has nothing to narrow
+  const shownSubcategories = shownCategories.filter(cat => activeCategoryIds.includes(cat.id)).flatMap(cat => {
+    const inCategory = products.filter(p => p.categoryId === cat.id)
+    return cat.subcategories.filter(sub => {
+      const count = inCategory.filter(p => p.subcategoryId === sub.id).length
+      return count > 0 && count < inCategory.length
+    })
+  })
   const colors = ALL_COLORS.filter(color => products.some(p => isRibbon(p) && p.color === color))
   const hasNew = products.some(p => p.isNew)
   const foundLabel = `${filtered.length} ${plural(filtered.length, ['товар', 'товари', 'товарів'])}`
 
   const categoryFilter = (
-    <div className="catalog-chips" role="group" aria-label="Категорія">
-      <button
-        type="button"
-        className="catalog-chip"
-        aria-pressed={activeCategoryIds.length === 0}
-        onClick={() => setActiveCategoryIds([])}
-      >
-        Усі товари
-      </button>
-      {categories.map(cat => (
+    <>
+      <div className="catalog-chips" role="group" aria-label="Категорія">
         <button
-          key={cat.id}
           type="button"
           className="catalog-chip"
-          aria-pressed={activeCategoryIds.includes(cat.id)}
-          onClick={() => toggleCategory(cat.id)}
+          aria-pressed={activeCategoryIds.length === 0}
+          onClick={showAllCategories}
         >
-          {cat.name}
+          Усі товари
         </button>
-      ))}
-    </div>
+        {shownCategories.map(cat => (
+          <button
+            key={cat.id}
+            type="button"
+            className="catalog-chip"
+            aria-pressed={activeCategoryIds.includes(cat.id)}
+            onClick={() => toggleCategory(cat)}
+          >
+            {cat.name}
+          </button>
+        ))}
+      </div>
+      {shownSubcategories.length > 0 && (
+        <div className="catalog-chips catalog-chips--sub" role="group" aria-label="Підкатегорія">
+          {shownSubcategories.map(sub => (
+            <button
+              key={sub.id}
+              type="button"
+              className="catalog-chip catalog-chip--sub"
+              aria-pressed={activeSubcategoryIds.includes(sub.id)}
+              onClick={() => toggleSubcategory(sub.id)}
+            >
+              {sub.name}
+            </button>
+          ))}
+        </div>
+      )}
+    </>
   )
 
   const colorFilter = (

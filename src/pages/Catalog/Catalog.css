@@ -21,6 +21,7 @@
 }
 
 .catalog-toolbar__sort {
+  align-self: start;
   width: 230px;
   height: 46px;
 }
@@ -58,6 +59,17 @@
   border-color: var(--mat);
   background: var(--mat);
   color: #ffffff;
+}
+
+.catalog-chips--sub {
+  margin-top: 10px;
+}
+
+.catalog-chip--sub {
+  min-height: 40px;
+  padding: 0 13px;
+  border-width: 1px;
+  font-size: 15px;
 }
 
 .catalog-colors {

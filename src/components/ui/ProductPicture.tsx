@@ -154,7 +154,7 @@ function Drawing({ product }: { product: Pictured }) {
   if (/набір/i.test(name)) return <Kit />
   if (categoryName === 'Стрічки') return <Ribbon name={name} color={color} />
   if (categoryName === 'Медалі') return <Medal />
-  if (categoryName === 'badge') return <BadgeDrawing />
+  if (categoryName === 'Значки' || categoryName === 'badge') return <BadgeDrawing />
   if (categoryName === 'Грамоти' || categoryName === 'certificate') {
     return <CertificateDrawing title={/диплом/i.test(name) ? 'Диплом' : 'Грамота'} />
   }
