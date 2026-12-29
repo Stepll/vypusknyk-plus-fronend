@@ -3,6 +3,7 @@ import { infoPagePath } from '../api/info-pages'
 import { pageContentPath } from '../api/page-content'
 import { productPath, productsPath } from '../api/products'
 import { promotionsPath } from '../api/promotions'
+import { parseCartLink } from '../utils/cartLink'
 import { settingsPath } from '../stores/SettingsStore'
 
 interface PageData {
@@ -26,7 +27,10 @@ const PAGES: Record<string, PageData> = {
 }
 
 /** API paths the page is built from. undefined = the page is not rendered on the server. */
-export function pageData(path: string): PageData | undefined {
+export function pageData(path: string, search = ''): PageData | undefined {
+  if (path === '/order') {
+    return { other: [settingsPath, ...parseCartLink(search).wanted.map(w => productPath(w.id))] }
+  }
   const productId = path.match(/^\/catalog\/(\d+)$/)?.[1]
   const page = productId
     ? { main: productPath(Number(productId)), other: [productsPath] }

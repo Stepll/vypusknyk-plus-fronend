@@ -215,7 +215,7 @@ const ProductPage = observer(function ProductPage() {
               <span className="product-details__unit">/ шт</span>
             </div>
             <p className="product-details__min-order">
-              Мінімальне замовлення: {product.minOrder} шт
+              Мінімальне замовлення: {product.minOrder} шт. Код товару: {product.id}
             </p>
 
             <div className="product-details__divider" />

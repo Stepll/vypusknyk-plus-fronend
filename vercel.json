@@ -21,7 +21,7 @@
     { "source": "/sitemap.xml", "destination": "/api/sitemap" },
     { "source": "/", "destination": "/api/render?path=/" },
     {
-      "source": "/:page(catalog|constructor|events|promotions|about|contacts|delivery|faq|privacy|terms)",
+      "source": "/:page(catalog|constructor|order|events|promotions|about|contacts|delivery|faq|privacy|terms)",
       "destination": "/api/render?path=/:page"
     },
     { "source": "/catalog/:id(\\d+)", "destination": "/api/render?path=/catalog/:id" },

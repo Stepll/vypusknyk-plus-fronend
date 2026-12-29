@@ -52,6 +52,8 @@ function withHead(template: string, path: string, meta: PageMeta, imageUrl?: str
     html = html.replace('</head>', () =>
       `  <link rel="canonical" href="${url}" />\n    <meta property="og:url" content="${url}" />\n  </head>`)
   }
+  // Every list is different, search needs none of them
+  if (path === '/order') html = html.replace('</head>', '  <meta name="robots" content="noindex" />\n  </head>')
   if (imageUrl?.startsWith('https://')) {
     html = setMeta(html, 'property="og:image"', imageUrl)
     html = setMeta(html, 'property="og:image:alt"', meta.title)
@@ -82,8 +84,8 @@ function schemaTag(siteUrl: string, path: string, title: string, answers: Record
  * Builds the page with its text, title and data. Throws when the API is unavailable:
  * the caller then sends the empty template and the browser does all the work.
  */
-export async function render(path: string, template: string): Promise<RenderedPage> {
-  const page = pageData(path)
+export async function render(path: string, template: string, search = ''): Promise<RenderedPage> {
+  const page = pageData(path, search)
   if (!page) {
     // Constructors draw on canvas, so only the title and description are useful
     const meta = PAGE_META[path]
@@ -92,7 +94,8 @@ export async function render(path: string, template: string): Promise<RenderedPa
 
   const paths = page.main ? [page.main, ...page.other] : page.other
   const loaded = await Promise.all(paths.map(load))
-  const answers = Object.fromEntries(paths.map((p, i) => [p, loaded[i]]))
+  // null stays in the page data, so the browser also knows that there is no such record
+  const answers = Object.fromEntries(paths.map((p, i) => [p, path === '/order' ? loaded[i] ?? null : loaded[i]]))
   const main = page.main && answers[page.main]
   if (page.main && !main) return { status: 404, html: template }
 
@@ -115,7 +118,7 @@ export async function render(path: string, template: string): Promise<RenderedPa
   const cache = createCache()
   const body = renderToString(
     <StyleProvider cache={cache}>
-      <StaticRouter location={path}>
+      <StaticRouter location={path + search}>
         <App />
       </StaticRouter>
     </StyleProvider>,
@@ -124,7 +127,7 @@ export async function render(path: string, template: string): Promise<RenderedPa
   const data = JSON.stringify(answers).replace(/</g, '\\u003c')
 
   const siteUrl = getSiteUrl(template)
-  const schema = siteUrl ? schemaTag(siteUrl, path, meta.title, answers) : ''
+  const schema = siteUrl && path !== '/order' ? schemaTag(siteUrl, path, meta.title, answers) : ''
 
   const html = withHead(template, path, meta, imageUrl)
     .replace('</head>', () => `  ${schema}\n  ${styles}</head>`)

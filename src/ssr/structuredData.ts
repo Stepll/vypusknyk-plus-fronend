@@ -48,6 +48,7 @@ export function productSchema(siteUrl: string, product: ProductResponse): Schema
       url,
       price: product.price.toFixed(2),
       priceCurrency: 'UAH',
+      checkoutPageURLTemplate: `${siteUrl}/order?items=${product.id}:{quantity}`,
       // Everything is made to order, so any product in the catalog can be bought
       availability: 'https://schema.org/InStock',
       itemCondition: 'https://schema.org/NewCondition',

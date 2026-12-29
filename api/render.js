@@ -17,10 +17,13 @@ function respond(html, status, cacheControl) {
 
 export async function GET(request) {
   // vercel.json passes the address of the page here
-  const path = new URL(request.url).searchParams.get('path') ?? '/'
+  const query = new URL(request.url).searchParams
+  const path = query.get('path') ?? '/'
+  // Only /order depends on its parameters
+  const search = path === '/order' ? `?${new URLSearchParams({ items: query.getAll('items').join(',') })}` : ''
   try {
     const { render } = await import('../dist-ssr/entry-server.js')
-    const { html, status } = await render(path, template)
+    const { html, status } = await render(path, template, search)
     return respond(html, status, status === 200
       ? 'public, max-age=0, s-maxage=600, stale-while-revalidate=3600'
       : 'no-store')
