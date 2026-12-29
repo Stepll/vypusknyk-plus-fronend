@@ -43,10 +43,10 @@ const OrderSuccess = observer(function OrderSuccess() {
               transition={{ delay: 0.18, duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
             >
               <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <circle cx="32" cy="32" r="30" fill="#ecfdf5" stroke="#10b981" strokeWidth="2" />
+                <circle cx="32" cy="32" r="30" fill="#e3ebe5" stroke="#2f5649" strokeWidth="2" />
                 <path
                   d="M20 33 L28 41 L44 23"
-                  stroke="#10b981"
+                  stroke="#2f5649"
                   strokeWidth="3.5"
                   strokeLinecap="round"
                   strokeLinejoin="round"

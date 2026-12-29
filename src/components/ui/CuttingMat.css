@@ -1,0 +1,97 @@
+.cutting-mat {
+  container-type: inline-size;
+  background: var(--mat);
+  color: var(--mat-text);
+}
+
+.cutting-mat__inner {
+  --mat-width: 1152px;
+  --mat-start: max(var(--page-pad), calc((100cqw - var(--mat-width)) / 2));
+  --cell: calc((100cqw - 2 * var(--mat-start)) / 11);
+}
+
+.cutting-mat__field {
+  position: relative;
+  height: calc(var(--cell) * 2);
+  overflow: hidden;
+  background-image:
+    linear-gradient(var(--mat-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--mat-line) 1px, transparent 1px);
+  background-position: var(--mat-start) calc(var(--cell) / 2);
+  background-size: var(--cell) var(--cell);
+}
+
+.cutting-mat__ribbon {
+  position: absolute;
+  top: calc(var(--cell) / 2);
+  left: var(--mat-start);
+  width: calc(var(--cell) * 10);
+}
+
+.cutting-mat__height {
+  position: absolute;
+  top: calc(var(--cell) / 2);
+  left: calc(var(--mat-start) + var(--cell) * 10 + 14px);
+  display: flex;
+  align-items: center;
+  height: var(--cell);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* A dimension line, as on a drawing */
+.cutting-mat__height::before {
+  content: '';
+  width: 14px;
+  height: 100%;
+  margin-right: 8px;
+  background:
+    linear-gradient(currentColor, currentColor) top / 100% 2px no-repeat,
+    linear-gradient(currentColor, currentColor) bottom / 100% 2px no-repeat,
+    linear-gradient(currentColor, currentColor) center / 1.5px 100% no-repeat;
+}
+
+/* ── Ruler ───────────────────────────────────────────────────────────────── */
+
+.mat-ruler {
+  position: relative;
+  height: 38px;
+  overflow: hidden;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.mat-ruler::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 7px;
+  background-image: linear-gradient(90deg, rgba(255, 255, 255, 0.6) 1px, transparent 1px);
+  background-position: var(--mat-start) 0;
+  background-size: calc(var(--cell) / 10) 100%;
+}
+
+.mat-ruler span {
+  position: absolute;
+  bottom: 12px;
+  transform: translateX(-50%);
+}
+
+@media (max-width: 640px) {
+  /* Half of the ribbon is enough here: its empty ends go past the screen */
+  .cutting-mat__inner {
+    --cell: calc((100cqw - 2 * var(--mat-start)) / 5);
+  }
+
+  .cutting-mat__ribbon {
+    left: 0;
+    width: 100%;
+  }
+
+  .cutting-mat__height {
+    display: none;
+  }
+}

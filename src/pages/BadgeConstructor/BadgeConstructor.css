@@ -69,7 +69,6 @@
 
 .bc-design-header {
   background: var(--paper);
-  border-radius: 4px;
   padding: 12px 16px;
   box-shadow: var(--shadow-paper);
   display: flex;
@@ -89,15 +88,13 @@
 }
 
 .bc-actions__cart-btn.ant-btn {
-  background: var(--ink) !important;
-  border-color: var(--ink) !important;
-  border-radius: 6px !important;
+  background: var(--mat) !important;
+  border-color: var(--mat) !important;
   height: 32px !important;
   font-weight: 600 !important;
 }
 
 .bc-actions__save-btn.ant-btn {
-  border-radius: 6px !important;
   height: 32px !important;
   border-color: var(--line) !important;
 }
@@ -121,7 +118,6 @@
   font-weight: 700;
   color: var(--text);
   padding: 2px 6px;
-  border-radius: 6px;
   transition: background 0.15s;
   width: 100%;
   text-align: left;
@@ -146,7 +142,6 @@
 
 .bc-preview-card {
   background: var(--paper);
-  border-radius: 4px;
   box-shadow: var(--shadow-paper);
   padding: 28px 20px 20px;
   display: flex;
@@ -173,7 +168,6 @@
 
 .bc-price-card {
   background: var(--paper);
-  border-radius: 4px;
   padding: 14px 18px;
   box-shadow: var(--shadow-paper);
 }
@@ -219,7 +213,6 @@
   display: flex;
   align-items: center;
   border: 1.5px solid var(--line);
-  border-radius: 6px;
   overflow: hidden;
 }
 
@@ -272,27 +265,25 @@
 .bc-price-card__sum {
   font-size: 18px;
   font-weight: 700;
-  color: var(--red);
+  color: var(--text);
   margin-left: auto;
 }
 
 .bc-order-btn {
   height: 48px !important;
-  border-radius: 6px !important;
   font-size: 16px !important;
   font-weight: 700 !important;
 }
 
 .bc-order-btn--pink.ant-btn {
-  background: var(--ink) !important;
-  border-color: var(--ink) !important;
+  background: var(--mat) !important;
+  border-color: var(--mat) !important;
 }
 
 /* ── Form column ─────────────────────────────────────────────────────────── */
 
 .bc-form-col {
   background: var(--paper);
-  border-radius: 4px;
   padding: 28px;
   box-shadow: var(--shadow-paper);
   display: flex;
@@ -321,7 +312,6 @@
   flex-direction: column;
   gap: 16px;
   background: var(--soft);
-  border-radius: 4px;
   padding: 16px;
   border: 1px solid var(--line);
 }
@@ -346,7 +336,6 @@
   align-items: center;
   gap: 4px;
   padding: 7px 16px;
-  border-radius: 6px;
   border: 1.5px solid var(--line);
   background: var(--paper);
   font-size: 14px;
@@ -357,14 +346,14 @@
 }
 
 .bc-chip:hover {
-  border-color: var(--ink);
-  color: var(--ink);
+  border-color: var(--mat);
+  color: var(--mat);
 }
 
 .bc-chip--active {
-  border-color: var(--ink);
+  border-color: var(--mat);
   background: var(--soft);
-  color: var(--ink);
+  color: var(--mat);
 }
 
 .bc-chip__mod {
@@ -374,14 +363,13 @@
 }
 
 .bc-chip--active .bc-chip__mod {
-  color: var(--ink);
+  color: var(--mat);
 }
 
 /* ── Photo upload ────────────────────────────────────────────────────────── */
 
 .bc-photo-upload {
   border: 2px dashed var(--line);
-  border-radius: 4px;
   padding: 32px 20px;
   display: flex;
   flex-direction: column;
@@ -392,7 +380,7 @@
 }
 
 .bc-photo-upload:hover {
-  border-color: var(--ink);
+  border-color: var(--mat);
   background: var(--soft);
 }
 
@@ -402,7 +390,7 @@
 }
 
 .bc-photo-upload:hover .bc-photo-upload__icon {
-  color: var(--ink);
+  color: var(--mat);
 }
 
 .bc-photo-upload__text {
@@ -461,7 +449,7 @@
 }
 
 .bc-preset--active {
-  border-color: var(--ink);
+  border-color: var(--mat);
 }
 
 .bc-preset__thumb {
@@ -480,7 +468,6 @@
   width: 100%;
   padding: 12px 16px;
   border: 1.5px solid var(--line);
-  border-radius: 4px;
   background: var(--paper);
   font-size: 15px;
   font-weight: 500;
@@ -491,14 +478,14 @@
 }
 
 .bc-names-btn:hover {
-  border-color: var(--ink);
+  border-color: var(--mat);
   background: var(--soft);
 }
 
 .bc-names-btn--active {
-  border-color: var(--ink);
+  border-color: var(--mat);
   background: var(--soft);
-  color: var(--ink);
+  color: var(--mat);
 }
 
 .bc-names-btn__arrow {
@@ -508,7 +495,7 @@
 }
 
 .bc-names-btn--active .bc-names-btn__arrow {
-  color: var(--ink);
+  color: var(--mat);
 }
 
 /* ── Color swatches ──────────────────────────────────────────────────────── */
@@ -534,7 +521,7 @@
 }
 
 .bc-color-swatch--active {
-  border-color: var(--ink);
+  border-color: var(--mat);
 }
 
 .bc-color-swatch:hover:not(.bc-color-swatch--active) {
@@ -562,7 +549,6 @@
   align-items: center;
   gap: 3px;
   padding: 8px 14px;
-  border-radius: 6px;
   border: 1.5px solid var(--line);
   background: var(--paper);
   cursor: pointer;
@@ -571,11 +557,11 @@
 }
 
 .bc-font-chip:hover {
-  border-color: var(--ink);
+  border-color: var(--mat);
 }
 
 .bc-font-chip--active {
-  border-color: var(--ink);
+  border-color: var(--mat);
   background: var(--soft);
 }
 
@@ -587,7 +573,7 @@
 }
 
 .bc-font-chip--active .bc-font-chip__preview {
-  color: var(--ink);
+  color: var(--mat);
 }
 
 .bc-font-chip__label {
@@ -598,7 +584,7 @@
 }
 
 .bc-font-chip--active .bc-font-chip__label {
-  color: var(--ink);
+  color: var(--mat);
 }
 
 /* ── Responsive ──────────────────────────────────────────────────────────── */

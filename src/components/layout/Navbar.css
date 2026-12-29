@@ -20,11 +20,11 @@
 }
 
 .navbar__logo {
-  font-family: var(--font-hand);
-  font-size: 32px;
-  font-weight: 700;
-  line-height: 1;
-  color: var(--ink);
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  color: var(--text);
   text-decoration: none;
   white-space: nowrap;
 }
@@ -52,7 +52,7 @@
   right: 0;
   bottom: 6px;
   height: 2px;
-  background: var(--red);
+  background: var(--text);
   transform: scaleX(0);
   transform-origin: left;
   transition: transform 0.2s ease;
@@ -83,9 +83,8 @@
   min-width: 40px;
   height: 40px;
   border: 2px solid transparent;
-  border-radius: 6px;
   background: none;
-  color: var(--ink);
+  color: var(--mat);
   font-family: inherit;
   font-size: 15px;
   font-weight: 700;
@@ -97,7 +96,7 @@
 
 .navbar__cart {
   padding: 0 14px;
-  border-color: var(--ink);
+  border-color: var(--mat);
 }
 
 .navbar__cart:hover,
@@ -122,7 +121,7 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--red);
+  background: var(--text);
   pointer-events: none;
 }
 
@@ -140,7 +139,7 @@
   display: block;
   width: 24px;
   height: 2px;
-  background: var(--ink);
+  background: var(--mat);
   transition: transform 0.3s, opacity 0.3s;
 }
 
@@ -172,7 +171,7 @@
 }
 
 .navbar__mobile-link--active {
-  color: var(--ink);
+  color: var(--mat);
   font-weight: 700;
 }
 

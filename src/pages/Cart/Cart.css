@@ -69,12 +69,12 @@
 }
 
 .cart-empty__title {
-  font-family: var(--font-hand);
-  font-size: 29px;
-  font-weight: 700;
-  color: var(--ink);
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--text);
   margin: 0;
-  line-height: 1.05;
+  line-height: 1.1;
 }
 
 .cart-empty__text {
@@ -86,9 +86,8 @@
 }
 
 .cart-empty__btn {
-  background: var(--ink) !important;
-  border-color: var(--ink) !important;
-  border-radius: 6px !important;
+  background: var(--mat) !important;
+  border-color: var(--mat) !important;
   font-weight: 700 !important;
   height: 44px !important;
   padding: 0 28px !important;
@@ -107,16 +106,16 @@
 /* ── Title ───────────────────────────────────────────────────────────────── */
 
 .cart-title {
-  font-family: var(--font-hand);
-  font-size: 46px;
-  font-weight: 700;
-  line-height: 1;
-  color: var(--ink);
+  font-size: 35px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  color: var(--text);
   margin: 0 0 24px;
   display: flex;
   align-items: baseline;
   gap: 10px;
-  line-height: 1.05;
+  line-height: 1.1;
 }
 
 .cart-title__count {
@@ -136,7 +135,6 @@
 
 .cart-item {
   background: var(--paper);
-  border-radius: 4px;
   box-shadow: var(--shadow-paper);
   display: flex;
   overflow: hidden;
@@ -144,7 +142,7 @@
 
 .cart-item__color-bar {
   width: 4px;
-  background: var(--ink);
+  background: var(--mat);
   flex-shrink: 0;
 }
 
@@ -181,7 +179,7 @@
 
 .cart-item__breakdown-extra {
   font-size: 13px;
-  color: var(--ink);
+  color: var(--mat);
 }
 
 .cart-item__remove {
@@ -202,15 +200,14 @@
 }
 
 .cart-item__remove:hover {
-  background: #fee2e2;
-  color: var(--red);
+  background: #f6e6e4;
+  color: var(--error);
 }
 
 /* ── Ribbon params (constructor items) ───────────────────────────────────── */
 
 .cart-item__ribbon-params {
   background: var(--soft);
-  border-radius: 6px;
   padding: 12px 14px;
   display: flex;
   flex-direction: column;
@@ -233,7 +230,6 @@
 
 .cart-item__names {
   background: var(--soft);
-  border-radius: 6px;
   padding: 12px 14px;
   display: flex;
   flex-direction: column;
@@ -243,7 +239,7 @@
 .cart-item__names-school {
   font-size: 13px;
   font-weight: 600;
-  color: var(--ink);
+  color: var(--mat);
   margin: 0;
 }
 
@@ -285,7 +281,6 @@
   display: flex;
   align-items: center;
   border: 1.5px solid var(--line);
-  border-radius: 6px;
   overflow: hidden;
 }
 
@@ -310,7 +305,7 @@
 
 .cart-item__qty-btn:not(:disabled):hover {
   background: var(--soft);
-  color: var(--ink);
+  color: var(--mat);
 }
 
 .cart-item__qty-val {
@@ -324,14 +319,13 @@
 .cart-item__total {
   font-size: 20px;
   font-weight: 700;
-  color: var(--ink);
+  color: var(--mat);
 }
 
 /* ── Summary ─────────────────────────────────────────────────────────────── */
 
 .cart-summary {
   background: var(--paper);
-  border-radius: 4px;
   padding: 24px;
   box-shadow: var(--shadow-paper);
   position: sticky;
@@ -400,10 +394,9 @@
 .cart-summary__ribbon-params span {
   font-size: 13px;
   font-weight: 500;
-  color: var(--ink);
+  color: var(--mat);
   background: var(--soft);
   padding: 2px 8px;
-  border-radius: 6px;
 }
 
 .cart-summary__divider {
@@ -422,27 +415,26 @@
 }
 
 .cart-summary__total-value {
-  font-family: var(--font-hand);
-  font-size: 34px;
-  font-weight: 700;
-  color: var(--red);
-  line-height: 1.05;
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  line-height: 1.1;
 }
 
 .cart-summary__order-btn {
   width: 100% !important;
   height: 48px !important;
-  border-radius: 6px !important;
   font-size: 16px !important;
   font-weight: 700 !important;
-  background: var(--ink) !important;
-  border-color: var(--ink) !important;
+  background: var(--mat) !important;
+  border-color: var(--mat) !important;
   margin-bottom: 12px;
 }
 
 .cart-summary__order-btn:hover {
-  background: var(--ink-dark) !important;
-  border-color: var(--ink) !important;
+  background: var(--mat-dark) !important;
+  border-color: var(--mat) !important;
 }
 
 .cart-summary__order-btn:disabled,
@@ -462,7 +454,7 @@
 }
 
 .cart-summary__continue:hover {
-  color: var(--ink);
+  color: var(--mat);
 }
 
 /* ── Responsive ──────────────────────────────────────────────────────────── */

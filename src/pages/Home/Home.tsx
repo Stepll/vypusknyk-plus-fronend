@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { Button } from 'antd'
 import RibbonEditorPreview, { type RibbonEditorPreviewProps } from '../../components/ui/RibbonEditorPreview'
 import ClassRibbons from '../../components/ui/ClassRibbons'
-import LinedTextarea from '../../components/ui/LinedTextarea'
+import NamesTextarea from '../../components/ui/NamesTextarea'
 import CountUp from '../../components/ui/CountUp'
 import { getPageContent, pageContentPath } from '../../api/page-content'
 import { initialData } from '../../ssr/initialData'
@@ -104,7 +104,7 @@ const ClassListOrder = observer(function ClassListOrder({ buttons }: { buttons: 
         <label className="class-order__label" htmlFor="home-class-list">
           Напишіть список класу, кожне ім&apos;я з нового рядка
         </label>
-        <LinedTextarea
+        <NamesTextarea
           id="home-class-list"
           value={list}
           onChange={setList}
@@ -121,7 +121,7 @@ const ClassListOrder = observer(function ClassListOrder({ buttons }: { buttons: 
           </p>
           <Button
             type="primary"
-            className="notebook-btn"
+            className="main-btn"
             onClick={() => navigate('/constructor/ribbon', { state: { names: names.join('\n'), design: CLASS_LOOKS[look].design } })}
           >
             Обрати дизайн
@@ -179,7 +179,7 @@ export default function Home() {
 
       <section className="home-gallery">
         <div className="container">
-          <h2 className="hand-title">{gallery.sectionTitle}</h2>
+          <h2 className="page-title">{gallery.sectionTitle}</h2>
           <p className="home-lead">{gallery.sectionLabel}</p>
           <div className="home-gallery__grid">
             {gallery.items.map((item, i) => (
@@ -198,7 +198,7 @@ export default function Home() {
 
       <section className="home-steps">
         <div className="container">
-          <h2 className="hand-title">{howItWorks.sectionTitle}</h2>
+          <h2 className="page-title">{howItWorks.sectionTitle}</h2>
           <p className="home-lead">{howItWorks.sectionLabel}</p>
           <ol className="home-steps__grid">
             {howItWorks.steps.map((item, i) => (
@@ -225,7 +225,7 @@ export default function Home() {
 
       <section className="home-notes">
         <div className="container">
-          <h2 className="hand-title">{testimonials.sectionTitle}</h2>
+          <h2 className="page-title">{testimonials.sectionTitle}</h2>
           <p className="home-lead">{testimonials.sectionLabel}</p>
           <div className="home-notes__grid">
             {testimonials.items.map(t => (
@@ -244,11 +244,11 @@ export default function Home() {
       <section className="home-banner">
         <div className="container home-banner__inner">
           <div>
-            <h2 className="hand-title">{banner.title}</h2>
+            <h2 className="page-title">{banner.title}</h2>
             <p>{banner.subtitle}</p>
           </div>
           <Link to="/constructor/ribbon">
-            <Button type="primary" className="notebook-btn">{banner.buttonText}</Button>
+            <Button type="primary" className="main-btn">{banner.buttonText}</Button>
           </Link>
         </div>
       </section>

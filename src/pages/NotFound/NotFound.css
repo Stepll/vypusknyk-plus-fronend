@@ -39,12 +39,12 @@
 /* ── Text ────────────────────────────────────────────────────────────────── */
 
 .nf-title {
-  font-family: var(--font-hand);
-  font-size: 34px;
-  font-weight: 700;
-  color: var(--ink);
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--text);
   margin: 0;
-  line-height: 1.05;
+  line-height: 1.1;
 }
 
 .nf-subtitle {
@@ -58,23 +58,23 @@
 
 .nf-btn {
   height: 46px !important;
-  border-radius: 6px !important;
   font-size: 16px !important;
   font-weight: 700 !important;
   padding: 0 32px !important;
-  background: var(--ink) !important;
-  border-color: var(--ink) !important;
+  background: var(--mat) !important;
+  border-color: var(--mat) !important;
 }
 
 .nf-btn:hover {
-  background: var(--ink-dark) !important;
-  border-color: var(--ink) !important;
+  background: var(--mat-dark) !important;
+  border-color: var(--mat) !important;
 }
 
 @media (max-width: 480px) {
   .nf-title {
-    font-family: var(--font-hand);
-    font-size: 26px;
-    line-height: 1.05;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+    font-size: 20px;
+    line-height: 1.1;
   }
 }

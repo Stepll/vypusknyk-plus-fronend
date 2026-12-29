@@ -27,7 +27,7 @@ export default function VerifyEmail() {
   if (status === 'loading') {
     return (
       <div style={{ minHeight: '100vh', background: 'transparent', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <div style={{ textAlign: 'center', color: 'var(--ink)' }}>
+        <div style={{ textAlign: 'center', color: 'var(--mat)' }}>
           <div style={{ fontSize: 40, marginBottom: 16 }}>⏳</div>
           <p style={{ fontSize: 16 }}>Перевіряємо посилання...</p>
         </div>
@@ -62,13 +62,13 @@ export default function VerifyEmail() {
           <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ width: 72, height: 72, margin: '0 auto' }}>
             {isSuccess ? (
               <>
-                <circle cx="32" cy="32" r="30" fill="#ecfdf5" stroke="#10b981" strokeWidth="2" />
-                <path d="M20 33 L28 41 L44 23" stroke="#10b981" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+                <circle cx="32" cy="32" r="30" fill="#e3ebe5" stroke="#2f5649" strokeWidth="2" />
+                <path d="M20 33 L28 41 L44 23" stroke="#2f5649" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" fill="none" />
               </>
             ) : (
               <>
-                <circle cx="32" cy="32" r="30" fill="#fff1f0" stroke="#ef4444" strokeWidth="2" />
-                <path d="M22 22 L42 42 M42 22 L22 42" stroke="#ef4444" strokeWidth="3.5" strokeLinecap="round" />
+                <circle cx="32" cy="32" r="30" fill="#f6e6e4" stroke="#a3302b" strokeWidth="2" />
+                <path d="M22 22 L42 42 M42 22 L22 42" stroke="#a3302b" strokeWidth="3.5" strokeLinecap="round" />
               </>
             )}
           </svg>
@@ -78,7 +78,7 @@ export default function VerifyEmail() {
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.22, duration: 0.3 }}
-          style={{ fontSize: 22, fontWeight: 700, color: 'var(--ink)', marginBottom: 12 }}
+          style={{ fontSize: 22, fontWeight: 700, color: 'var(--mat)', marginBottom: 12 }}
         >
           {isSuccess ? 'Email підтверджено!' : 'Посилання недійсне'}
         </motion.h2>

@@ -1,0 +1,40 @@
+.qty-stepper {
+  display: inline-flex;
+  flex-shrink: 0;
+  border: 1.5px solid var(--line-strong);
+  background: var(--paper);
+}
+
+.qty-stepper button {
+  width: 48px;
+  height: 48px;
+  border: none;
+  background: none;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.qty-stepper button:hover:not(:disabled) {
+  background: var(--soft);
+}
+
+.qty-stepper button:disabled {
+  color: var(--line-strong);
+  cursor: not-allowed;
+}
+
+.qty-stepper input {
+  width: 52px;
+  border: solid var(--line);
+  border-width: 0 1.5px;
+  background: none;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 18px;
+  font-weight: 700;
+  text-align: center;
+}

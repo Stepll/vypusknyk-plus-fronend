@@ -2,6 +2,7 @@
   width: 100%;
   aspect-ratio: var(--ribbon-full);
   overflow: hidden;
+  filter: drop-shadow(0 5px 6px rgba(10, 25, 20, 0.36));
 }
 
 .ribbon-editor-wrap--tight {

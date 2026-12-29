@@ -3,7 +3,6 @@
   margin-top: 16px;
   padding: 16px;
   border: 1px solid var(--line);
-  border-radius: 4px;
   background: var(--soft);
   text-align: left;
   font-size: 15px;
@@ -26,9 +25,8 @@
 .pay-req .pay-req__warning {
   margin-top: 10px;
   padding: 8px 12px;
-  border-radius: 6px;
-  background: #fef2f2;
-  color: #b91c1c;
+  background: #f6e6e4;
+  color: var(--error);
   font-weight: 600;
 }
 

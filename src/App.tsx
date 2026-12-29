@@ -36,18 +36,21 @@ import Promotions from './pages/Promotions/Promotions'
 
 const antdTheme = {
   token: {
-    colorPrimary: '#1f3a93',
-    colorLink: '#1f3a93',
-    colorLinkHover: '#c8202f',
-    colorSuccess: '#0f7a55',
-    colorWarning: '#b45309',
-    colorError: '#c8202f',
-    colorText: '#1d2540',
-    colorTextPlaceholder: '#6b7590',
-    colorBorder: '#a9bddb',
-    borderRadius: 6,
+    colorPrimary: '#2f5649',
+    colorLink: '#2f5649',
+    colorLinkHover: '#1f3d33',
+    colorSuccess: '#1f7a4d',
+    colorWarning: '#8a5a00',
+    colorError: '#a3302b',
+    colorText: '#1f332c',
+    colorTextPlaceholder: '#64786e',
+    colorBorder: '#6f8a7e',
+    borderRadius: 0,
+    borderRadiusLG: 0,
+    borderRadiusSM: 0,
+    borderRadiusXS: 0,
     fontSize: 15,
-    fontFamily: "'Nunito Sans Variable', system-ui, 'Segoe UI', sans-serif",
+    fontFamily: "'Commissioner Variable', 'Segoe UI', system-ui, sans-serif",
   },
 }
 
@@ -61,7 +64,7 @@ function AppInner() {
   if (settings.loaded && settings.getBool('maintenance_mode', false)) {
     return (
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '100vh', gap: 16, padding: 24, textAlign: 'center' }}>
-        <h1 className="hand-title" style={{ margin: 0 }}>Технічні роботи</h1>
+        <h1 className="page-title" style={{ margin: 0 }}>Технічні роботи</h1>
         <p style={{ margin: 0, color: 'var(--muted)', maxWidth: 480 }}>
           {settings.get('maintenance_text', 'Сайт тимчасово недоступний. Спробуйте пізніше.')}
         </p>

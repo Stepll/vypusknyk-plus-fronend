@@ -559,7 +559,7 @@ const Checkout = observer(function Checkout() {
                     Підтвердити замовлення
                   </Button>
                   {belowMin && (
-                    <p style={{ margin: '8px 0 0', fontSize: 13, color: 'var(--red)', textAlign: 'center' }}>
+                    <p style={{ margin: '8px 0 0', fontSize: 13, color: 'var(--error)', textAlign: 'center' }}>
                       Мінімальна сума замовлення — {minAmount} грн
                     </p>
                   )}

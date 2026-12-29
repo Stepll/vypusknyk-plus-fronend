@@ -1,8 +1,7 @@
 import { useState, useMemo, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import PeakSeasonBanner from '../../components/ui/PeakSeasonBanner'
-import { motion, AnimatePresence } from 'framer-motion'
-import { Button, Drawer, Select, Tag } from 'antd'
+import { Button, Drawer, Select } from 'antd'
 import { FilterOutlined } from '@ant-design/icons'
 import { Product, RibbonColor, SortOption } from '../../types/product'
 import { getProducts, productsPath } from '../../api/products'
@@ -11,8 +10,10 @@ import type { PagedResponse, ProductCategoryResponse, ProductResponse } from '..
 import { getPageContent, pageContentPath } from '../../api/page-content'
 import { initialData } from '../../ssr/initialData'
 import { productColor } from '../../utils/productColor'
-import ProductPicture from '../../components/ui/ProductPicture'
+import { ProductTiles, RibbonCard, RibbonRack } from '../../components/ui/ProductCards'
 import RibbonEditorPreview from '../../components/ui/RibbonEditorPreview'
+import { fabricSample } from '../../constants/fabric'
+import { catalogBlocks } from '../../utils/catalogBlocks'
 import { plural } from '../../utils/plural'
 import './Catalog.css'
 
@@ -30,17 +31,6 @@ const COLOR_LABELS: Record<RibbonColor, string> = {
   black: 'Чорна',
 }
 
-const COLOR_HEX: Record<string, string> = {
-  coral: '#ff6b5b',
-  'blue-yellow': '#1a56a0',
-  white: '#e8e8e8',
-  gold: '#c9a84c',
-  red: '#e53935',
-  green: '#43a047',
-  purple: '#6d28d9',
-  black: '#222222',
-}
-
 const SORT_OPTIONS: { value: SortOption; label: string }[] = [
   { value: 'popular',    label: 'Популярні спочатку' },
   { value: 'price-asc',  label: 'Ціна: від низької' },
@@ -49,6 +39,8 @@ const SORT_OPTIONS: { value: SortOption; label: string }[] = [
 ]
 
 const ALL_COLORS: RibbonColor[] = ['coral', 'blue-yellow', 'white', 'gold', 'red', 'green', 'purple', 'black']
+
+const isRibbon = (p: Product) => p.categoryName === 'Стрічки'
 
 const PROMO_NAMES = ['Марія Іваненко', 'Олена Петренко', 'Максим Коваленко', 'Вікторія Шевченко', 'Андрій Мельник']
 
@@ -123,186 +115,99 @@ export default function Catalog() {
     return result
   }, [products, activeCategoryIds, activeColors, onlyNew, sort])
 
+  // Colours that no ribbon has would only lead to an empty page
+  const colors = ALL_COLORS.filter(color => products.some(p => isRibbon(p) && p.color === color))
+  const hasNew = products.some(p => p.isNew)
   const foundLabel = `${filtered.length} ${plural(filtered.length, ['товар', 'товари', 'товарів'])}`
 
-  const filterGroups = (
-    <>
-      {/* Category */}
-      <div className="filter-group">
-        <p className="filter-group__label">Категорія</p>
-        <div className="filter-group__options">
-          {categories.map(cat => (
-            <button
-              key={cat.id}
-              className={`filter-chip ${activeCategoryIds.includes(cat.id) ? 'filter-chip--active' : ''}`}
-              aria-pressed={activeCategoryIds.includes(cat.id)}
-              onClick={() => toggleCategory(cat.id)}
-            >
-              {cat.name}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Color */}
-      <div className="filter-group">
-        <p className="filter-group__label">Колір стрічки</p>
-        <div className="filter-group__colors">
-          {ALL_COLORS.map(color => (
-            <button
-              key={color}
-              className={`color-chip ${activeColors.includes(color) ? 'color-chip--active' : ''}`}
-              style={{ background: COLOR_HEX[color] }}
-              title={COLOR_LABELS[color]}
-              aria-label={COLOR_LABELS[color]}
-              aria-pressed={activeColors.includes(color)}
-              onClick={() => toggleColor(color)}
-            />
-          ))}
-        </div>
-      </div>
-
-      {/* New only */}
-      <div className="filter-group">
-        <p className="filter-group__label">Інше</p>
+  const categoryFilter = (
+    <div className="catalog-chips" role="group" aria-label="Категорія">
+      <button
+        type="button"
+        className="catalog-chip"
+        aria-pressed={activeCategoryIds.length === 0}
+        onClick={() => setActiveCategoryIds([])}
+      >
+        Усі товари
+      </button>
+      {categories.map(cat => (
         <button
-          className={`filter-chip ${onlyNew ? 'filter-chip--active' : ''}`}
-          aria-pressed={onlyNew}
-          onClick={() => setOnlyNew(v => !v)}
+          key={cat.id}
+          type="button"
+          className="catalog-chip"
+          aria-pressed={activeCategoryIds.includes(cat.id)}
+          onClick={() => toggleCategory(cat.id)}
         >
+          {cat.name}
+        </button>
+      ))}
+    </div>
+  )
+
+  const colorFilter = (
+    <div className="catalog-colors" role="group" aria-label="Колір стрічки">
+      <span className="catalog-colors__label" aria-hidden="true">Колір стрічки</span>
+      {colors.map(color => (
+        <button
+          key={color}
+          type="button"
+          className="catalog-color"
+          title={COLOR_LABELS[color]}
+          aria-label={COLOR_LABELS[color]}
+          aria-pressed={activeColors.includes(color)}
+          onClick={() => toggleColor(color)}
+        >
+          <span style={{ background: fabricSample(color) }} />
+        </button>
+      ))}
+      {hasNew && (
+        <button type="button" className="catalog-chip" aria-pressed={onlyNew} onClick={() => setOnlyNew(v => !v)}>
           Тільки новинки
         </button>
-      </div>
-    </>
+      )}
+    </div>
   )
 
   return (
     <div className="catalog-page">
-
-      <header className="catalog-container catalog-head">
-        <h1 className="hand-title">Каталог</h1>
-      </header>
       <PeakSeasonBanner />
 
-      {/* ── Catalog body ── */}
-      <div className="catalog-container catalog-body">
+      <div className="container">
+        <h1 className="page-title catalog-title">Каталог</h1>
 
-        {/* Filters sidebar */}
-        <aside className="catalog-filters">
-          <div className="catalog-filters__header">
-            <span className="catalog-filters__title">Фільтри</span>
-            {hasFilters && (
-              <button className="catalog-filters__clear" onClick={clearFilters}>
-                Скинути
-              </button>
-            )}
-          </div>
-
-          {filterGroups}
-        </aside>
-
-        {/* Main content */}
-        <div className="catalog-main">
-
-          {/* Toolbar */}
-          <div className="catalog-toolbar">
-            <span className="catalog-toolbar__count">
-              {loading ? 'Завантаження...' : foundLabel}
-            </span>
-            <button type="button" className="catalog-toolbar__filters" onClick={() => setFiltersOpen(true)}>
-              <FilterOutlined aria-hidden="true" />
-              {filterCount > 0 ? `Фільтри, ${filterCount}` : 'Фільтри'}
-            </button>
-            <Select
-              value={sort}
-              onChange={setSort}
-              options={SORT_OPTIONS}
-              className="catalog-toolbar__sort"
-              popupMatchSelectWidth={false}
-            />
-          </div>
-
-          {/* Active filter tags */}
-          {hasFilters && (
-            <div className="catalog-active-filters">
-              {activeCategoryIds.map(id => {
-                const cat = categories.find(c => c.id === id)
-                return cat ? (
-                  <Tag
-                    key={id}
-                    closable
-                    onClose={() => toggleCategory(id)}
-                    className="active-filter-tag"
-                  >
-                    {cat.name}
-                  </Tag>
-                ) : null
-              })}
-              {activeColors.map(color => (
-                <Tag
-                  key={color}
-                  closable
-                  onClose={() => toggleColor(color)}
-                  className="active-filter-tag"
-                >
-                  {COLOR_LABELS[color]}
-                </Tag>
-              ))}
-              {onlyNew && (
-                <Tag closable onClose={() => setOnlyNew(false)} className="active-filter-tag">
-                  Новинки
-                </Tag>
-              )}
-            </div>
-          )}
-
-          {/* Grid */}
-          {!loading && filtered.length === 0 ? (
-            <div className="catalog-empty">
-              <p className="catalog-empty__text">Нічого не знайдено</p>
-              <button className="catalog-empty__reset" onClick={clearFilters}>
-                Скинути фільтри
-              </button>
-            </div>
-          ) : (
-            <motion.div layout className="catalog-grid">
-              <AnimatePresence mode="popLayout" initial={false}>
-                {filtered.map(product => (
-                  <motion.div
-                    key={product.id}
-                    layout
-                    initial={{ opacity: 0, scale: 0.95 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.95 }}
-                    transition={{ duration: 0.2 }}
-                    className="product-card paper taped"
-                  >
-                    <Link to={`/catalog/${product.id}`} className="product-card__link">
-                      {/* Photo area */}
-                      <div className="product-card__photo">
-                        <ProductPicture product={product} />
-                        <div className="product-card__badges">
-                          {product.popular && (
-                            <span className="product-badge product-badge--popular">Популярне</span>
-                          )}
-                          {product.isNew && (
-                            <span className="product-badge product-badge--new">Нове</span>
-                          )}
-                        </div>
-                      </div>
-
-                      <h2 className="product-card__name">{product.name}</h2>
-                      <div className="product-card__footer">
-                        <span className="product-card__price">від {product.price} грн</span>
-                        <span className="product-card__more">Детальніше</span>
-                      </div>
-                    </Link>
-                  </motion.div>
-                ))}
-              </AnimatePresence>
-            </motion.div>
-          )}
+        <div className="catalog-toolbar">
+          <div className="catalog-toolbar__filters">{categoryFilter}</div>
+          <button type="button" className="catalog-toolbar__open" onClick={() => setFiltersOpen(true)}>
+            <FilterOutlined aria-hidden="true" />
+            {filterCount > 0 ? `Фільтри, ${filterCount}` : 'Фільтри'}
+          </button>
+          <Select
+            value={sort}
+            onChange={setSort}
+            options={SORT_OPTIONS}
+            className="catalog-toolbar__sort"
+            aria-label="Порядок товарів"
+            popupMatchSelectWidth={false}
+          />
+          <div className="catalog-toolbar__filters">{colorFilter}</div>
+          <p className="catalog-toolbar__count" aria-live="polite">
+            {hasFilters && <button type="button" className="catalog-clear" onClick={clearFilters}>Скинути фільтри</button>}
+            {loading ? 'Завантаження...' : foundLabel}
+          </p>
         </div>
+
+        {!loading && filtered.length === 0 ? (
+          <div className="catalog-empty">
+            <p>Таких товарів немає. Приберіть частину фільтрів.</p>
+            <Button type="primary" className="main-btn" onClick={clearFilters}>Показати всі товари</Button>
+          </div>
+        ) : (
+          <div className="catalog-blocks">
+            {catalogBlocks(filtered, isRibbon).map((block, i) => block.kind === 'wide'
+              ? <RibbonRack key={i}>{block.items.map(p => <RibbonCard key={p.id} product={p} />)}</RibbonRack>
+              : <ProductTiles key={i} rows={block.rows} />)}
+          </div>
+        )}
       </div>
 
       {/* Filters on a phone */}
@@ -313,34 +218,29 @@ export default function Catalog() {
         rootClassName="catalog-drawer"
         open={filtersOpen}
         onClose={() => setFiltersOpen(false)}
-        extra={hasFilters && <button className="catalog-filters__clear" onClick={clearFilters}>Скинути</button>}
+        extra={hasFilters && <button type="button" className="catalog-clear" onClick={clearFilters}>Скинути</button>}
         footer={
-          <Button type="primary" block className="notebook-btn" onClick={() => setFiltersOpen(false)}>
+          <Button type="primary" block className="main-btn" onClick={() => setFiltersOpen(false)}>
             Показати {foundLabel}
           </Button>
         }
       >
-        {filterGroups}
+        {categoryFilter}
+        {colorFilter}
       </Drawer>
 
-      {/* ── Constructor promo ── */}
-      <section className="constructor-promo">
-        <div className="catalog-container">
-          <div className="constructor-promo__inner">
-            <div className="constructor-promo__text">
-              <span className="constructor-promo__label">{promo.label}</span>
-              <h2 className="constructor-promo__title">{promo.title}</h2>
-              <p className="constructor-promo__desc">{promo.desc}</p>
-              <div className="constructor-promo__actions">
-                <Link to="/constructor">
-                  <Button className="constructor-promo__btn-primary">{promo.buttonText}</Button>
-                </Link>
-                <span className="constructor-promo__hint">{promo.hint}</span>
-              </div>
-            </div>
-            <div className="constructor-promo__preview">
-              <RibbonEditorPreview color="blue" names={PROMO_NAMES} className="11-А" school="Ліцей №42" tight />
-            </div>
+      <section className="catalog-promo">
+        <div className="container catalog-promo__inner">
+          <div>
+            <h2 className="page-title">{promo.title}</h2>
+            <p className="catalog-promo__desc">{promo.desc}</p>
+            <p className="catalog-promo__action">
+              <Link to="/constructor/ribbon"><Button type="primary" className="main-btn">{promo.buttonText}</Button></Link>
+              {promo.hint}
+            </p>
+          </div>
+          <div className="catalog-promo__mat mat">
+            <RibbonEditorPreview color="blue" names={PROMO_NAMES} className="11-А" school="Ліцей №42" tight />
           </div>
         </div>
       </section>

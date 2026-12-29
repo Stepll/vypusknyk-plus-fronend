@@ -23,13 +23,13 @@
 /* ── Brand ───────────────────────────────────────────────────────────────── */
 
 .footer__logo {
-  font-family: var(--font-hand);
   display: block;
-  font-size: 34px;
-  font-weight: 700;
-  color: var(--ink);
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--text);
   margin-bottom: 14px;
-  line-height: 1.05;
+  line-height: 1.1;
 }
 
 .footer__tagline {
@@ -67,7 +67,7 @@
 .footer__social-link:hover {
   background: var(--soft);
   border-color: var(--line-strong);
-  color: var(--ink);
+  color: var(--mat);
 }
 
 /* ── Columns ─────────────────────────────────────────────────────────────── */
@@ -75,7 +75,7 @@
 .footer__col-title {
   font-size: 16px;
   font-weight: 700;
-  color: var(--ink);
+  color: var(--mat);
   margin: 0 0 18px;
 }
 
@@ -94,7 +94,7 @@
 }
 
 .footer__nav-link:hover {
-  color: var(--ink);
+  color: var(--mat);
 }
 
 /* ── Contacts ────────────────────────────────────────────────────────────── */
@@ -113,7 +113,7 @@
 }
 
 .footer__contact-link:hover {
-  color: var(--ink);
+  color: var(--mat);
 }
 
 .footer__working-hours {
@@ -131,10 +131,9 @@
 .footer__messenger-btn {
   font-size: 13px;
   font-weight: 600;
-  color: var(--ink);
+  color: var(--mat);
   background: var(--paper);
   border: 1px solid var(--line);
-  border-radius: 6px;
   padding: 5px 14px;
   text-decoration: none;
   transition: all 0.15s;
@@ -143,7 +142,7 @@
 .footer__messenger-btn:hover {
   background: var(--soft);
   border-color: var(--line-strong);
-  color: var(--ink);
+  color: var(--mat);
 }
 
 /* ── Bottom bar ──────────────────────────────────────────────────────────── */

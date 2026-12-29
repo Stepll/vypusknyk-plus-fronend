@@ -169,7 +169,7 @@ export default function BadgeEditorPreview({
       ctx.clip()
       ctx.textAlign = 'center'
       ctx.textBaseline = 'middle'
-      ctx.font = '600 16px "Nunito Sans Variable", Arial'
+      ctx.font = '600 16px "Commissioner Variable", Arial'
       ctx.fillStyle = '#56607c'
       ctx.fillText('Завантажте фото', CX, CY)
       ctx.restore()

@@ -36,6 +36,6 @@
   color: var(--muted);
 }
 
-.names-fields .lined-textarea {
+.names-fields .names-textarea {
   border: 1px solid var(--line);
 }

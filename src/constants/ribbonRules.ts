@@ -12,7 +12,7 @@ export type RibbonColor =
 export type PrintType = 'foil' | 'film' | '3d'
 export type Material  = 'atlas' | 'silk' | 'satin'
 export type TextColor = 'white' | 'black' | 'gold'
-export type ExtraTextColor = 'white' | 'yellow'
+export type ExtraTextColor = 'white' | 'yellow' | 'black' | 'gold'
 export type Font = 'classic' | 'italic' | 'print'
 
 export interface RibbonClassGroup {

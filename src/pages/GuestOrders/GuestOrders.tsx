@@ -40,12 +40,12 @@ const GuestOrders = observer(function GuestOrders() {
         textAlign: 'center',
       }}>
         <div style={{ maxWidth: 560, margin: '0 auto' }}>
-          <h1 className="hand-title" style={{ margin: '0 0 12px' }}>
+          <h1 className="page-title" style={{ margin: '0 0 12px' }}>
             Мої замовлення
           </h1>
           <p style={{ fontSize: 16, color: 'var(--muted)', lineHeight: 1.6, margin: 0 }}>
             Замовлення з цього пристрою.{' '}
-            <Link to="/auth" style={{ color: 'var(--ink)' }}>Увійдіть</Link>, щоб бачити всі замовлення та зберегти їх в акаунті.
+            <Link to="/auth" style={{ color: 'var(--mat)' }}>Увійдіть</Link>, щоб бачити всі замовлення та зберегти їх в акаунті.
           </p>
         </div>
       </section>
@@ -58,7 +58,7 @@ const GuestOrders = observer(function GuestOrders() {
         ) : orders.length === 0 ? (
           <div style={{ textAlign: 'center', color: 'var(--muted)', padding: '60px 0' }}>
             <p style={{ fontSize: 18, marginBottom: 16 }}>Замовлень поки немає</p>
-            <Link to="/catalog" style={{ color: 'var(--ink)' }}>Перейти до каталогу</Link>
+            <Link to="/catalog" style={{ color: 'var(--mat)' }}>Перейти до каталогу</Link>
           </div>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
@@ -104,7 +104,7 @@ const GuestOrders = observer(function GuestOrders() {
                 {order.delivery.trackingNumber && (
                   <div style={{ marginTop: 4, fontSize: 14, color: 'var(--text)' }}>
                     Посилка{' '}
-                    <a href={trackingUrl(order.delivery.method, order.delivery.trackingNumber)} target="_blank" rel="noreferrer" style={{ color: 'var(--ink)' }}>
+                    <a href={trackingUrl(order.delivery.method, order.delivery.trackingNumber)} target="_blank" rel="noreferrer" style={{ color: 'var(--mat)' }}>
                       {order.delivery.trackingNumber}
                     </a>
                   </div>

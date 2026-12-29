@@ -80,7 +80,7 @@ const ChatWidget = observer(() => {
           {/* Header */}
           <div style={{
             padding: '12px 16px',
-            background: 'var(--ink)',
+            background: 'var(--mat)',
             display: 'flex', alignItems: 'center', justifyContent: 'space-between',
             flexShrink: 0,
           }}>
@@ -135,7 +135,7 @@ const ChatWidget = observer(() => {
                     padding: '8px 12px',
                     borderRadius: isUser ? '16px 16px 4px 16px' : '16px 16px 16px 4px',
                     background: isUser
-                      ? 'var(--ink)'
+                      ? 'var(--mat)'
                       : 'var(--soft)',
                     color: isUser ? '#fff' : 'var(--text)',
                     fontSize: 13, lineHeight: 1.5,
@@ -185,7 +185,7 @@ const ChatWidget = observer(() => {
               style={{
                 width: 36, height: 36, borderRadius: '50%', border: 'none',
                 background: canSend
-                  ? 'var(--ink)'
+                  ? 'var(--mat)'
                   : '#f0f0f0',
                 cursor: canSend ? 'pointer' : 'default',
                 display: 'flex', alignItems: 'center', justifyContent: 'center',

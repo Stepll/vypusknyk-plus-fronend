@@ -6,7 +6,7 @@ import type { ConstructorRulesResponse, DeliveryMethodResponse, PaymentMethodRes
 import { getConstructorRules } from '../../api/constructor-rules'
 import { getDeliveryMethods } from '../../api/delivery-methods'
 import { getPaymentMethods } from '../../api/payment-methods'
-import LinedTextarea from '../../components/ui/LinedTextarea'
+import NamesTextarea from '../../components/ui/NamesTextarea'
 import NamesFields from '../../components/ui/NamesFields'
 import { itemNamesCount, quantityFor, readyTexts, tidyItem } from '../../utils/draft'
 import { deliveryAddress } from '../../utils/delivery'
@@ -98,7 +98,7 @@ function ItemFields({ id, item, rules, emblems, onChange }: {
 
       {(badge || certificate) && (
         <Field id={`${id}-names`} label="Кожне ім'я з нового рядка">
-          <LinedTextarea id={`${id}-names`} value={list} onChange={changeList} />
+          <NamesTextarea id={`${id}-names`} value={list} onChange={changeList} />
         </Field>
       )}
 

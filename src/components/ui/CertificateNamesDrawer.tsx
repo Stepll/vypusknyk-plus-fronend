@@ -52,7 +52,7 @@ export default function CertificateNamesDrawer({ open, onClose, data, onChange }
             autoSize={{ minRows: 8, maxRows: 20 }}
           />
           {count > 0 && (
-            <p style={{ margin: 0, fontSize: 13, color: 'var(--ink)', fontWeight: 600 }}>
+            <p style={{ margin: 0, fontSize: 13, color: 'var(--mat)', fontWeight: 600 }}>
               {count} {count === 1 ? 'грамота' : count < 5 ? 'грамоти' : 'грамот'}
             </p>
           )}

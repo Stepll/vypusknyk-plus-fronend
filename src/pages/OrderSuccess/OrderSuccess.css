@@ -9,7 +9,6 @@
 
 .os-card {
   background: var(--paper);
-  border-radius: 4px;
   box-shadow: var(--shadow-lift);
   padding: 48px 40px;
   max-width: 480px;
@@ -33,18 +32,18 @@
 }
 
 .os-title {
-  font-family: var(--font-hand);
-  font-size: 37px;
-  font-weight: 700;
-  color: var(--ink);
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--text);
   margin: 0;
-  line-height: 1.05;
+  line-height: 1.1;
 }
 
 .os-order-number {
   font-size: 18px;
   font-weight: 700;
-  color: var(--ink);
+  color: var(--mat);
   margin: 4px 0 0;
 }
 
@@ -67,19 +66,18 @@
 
 .os-btn {
   height: 44px !important;
-  border-radius: 6px !important;
   font-weight: 700 !important;
   padding: 0 28px !important;
 }
 
 .os-btn--primary {
-  background: var(--ink) !important;
-  border-color: var(--ink) !important;
+  background: var(--mat) !important;
+  border-color: var(--mat) !important;
 }
 
 .os-btn--primary:hover {
-  background: var(--ink-dark) !important;
-  border-color: var(--ink) !important;
+  background: var(--mat-dark) !important;
+  border-color: var(--mat) !important;
 }
 
 .os-btn--secondary {
@@ -88,8 +86,8 @@
 }
 
 .os-btn--secondary:hover {
-  border-color: var(--ink) !important;
-  color: var(--ink) !important;
+  border-color: var(--mat) !important;
+  color: var(--mat) !important;
 }
 
 @media (max-width: 480px) {

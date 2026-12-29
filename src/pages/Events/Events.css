@@ -19,17 +19,17 @@
 .events-hero__label {
   font-size: 13px;
   font-weight: 700;
-  color: var(--ink);
+  color: var(--mat);
   margin-bottom: 16px;
 }
 
 .events-hero__title {
-  font-family: var(--font-hand);
-  font-size: 69px;
-  font-weight: 700;
-  color: var(--ink);
+  font-size: 52px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--text);
   margin: 0 0 16px;
-  line-height: 1.05;
+  line-height: 1.1;
 }
 
 .events-hero__subtitle {
@@ -81,18 +81,18 @@
   box-shadow: 0 0 0 2px var(--muted);
 }
 .tl-dot--upcoming {
-  background: #10b981;
-  box-shadow: 0 0 0 2px #10b981;
+  background: var(--mat);
+  box-shadow: 0 0 0 2px var(--mat);
 }
 .tl-dot--urgent   {
-  background: #ef4444;
-  box-shadow: 0 0 0 2px var(--red);
+  background: var(--tape);
+  box-shadow: 0 0 0 2px var(--tape);
   animation: pulse-dot 1.5s ease-in-out infinite;
 }
 
 @keyframes pulse-dot {
-  0%, 100% { box-shadow: 0 0 0 2px #ef4444; }
-  50%       { box-shadow: 0 0 0 6px rgba(239, 68, 68, 0.2); }
+  0%, 100% { box-shadow: 0 0 0 2px var(--tape); }
+  50%       { box-shadow: 0 0 0 6px rgba(236, 212, 136, 0.35); }
 }
 
 /* ── Event cards ──────────────────────────────────────────────────────────── */
@@ -102,7 +102,6 @@
   width: calc(50% - 56px);
   right: calc(50% + 28px);
   background: var(--paper);
-  border-radius: 4px;
   padding: 14px 18px;
   box-shadow: var(--shadow-paper);
   border-right: 4px solid transparent;
@@ -134,10 +133,10 @@
   border-color: var(--line);
 }
 .ev-card--upcoming                      {
-  border-color: #10b981;
+  border-color: var(--mat);
 }
 .ev-card--urgent                        {
-  border-color: var(--red);
+  border-color: var(--tape);
 }
 
 /* ── Card header ──────────────────────────────────────────────────────────── */
@@ -169,7 +168,6 @@
   font-weight: 700;
   white-space: nowrap;
   padding: 3px 10px;
-  border-radius: 6px;
   flex-shrink: 0;
 }
 
@@ -178,12 +176,12 @@
   color: var(--muted);
 }
 .ev-day-label--upcoming {
-  background: #d1fae5;
-  color: #065f46;
+  background: var(--soft);
+  color: var(--mat);
 }
 .ev-day-label--urgent   {
-  background: #fee2e2;
-  color: #991b1b;
+  background: var(--tape);
+  color: var(--tape-ink);
 }
 
 .ev-chevron {
@@ -200,7 +198,7 @@
 
 .ev-chevron--open {
   transform: rotate(90deg);
-  color: var(--red) !important;
+  color: var(--text) !important;
 }
 
 /* ── Card body (expandable) ───────────────────────────────────────────────── */
@@ -221,10 +219,10 @@
   color: var(--muted);
 }
 .ev-date--upcoming {
-  color: #047857;
+  color: var(--mat);
 }
 .ev-date--urgent   {
-  color: var(--red);
+  color: var(--text);
 }
 
 .ev-desc {
@@ -239,7 +237,6 @@
 .ev-discount {
   background: var(--soft);
   border: 1px solid var(--line-strong);
-  border-radius: 4px;
   padding: 12px 14px;
   margin-bottom: 14px;
 }
@@ -249,9 +246,8 @@
   font-size: 13px;
   font-weight: 700;
   background: var(--soft);
-  color: var(--ink);
+  color: var(--mat);
   padding: 3px 10px;
-  border-radius: 6px;
   margin-bottom: 6px;
 }
 
@@ -272,10 +268,9 @@
 }
 
 .ev-btn-primary {
-  background: var(--ink) !important;
+  background: var(--mat) !important;
   color: #ffffff !important;
-  border-color: var(--ink) !important;
-  border-radius: 6px !important;
+  border-color: var(--mat) !important;
   font-weight: 700 !important;
   font-size: 14px !important;
   height: 36px !important;
@@ -283,8 +278,8 @@
 }
 
 .ev-btn-primary:hover {
-  background: var(--ink-dark) !important;
-  border-color: var(--ink) !important;
+  background: var(--mat-dark) !important;
+  border-color: var(--mat) !important;
   transition: all 0.2s !important;
 }
 
@@ -292,7 +287,6 @@
   background: transparent !important;
   color: var(--muted) !important;
   border: 1.5px solid var(--line) !important;
-  border-radius: 6px !important;
   font-weight: 600 !important;
   font-size: 14px !important;
   height: 36px !important;
@@ -300,8 +294,8 @@
 }
 
 .ev-btn-secondary:hover {
-  border-color: var(--ink) !important;
-  color: var(--ink) !important;
+  border-color: var(--mat) !important;
+  color: var(--mat) !important;
   transition: all 0.2s !important;
 }
 
@@ -346,23 +340,22 @@
   filter: drop-shadow(0 0 5px rgba(233, 30, 140, 0.45));
   border-top: 8px solid transparent;
   border-bottom: 8px solid transparent;
-  border-right: 13px solid var(--ink);
+  border-right: 13px solid var(--mat);
 }
 
 /* Left-side marker: arrow points right ▶ toward line */
 .today-marker--left .today-marker__arrow {
   border-right: none;
-  border-left: 13px solid var(--ink);
+  border-left: 13px solid var(--mat);
 }
 
 .today-marker__label {
   font-size: 13px;
   font-weight: 700;
-  color: var(--ink);
+  color: var(--mat);
   background: var(--soft);
   border: 1.5px solid var(--line-strong);
   padding: 4px 14px;
-  border-radius: 6px;
   white-space: nowrap;
 }
 
@@ -421,11 +414,11 @@
   }
 
   .ev-card--upcoming {
-    border-left-color: #10b981;
+    border-left-color: var(--mat);
   }
 
   .ev-card--urgent {
-    border-left-color: var(--red);
+    border-left-color: var(--tape);
   }
 
   .ev-header {

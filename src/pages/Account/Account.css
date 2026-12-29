@@ -67,7 +67,7 @@
   width: 56px;
   height: 56px;
   border-radius: 50%;
-  background: var(--ink);
+  background: var(--mat);
   color: #ffffff;
   font-size: 22px;
   font-weight: 700;
@@ -103,7 +103,6 @@
 .ac-tabs {
   display: flex;
   background: var(--soft);
-  border-radius: 6px;
   padding: 4px;
   gap: 0;
 }
@@ -113,7 +112,6 @@
   height: 36px;
   border: none;
   background: none;
-  border-radius: 6px;
   font-size: 15px;
   font-weight: 600;
   color: var(--muted);
@@ -132,7 +130,6 @@
 
 .ac-section {
   background: var(--paper);
-  border-radius: 4px;
   box-shadow: var(--shadow-paper);
   padding: 24px;
   display: flex;
@@ -169,7 +166,7 @@
 
 .ac-error {
   font-size: 13px;
-  color: var(--red);
+  color: var(--error);
   font-weight: 500;
 }
 
@@ -178,23 +175,21 @@
 .ac-save-btn {
   width: 100% !important;
   height: 44px !important;
-  border-radius: 6px !important;
   font-size: 15px !important;
   font-weight: 700 !important;
-  background: var(--ink) !important;
-  border-color: var(--ink) !important;
+  background: var(--mat) !important;
+  border-color: var(--mat) !important;
   margin-top: 4px;
 }
 
 .ac-save-btn:hover {
-  background: var(--ink-dark) !important;
-  border-color: var(--ink) !important;
+  background: var(--mat-dark) !important;
+  border-color: var(--mat) !important;
 }
 
 .ac-password-btn {
   width: 100% !important;
   height: 44px !important;
-  border-radius: 6px !important;
   font-size: 15px !important;
   font-weight: 700 !important;
   border-color: var(--line) !important;
@@ -203,14 +198,13 @@
 }
 
 .ac-password-btn:hover {
-  border-color: var(--ink) !important;
-  color: var(--ink) !important;
+  border-color: var(--mat) !important;
+  color: var(--mat) !important;
 }
 
 .ac-logout-btn {
   width: 100% !important;
   height: 44px !important;
-  border-radius: 6px !important;
   font-size: 15px !important;
   font-weight: 700 !important;
   margin-top: 4px;
@@ -260,7 +254,6 @@
 
 .ac-order-card {
   background: var(--paper);
-  border-radius: 4px;
   box-shadow: var(--shadow-paper);
   display: flex;
   overflow: hidden;
@@ -394,10 +387,9 @@
 .ac-order-card__details-btn {
   font-size: 14px;
   font-weight: 600;
-  color: var(--ink);
+  color: var(--mat);
   background: var(--soft);
   border: none;
-  border-radius: 6px;
   padding: 6px 16px;
   cursor: pointer;
   transition: background 0.15s, color 0.15s;
@@ -406,7 +398,7 @@
 
 .ac-order-card__details-btn:hover {
   background: var(--soft);
-  color: var(--ink);
+  color: var(--mat);
 }
 
 /* ── Designs ─────────────────────────────────────────────────────────────── */
@@ -419,7 +411,6 @@
 
 .ac-design-card {
   background: var(--paper);
-  border-radius: 4px;
   box-shadow: var(--shadow-paper);
   overflow: hidden;
   display: flex;
@@ -474,10 +465,9 @@
 .ac-design-card__tag {
   font-size: 13px;
   font-weight: 600;
-  color: var(--ink);
+  color: var(--mat);
   background: var(--soft);
   padding: 2px 10px;
-  border-radius: 6px;
 }
 
 .ac-design-card__actions {
@@ -489,17 +479,15 @@
 .ac-design-card__open-btn {
   flex: 1;
   height: 36px !important;
-  border-radius: 6px !important;
   font-size: 14px !important;
   font-weight: 700 !important;
-  background: var(--ink) !important;
-  border-color: var(--ink) !important;
+  background: var(--mat) !important;
+  border-color: var(--mat) !important;
 }
 
 .ac-design-card__cart-btn {
   flex: 1;
   height: 36px !important;
-  border-radius: 6px !important;
   font-size: 14px !important;
   font-weight: 600 !important;
   border-color: var(--line) !important;
@@ -507,8 +495,8 @@
 }
 
 .ac-design-card__cart-btn:hover {
-  border-color: var(--ink) !important;
-  color: var(--ink) !important;
+  border-color: var(--mat) !important;
+  color: var(--mat) !important;
 }
 
 .ac-design-card__remove-btn {
@@ -528,8 +516,8 @@
 }
 
 .ac-design-card__remove-btn:hover {
-  background: #fee2e2;
-  color: var(--red);
+  background: #f6e6e4;
+  color: var(--error);
 }
 
 /* ── Responsive ──────────────────────────────────────────────────────────── */

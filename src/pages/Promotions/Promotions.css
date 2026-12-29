@@ -14,7 +14,7 @@
   background: transparent;
   padding: calc(var(--nav-height) + 56px) var(--page-pad) 64px;
   text-align: center;
-  color: var(--ink);
+  color: var(--mat);
 }
 
 .promo-hero__content {
@@ -29,10 +29,10 @@
 }
 
 .promo-hero__title {
-  font-family: var(--font-hand);
   font-size: clamp(46px, 7vw, 72px);
-  font-weight: 700;
-  line-height: 1;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
   margin: 0;
 }
 
@@ -66,12 +66,12 @@
 }
 
 .promo-section__title {
-  font-family: var(--font-hand);
-  font-size: 37px;
-  font-weight: 700;
-  color: var(--ink);
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--text);
   margin: 0 0 10px;
-  line-height: 1.05;
+  line-height: 1.1;
 }
 
 .promo-section__subtitle {
@@ -92,7 +92,6 @@
   position: relative;
   background: var(--paper);
   border: 1.5px solid var(--line);
-  border-radius: 4px;
   padding: 28px;
   box-shadow: var(--shadow-paper);
   display: flex;
@@ -118,23 +117,22 @@
   font-size: 13px;
   font-weight: 700;
   padding: 4px 10px;
-  border-radius: 6px;
   align-self: flex-start;
-  background: #d1fae5;
-  color: #065f46;
+  background: var(--soft);
+  color: var(--mat);
 }
 
 .promo-card--upcoming .promo-card__badge {
-  background: #dbeafe;
-  color: #1e40af;
+  background: var(--soft);
+  color: var(--text);
 }
 
 .promo-card__discount {
-  font-family: var(--font-hand);
-  font-size: 53px;
-  font-weight: 700;
-  color: var(--red);
-  line-height: 1.05;
+  font-size: 40px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  line-height: 1.1;
 }
 
 .promo-card__name {
@@ -161,7 +159,6 @@
   color: var(--muted);
   background: var(--soft);
   padding: 3px 10px;
-  border-radius: 6px;
   border: 1px solid var(--line);
 }
 
@@ -183,11 +180,9 @@
 
 .promo-activate__input {
   flex: 1;
-  border-radius: 4px !important;
 }
 
 .promo-activate__btn {
-  border-radius: 4px !important;
   font-weight: 600 !important;
   padding: 0 24px !important;
 }
@@ -207,7 +202,6 @@
 }
 
 .promo-ticket {
-  border-radius: 16px;
   overflow: visible;
   filter: drop-shadow(0 6px 20px color-mix(in srgb, var(--ticket-color) 40%, transparent));
   transform-style: preserve-3d;
@@ -309,7 +303,6 @@
   color: var(--muted);
   background: rgba(255, 255, 255, 0.15);
   padding: 3px 10px;
-  border-radius: 20px;
 }
 
 /* ─── Empty / Login CTA ───────────────────────────────────────── */
@@ -357,7 +350,6 @@
 .task-card {
   background: var(--paper);
   border: 1.5px solid var(--line);
-  border-radius: 4px;
   padding: 24px;
   box-shadow: var(--shadow-paper);
   display: flex;
@@ -372,8 +364,8 @@
 }
 
 .task-card--done {
-  border-color: #bbf7d0;
-  background: #f0fdf4;
+  border-color: var(--line-strong);
+  background: var(--soft);
 }
 
 .task-card__reward {
@@ -406,7 +398,6 @@
   color: var(--task-color);
   background: color-mix(in srgb, var(--task-color) 12%, transparent);
   padding: 2px 8px;
-  border-radius: 6px;
   flex-shrink: 0;
 }
 
@@ -429,7 +420,7 @@
 }
 
 .task-card__meta--deadline {
-  color: #f59e0b;
+  color: #8a5a00;
   font-weight: 500;
 }
 
@@ -440,14 +431,12 @@
 .task-card__progress-bar {
   height: 6px;
   background: var(--soft);
-  border-radius: 99px;
   overflow: hidden;
   margin-bottom: 4px;
 }
 
 .task-card__progress-fill {
   height: 100%;
-  border-radius: 99px;
   transition: width 0.4s ease;
 }
 
@@ -463,7 +452,7 @@
   gap: 6px;
   font-size: 14px;
   font-weight: 600;
-  color: #16a34a;
+  color: var(--mat);
   margin-top: 4px;
 }
 

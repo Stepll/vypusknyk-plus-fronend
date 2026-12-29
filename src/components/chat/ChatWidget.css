@@ -10,8 +10,8 @@
   height: 52px;
   border: none;
   border-radius: 50%;
-  background: var(--ink);
-  box-shadow: 0 6px 16px rgba(29, 37, 64, 0.35);
+  background: var(--mat);
+  box-shadow: 0 6px 16px rgba(20, 35, 28, 0.35);
   cursor: pointer;
   transition: bottom 0.25s ease;
 }
@@ -26,7 +26,6 @@
   width: 340px;
   height: min(480px, calc(100dvh - 48px));
   overflow: hidden;
-  border-radius: 8px;
   background: var(--paper);
   box-shadow: 0 8px 40px rgba(0, 0, 0, 0.18);
 }

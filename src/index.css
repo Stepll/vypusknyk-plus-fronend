@@ -1,25 +1,28 @@
 @import "tailwindcss";
-@import "@fontsource-variable/caveat";
-@import "@fontsource-variable/nunito-sans";
+@import "@fontsource-variable/commissioner";
 
+/* The shop is a cutting room: a green cutting mat, ribbons laid out to scale and a yellow measuring tape */
 :root {
-  --ink: #1f3a93;
-  --ink-dark: #152a70;
-  --red: #c8202f;
-  --text: #1d2540;
-  --muted: #56607c;
+  --mat: #2f5649;
+  --mat-dark: #1f3d33;
+  --mat-text: #f4f8f5;
+  --mat-line: rgba(255, 255, 255, 0.16);
+  --tape: #ecd488;
+  --tape-ink: #2e2a18;
+
+  --bg: #f3f6f3;
   --paper: #ffffff;
-  --soft: #e9f0fa;
-  --line: #cfdcee;
-  --line-strong: #a9bddb;
-  --grid-line: #d9e6f5;
-  --tape: rgba(242, 220, 143, 0.82);
+  --soft: #e3ebe5;
+  --text: #1f332c;
+  --muted: #4d6158;
+  --line: #c6d3cb;
+  --line-strong: #6f8a7e;
+  --error: #a3302b;
 
-  --font-body: 'Nunito Sans Variable', system-ui, 'Segoe UI', sans-serif;
-  --font-hand: 'Caveat Variable', 'Segoe Print', cursive;
+  --font-body: 'Commissioner Variable', 'Segoe UI', system-ui, sans-serif;
 
-  --shadow-paper: 0 10px 22px -12px rgba(29, 37, 64, 0.38), 0 1px 3px rgba(29, 37, 64, 0.1);
-  --shadow-lift: 0 18px 34px -14px rgba(29, 37, 64, 0.5), 0 2px 5px rgba(29, 37, 64, 0.12);
+  --shadow-paper: 0 0 0 1px var(--line);
+  --shadow-lift: 0 0 0 1px var(--line), 0 16px 24px -14px rgba(20, 35, 28, 0.45);
 
   --nav-height: 64px;
   /* Space between the content and the edge of the screen */
@@ -39,15 +42,10 @@
   box-sizing: border-box;
 }
 
-/* The whole site lies on a sheet of squared paper */
 body {
   font-family: var(--font-body);
   color: var(--text);
-  background-color: var(--paper);
-  background-image:
-    linear-gradient(var(--grid-line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
-  background-size: 26px 26px;
+  background: var(--bg);
 }
 
 html {
@@ -56,11 +54,11 @@ html {
 }
 
 :focus-visible {
-  outline: 3px solid var(--red);
+  outline: 3px solid var(--text);
   outline-offset: 2px;
 }
 
-/* ── Notebook parts used on many pages ──────────────────────────────────── */
+/* ── Parts used on many pages ───────────────────────────────────────────── */
 
 .container {
   max-width: 1200px;
@@ -68,12 +66,12 @@ html {
   padding: 0 var(--page-pad);
 }
 
-.hand-title {
-  font-family: var(--font-hand);
-  font-weight: 700;
-  font-size: clamp(38px, 4.6vw, 56px);
-  line-height: 1;
-  color: var(--ink);
+.page-title {
+  font-size: clamp(30px, 3.6vw, 46px);
+  font-weight: 800;
+  line-height: 1.06;
+  letter-spacing: -0.025em;
+  color: var(--text);
   text-wrap: balance;
 }
 
@@ -83,19 +81,18 @@ html {
   box-shadow: var(--shadow-paper);
 }
 
-/* A strip of tape that holds a card */
-.taped::before {
-  content: '';
-  position: absolute;
-  z-index: 1;
-  top: -13px;
-  left: 50%;
-  width: 88px;
-  height: 26px;
-  margin-left: -44px;
-  background: var(--tape);
-  transform: rotate(-3deg);
-  pointer-events: none;
+/* A piece of the cutting mat. Its cell is 10 cm of the things that lie on it, see --cell */
+.mat {
+  background-color: var(--mat);
+  background-image:
+    linear-gradient(var(--mat-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--mat-line) 1px, transparent 1px);
+  background-size: var(--cell, 42px) var(--cell, 42px);
+  color: var(--mat-text);
+}
+
+.mat :focus-visible {
+  outline-color: #ffffff;
 }
 
 .ant-input-data-count,
@@ -117,9 +114,9 @@ html {
   }
 }
 
-.notebook-btn.ant-btn {
-  height: 52px;
-  padding: 0 28px;
+.main-btn.ant-btn {
+  height: 54px;
+  padding: 0 30px;
   font-size: 17px;
   font-weight: 700;
 }
@@ -128,7 +125,7 @@ html {
 @media (max-width: 900px) {
   input,
   select,
-  textarea:not(.lined-textarea) {
+  textarea {
     font-size: 16px !important;
   }
 }

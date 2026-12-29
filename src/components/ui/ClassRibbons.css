@@ -59,7 +59,7 @@
   justify-content: center;
   width: 48px;
   height: 20px;
-  box-shadow: 0 2px 4px rgba(29, 37, 64, 0.3);
+  box-shadow: 0 2px 4px rgba(20, 35, 28, 0.3);
 }
 
 .class-ribbons__look span::after {
@@ -75,6 +75,6 @@
 }
 
 .class-ribbons__look[aria-pressed='true'] span {
-  outline: 2px solid var(--red);
+  outline: 2px solid var(--text);
   outline-offset: 3px;
 }

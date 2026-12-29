@@ -34,7 +34,7 @@
 
 .bnd__pos-label--active {
   font-weight: 600;
-  color: var(--ink);
+  color: var(--mat);
 }
 
 .bnd__pos-hint {
@@ -52,7 +52,7 @@
 
 .bnd__count {
   font-size: 13px;
-  color: var(--ink);
+  color: var(--mat);
   font-weight: 600;
   margin: 6px 0 0;
 }

@@ -27,7 +27,7 @@ export default function BuyBar({ button, sum, note, onBuy }: BuyBarProps) {
         <span className="buy-bar__sum">{sum} грн</span>
         <span className="buy-bar__note">{note}</span>
       </p>
-      <Button type="primary" className="notebook-btn" onClick={onBuy}>До кошика</Button>
+      <Button type="primary" className="main-btn" onClick={onBuy}>До кошика</Button>
     </div>
   )
 }

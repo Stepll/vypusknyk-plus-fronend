@@ -11,7 +11,6 @@
 
 .auth-card {
   background: var(--paper);
-  border-radius: 4px;
   box-shadow: var(--shadow-lift);
   padding: 40px 36px;
   width: 100%;
@@ -24,13 +23,13 @@
 /* ── Logo ───────────────────────────────────────────────────────────────── */
 
 .auth-logo {
-  font-family: var(--font-hand);
   text-align: center;
-  font-size: 29px;
-  font-weight: 700;
-  color: var(--ink);
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--text);
   text-decoration: none;
-  line-height: 1.05;
+  line-height: 1.1;
 }
 
 /* ── Toggle ─────────────────────────────────────────────────────────────── */
@@ -38,7 +37,6 @@
 .auth-toggle {
   display: flex;
   background: var(--soft);
-  border-radius: 6px;
   padding: 4px;
   gap: 0;
 }
@@ -48,7 +46,6 @@
   height: 36px;
   border: none;
   background: none;
-  border-radius: 6px;
   font-size: 15px;
   font-weight: 600;
   color: var(--muted);
@@ -90,19 +87,19 @@
 
 .auth-forgot {
   font-size: 13px;
-  color: var(--ink);
+  color: var(--mat);
   text-decoration: none;
   transition: color 0.15s;
 }
 
 .auth-forgot:hover {
-  color: var(--ink);
+  color: var(--mat);
   text-decoration: underline;
 }
 
 .auth-error {
   font-size: 13px;
-  color: var(--red);
+  color: var(--error);
   font-weight: 500;
 }
 
@@ -111,10 +108,9 @@
 .auth-submit-btn {
   width: 100% !important;
   height: 46px !important;
-  border-radius: 6px !important;
   font-size: 16px !important;
   font-weight: 700 !important;
-  background: var(--ink) !important;
+  background: var(--mat) !important;
   border: none !important;
   margin-top: 4px;
 }
@@ -154,7 +150,6 @@
   gap: 10px;
   background: var(--paper);
   border: 1.5px solid var(--line);
-  border-radius: 6px;
   font-size: 15px;
   font-weight: 600;
   color: var(--text);

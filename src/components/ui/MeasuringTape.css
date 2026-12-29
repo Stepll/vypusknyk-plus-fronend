@@ -1,0 +1,155 @@
+/* The tape lies on the edge of the mat: the mat is above it, the page below */
+.tape {
+  --edge: 22px;
+  --height: 100px;
+
+  overflow-x: clip;
+  background: linear-gradient(var(--mat) calc(100% - var(--height) / 2), transparent 0);
+}
+
+.tape__inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 var(--page-pad);
+}
+
+.tape__mark-row {
+  position: relative;
+  height: 42px;
+}
+
+.tape__mark {
+  position: absolute;
+  bottom: 0;
+  left: clamp(60px, var(--edge) + (100% - 2 * var(--edge)) * var(--at), 100% - 60px);
+  width: 120px;
+  padding: 8px 0 9px;
+  transform: translateX(-50%);
+  background: var(--text);
+  color: #ffffff;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.tape__body {
+  position: relative;
+  height: var(--height);
+  color: var(--tape-ink);
+}
+
+/* The metal tip is on the left, on the right the tape goes past the screen */
+.tape__body::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 -8px;
+  width: 100vw;
+  border-left: 10px solid #aeb5b0;
+  background: var(--tape);
+  box-shadow: 0 10px 16px -10px rgba(20, 35, 28, 0.55);
+}
+
+.tape__scale {
+  position: absolute;
+  inset: 0;
+}
+
+.tape__tick,
+.tape__price {
+  position: absolute;
+  left: calc(var(--edge) + (100% - 2 * var(--edge)) * var(--at));
+}
+
+.tape__tick {
+  width: 40px;
+  margin-left: -20px;
+  padding-top: 32px;
+  background: linear-gradient(var(--tape-ink), var(--tape-ink)) top / 1.5px 15px no-repeat;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.tape__tick--major {
+  background-size: 1.5px 28px;
+}
+
+.tape__price {
+  bottom: 0;
+  height: 38px;
+  padding-top: 6px;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.tape__price:not(.tape__price--step) {
+  left: 12px;
+}
+
+.tape__price--step {
+  padding-left: 10px;
+  border-left: 1.5px dashed var(--tape-ink);
+}
+
+/* ── The mark that a finger or a mouse moves ─────────────────────────────── */
+
+.tape__range {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.tape__range::-webkit-slider-runnable-track {
+  height: var(--height);
+  background: transparent;
+}
+
+.tape__range::-webkit-slider-thumb {
+  width: 44px;
+  height: var(--height);
+  appearance: none;
+  background: linear-gradient(90deg, transparent 20px, var(--text) 20px 24px, transparent 24px);
+}
+
+.tape__range::-moz-range-track {
+  background: transparent;
+}
+
+.tape__range::-moz-range-thumb {
+  width: 44px;
+  height: var(--height);
+  border: none;
+  border-radius: 0;
+  background: linear-gradient(90deg, transparent 20px, var(--text) 20px 24px, transparent 24px);
+}
+
+.tape__range:focus-visible {
+  outline: 3px solid var(--text);
+  outline-offset: -5px;
+}
+
+@media (max-width: 600px) {
+  .tape {
+    --height: 92px;
+  }
+
+  .tape__tick {
+    font-size: 16px;
+  }
+
+  .tape__price {
+    font-size: 14px;
+  }
+
+  .tape__price--step {
+    padding-left: 8px;
+  }
+}

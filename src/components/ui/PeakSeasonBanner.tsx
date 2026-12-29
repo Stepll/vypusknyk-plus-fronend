@@ -10,8 +10,8 @@ const PeakSeasonBanner = observer(function PeakSeasonBanner() {
 
   return (
     <div style={{
-      background: '#f2dc8f',
-      color: 'var(--text)',
+      background: 'var(--tape)',
+      color: 'var(--tape-ink)',
       textAlign: 'center',
       padding: '8px 16px',
       fontSize: 15,

@@ -335,7 +335,7 @@ const RibbonConstructor = observer(function RibbonConstructor() {
           <span className="rc-breadcrumbs__sep">/</span>
           <span className="rc-breadcrumbs__current">Стрічка</span>
         </nav>
-        <h1 className="hand-title rc-title">Дизайн стрічки</h1>
+        <h1 className="page-title rc-title">Дизайн стрічки</h1>
       </div>
       <PeakSeasonBanner />
 
@@ -645,7 +645,7 @@ const RibbonConstructor = observer(function RibbonConstructor() {
                   <span className="rc-price-card__sum">{total} грн</span>
                 </div>
               )}
-          <Button ref={orderBtnRef} type="primary" block className="notebook-btn" onClick={handleAddToCart}>
+          <Button ref={orderBtnRef} type="primary" block className="main-btn" onClick={handleAddToCart}>
             Додати до кошика
           </Button>
           <Tooltip title={auth.isLoggedIn ? undefined : 'Увійдіть, щоб зберегти'}>

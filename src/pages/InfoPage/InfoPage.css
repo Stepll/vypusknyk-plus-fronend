@@ -15,12 +15,12 @@
 }
 
 .info-page__title {
-  font-family: var(--font-hand);
-  font-size: 48px;
-  font-weight: 700;
-  color: var(--ink);
+  font-size: 36px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--text);
   margin: 0 0 12px;
-  line-height: 1.05;
+  line-height: 1.1;
 }
 
 .info-page__updated {
@@ -39,7 +39,6 @@
 
 .info-page__body {
   background: var(--paper);
-  border-radius: 4px;
   padding: 48px 56px;
   box-shadow: var(--shadow-paper);
   line-height: 1.8;
@@ -102,7 +101,7 @@
 }
 
 .info-page__body a {
-  color: var(--ink);
+  color: var(--mat);
   text-decoration: none;
 }
 
@@ -113,10 +112,10 @@
 .info-page__body blockquote {
   margin: 16px 0;
   padding: 12px 20px;
-  background: #f0fdf4;
-  border-left: 4px solid #10b981;
+  background: var(--soft);
+  border-left: 4px solid var(--mat);
   border-radius: 0 6px 6px 0;
-  color: #065f46;
+  color: var(--mat);
 }
 
 .info-page__body blockquote p {
@@ -152,7 +151,6 @@
 .info-page__body code {
   background: var(--soft);
   padding: 2px 6px;
-  border-radius: 4px;
   font-size: 14px;
   font-family: monospace;
 }
@@ -164,7 +162,6 @@
   background: linear-gradient(90deg, var(--soft) 25%, var(--line) 50%, var(--soft) 75%);
   background-size: 200% 100%;
   animation: skeleton-shimmer 1.4s infinite;
-  border-radius: 4px;
 }
 
 @keyframes skeleton-shimmer {
@@ -180,9 +177,10 @@
 
 @media (max-width: 640px) {
   .info-page__title {
-    font-family: var(--font-hand);
-    font-size: 34px;
-    line-height: 1.05;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+    font-size: 26px;
+    line-height: 1.1;
   }
 
   .info-page__body {

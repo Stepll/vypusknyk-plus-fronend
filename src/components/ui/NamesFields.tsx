@@ -1,6 +1,6 @@
 import { useId } from 'react'
 import { Input, Button } from 'antd'
-import LinedTextarea from './LinedTextarea'
+import NamesTextarea from './NamesTextarea'
 import { splitNames, type ClassGroup } from '../../utils/names'
 import { plural } from '../../utils/plural'
 import './NamesFields.css'
@@ -45,7 +45,7 @@ export default function NamesFields({ groups, onChange }: NamesFieldsProps) {
                 <span className="names-fields__count">{count} {plural(count, ["ім'я", 'імені', 'імен'])}</span>
               )}
             </div>
-            <LinedTextarea
+            <NamesTextarea
               id={`${id}-names-${i}`}
               value={group.names}
               onChange={v => updateGroup(i, 'names', v)}

@@ -1,0 +1,57 @@
+.names-tape {
+  --row: 34px;
+
+  display: flex;
+  border: 1.5px solid var(--line-strong);
+  background: var(--paper);
+}
+
+.names-tape:focus-within {
+  outline: 3px solid var(--text);
+  outline-offset: 2px;
+}
+
+.names-tape__marks {
+  flex-shrink: 0;
+  width: 50px;
+  /* The list beside it sets the height */
+  height: 0;
+  min-height: 100%;
+  overflow: hidden;
+  background: var(--tape);
+  color: var(--tape-ink);
+  font-size: 16px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.names-tape__marks span {
+  display: block;
+  height: var(--row);
+  padding-right: 20px;
+  background:
+    linear-gradient(var(--tape-ink), var(--tape-ink)) right / 14px 1.5px no-repeat,
+    linear-gradient(var(--tape-ink), var(--tape-ink)) right bottom / 7px 1px no-repeat;
+  line-height: var(--row);
+  text-align: right;
+}
+
+.names-tape__list {
+  display: block;
+  flex: 1;
+  min-width: 0;
+  padding: 0 14px;
+  border: none;
+  outline: none;
+  resize: none;
+  background: none;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 17px;
+  line-height: var(--row);
+}
+
+.names-tape__list::placeholder {
+  color: var(--muted);
+  opacity: 0.85;
+}

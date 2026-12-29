@@ -48,12 +48,12 @@
 }
 
 .hub-hero__title {
-  font-family: var(--font-hand);
-  font-size: 63px;
-  font-weight: 700;
-  color: var(--ink);
+  font-size: 48px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--text);
   margin: 0 0 12px;
-  line-height: 1.05;
+  line-height: 1.1;
 }
 
 .hub-hero__sub {
@@ -93,7 +93,6 @@
 
 .hub-card {
   background: var(--paper);
-  border-radius: 4px;
   overflow: hidden;
   box-shadow: var(--shadow-paper);
   display: flex;
@@ -152,12 +151,12 @@
 }
 
 .hub-card__title {
-  font-family: var(--font-hand);
-  font-size: 36px;
-  font-weight: 700;
-  color: var(--ink);
+  font-size: 27px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--text);
   margin: 0;
-  line-height: 1.05;
+  line-height: 1.1;
 }
 
 .hub-card__soon-badge {
@@ -166,7 +165,6 @@
   background: var(--soft);
   color: var(--muted);
   padding: 3px 8px;
-  border-radius: 6px;
 }
 
 .hub-card__desc {
@@ -180,18 +178,17 @@
 .hub-card__btn {
   width: 100% !important;
   height: 44px !important;
-  border-radius: 6px !important;
   font-weight: 700 !important;
   font-size: 15px !important;
-  background: var(--ink) !important;
-  border-color: var(--ink) !important;
+  background: var(--mat) !important;
+  border-color: var(--mat) !important;
   color: #ffffff !important;
   margin-top: 4px;
 }
 
 .hub-card__btn:not(:disabled):hover {
-  background: var(--ink-dark) !important;
-  border-color: var(--ink) !important;
+  background: var(--mat-dark) !important;
+  border-color: var(--mat) !important;
 }
 
 /* ── Responsive ──────────────────────────────────────────────────────────── */

@@ -20,7 +20,6 @@
   background: var(--paper);
   color: var(--text);
   padding: 12px 18px 12px 14px;
-  border-radius: 6px;
   box-shadow: var(--shadow-lift);
   font-size: 15px;
   font-weight: 600;
@@ -42,7 +41,7 @@
 .cart-toast__icon {
   width: 20px;
   height: 20px;
-  color: #10b981;
+  color: var(--mat);
   flex-shrink: 0;
   display: flex;
   align-items: center;

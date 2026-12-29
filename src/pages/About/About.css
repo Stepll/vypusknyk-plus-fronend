@@ -27,17 +27,17 @@
 .about-hero__label {
   font-size: 13px;
   font-weight: 700;
-  color: var(--ink);
+  color: var(--mat);
   margin-bottom: 20px;
 }
 
 .about-hero__title {
-  font-family: var(--font-hand);
-  font-size: 53px;
-  font-weight: 700;
-  color: var(--ink);
+  font-size: 40px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--text);
   margin: 0;
-  line-height: 1.05;
+  line-height: 1.1;
 }
 
 /* ── Stats ────────────────────────────────────────────────────────────────── */
@@ -56,11 +56,11 @@
 }
 
 .about-stat__value {
-  font-family: var(--font-hand);
-  font-size: 69px;
-  font-weight: 700;
-  color: var(--ink);
-  line-height: 1.05;
+  font-size: 52px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  line-height: 1.1;
   margin-bottom: 8px;
 }
 
@@ -73,12 +73,12 @@
 /* ── Section common ───────────────────────────────────────────────────────── */
 
 .about-section-title {
-  font-family: var(--font-hand);
-  font-size: 45px;
-  font-weight: 700;
-  color: var(--ink);
+  font-size: 34px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--text);
   margin: 4px 0 0;
-  line-height: 1.05;
+  line-height: 1.1;
 }
 
 .about-who .about-section-title {
@@ -122,7 +122,6 @@
   width: 100%;
   aspect-ratio: 4 / 3;
   background: var(--soft);
-  border-radius: 4px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -153,14 +152,13 @@
   position: relative;
   padding: 32px 28px;
   background: var(--soft);
-  border-radius: 4px;
   border: 1px solid var(--line);
 }
 
 .about-step__num {
   font-size: 14px;
   font-weight: 700;
-  color: var(--ink);
+  color: var(--mat);
   margin-bottom: 14px;
 }
 
@@ -181,10 +179,9 @@
 .about-step__note {
   margin: 12px 0 0;
   font-size: 13px;
-  color: var(--ink);
+  color: var(--mat);
   font-weight: 600;
   background: var(--soft);
-  border-radius: 6px;
   padding: 6px 10px;
 }
 
@@ -205,7 +202,6 @@
 .about-why-card {
   height: 100%;
   background: var(--paper);
-  border-radius: 4px;
   padding: 32px 28px;
   border: 1px solid var(--line);
   box-shadow: var(--shadow-paper);
@@ -281,7 +277,6 @@
 
 .about-contact-card {
   background: var(--paper);
-  border-radius: 4px;
   padding: 28px 24px;
   border: 1px solid var(--line);
   box-shadow: var(--shadow-paper);
@@ -305,7 +300,7 @@
 }
 
 .about-contact-card__value:hover {
-  color: var(--ink);
+  color: var(--mat);
 }
 
 .about-contact-card__hours {
@@ -324,7 +319,6 @@
   font-weight: 600;
   color: var(--muted);
   background: var(--soft);
-  border-radius: 6px;
   padding: 5px 14px;
   text-decoration: none;
   transition: all 0.15s;
@@ -332,7 +326,7 @@
 
 .about-contact-card__msg-btn:hover {
   background: var(--soft);
-  color: var(--ink);
+  color: var(--mat);
 }
 
 .about-contacts__cta {
@@ -342,10 +336,9 @@
 }
 
 .about-cta-btn {
-  background: var(--ink) !important;
+  background: var(--mat) !important;
   color: #ffffff !important;
-  border-color: var(--ink) !important;
-  border-radius: 6px !important;
+  border-color: var(--mat) !important;
   font-weight: 700 !important;
   font-size: 15px !important;
   height: 44px !important;
@@ -353,8 +346,8 @@
 }
 
 .about-cta-btn:hover {
-  background: var(--ink-dark) !important;
-  border-color: var(--ink) !important;
+  background: var(--mat-dark) !important;
+  border-color: var(--mat) !important;
   transition: all 0.2s !important;
 }
 
@@ -362,7 +355,6 @@
   background: transparent !important;
   color: var(--muted) !important;
   border: 1.5px solid var(--line) !important;
-  border-radius: 6px !important;
   font-weight: 600 !important;
   font-size: 15px !important;
   height: 44px !important;
@@ -370,8 +362,8 @@
 }
 
 .about-cta-btn-secondary:hover {
-  border-color: var(--ink) !important;
-  color: var(--ink) !important;
+  border-color: var(--mat) !important;
+  color: var(--mat) !important;
   transition: all 0.2s !important;
 }
 
@@ -398,9 +390,10 @@
 
 @media (max-width: 768px) {
   .about-hero__title {
-    font-family: var(--font-hand);
-    font-size: 37px;
-    line-height: 1.05;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+    font-size: 28px;
+    line-height: 1.1;
   }
 
   .about-stats__grid {

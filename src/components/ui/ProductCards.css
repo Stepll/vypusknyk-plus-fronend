@@ -1,0 +1,327 @@
+/* ── Parts of both cards ─────────────────────────────────────────────────── */
+
+.product-price {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.product-choose {
+  flex-shrink: 0;
+  padding: 9px 18px;
+  border: 1.5px solid var(--mat);
+  color: var(--mat);
+  font-weight: 700;
+  line-height: 22px;
+  transition: background 0.15s, color 0.15s;
+}
+
+a:hover > * .product-choose {
+  background: var(--mat);
+  color: #ffffff;
+}
+
+.product-badges {
+  display: flex;
+  gap: 6px;
+}
+
+.product-badges span {
+  padding: 3px 8px;
+  background: var(--tape);
+  color: var(--tape-ink);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.ribbon-card h2,
+.product-tile h2,
+.product-tile h3 {
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.28;
+  text-wrap: balance;
+}
+
+.ribbon-card__desc,
+.product-tile__desc {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+/* ── Wide cards: ribbons on a shelf ──────────────────────────────────────── */
+
+.ribbon-rack {
+  container-type: inline-size;
+}
+
+/* The ribbon is 60% of the card, the mat around it adds 2% on each side */
+.ribbon-rack > * {
+  --cell: 6cqw;
+  --mat-start: 2cqw;
+}
+
+.ribbon-rack__ruler {
+  width: 64cqw;
+  background-image: none;
+}
+
+.ribbon-rack__ruler .mat-ruler {
+  height: 34px;
+}
+
+.ribbon-rack ul {
+  list-style: none;
+  background: var(--paper);
+  box-shadow: inset 0 -1px var(--line), inset -1px 0 var(--line);
+}
+
+.ribbon-card a {
+  display: flex;
+  color: inherit;
+  text-decoration: none;
+}
+
+.ribbon-card__mat {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  width: 64cqw;
+  height: calc(var(--cell) * 1.7);
+  overflow: hidden;
+  background:
+    linear-gradient(var(--mat-line), var(--mat-line)) top / 100% 1px no-repeat,
+    linear-gradient(90deg, var(--mat-line) 1px, transparent 1px) var(--mat-start) 0 / var(--cell) 100%,
+    var(--mat);
+}
+
+.ribbon-card__ribbon {
+  display: block;
+  width: 60cqw;
+  margin-left: var(--mat-start);
+  transition: transform 0.25s ease;
+}
+
+/* The chosen ribbon moves out a little, as if a hand takes it from the shelf */
+.ribbon-card a:hover .ribbon-card__ribbon,
+.ribbon-card a:focus-visible .ribbon-card__ribbon {
+  transform: translateX(1cqw);
+}
+
+/* A photo needs more height: the ribbon on it may lie a bit higher or lower than the middle */
+.ribbon-card--photo .ribbon-card__mat {
+  height: calc(var(--cell) * 2.5);
+}
+
+.ribbon-card__mat img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 36%;
+}
+
+.ribbon-card__info {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 18px;
+  min-width: 0;
+  padding: 10px 20px 10px 24px;
+  border-top: 1px solid var(--line);
+}
+
+.ribbon-card__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+}
+
+.ribbon-card__buy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+/* ── Usual cards ─────────────────────────────────────────────────────────── */
+
+.product-tiles {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 36px 20px;
+  list-style: none;
+}
+
+.product-tile--4 { grid-column: span 3; }
+.product-tile--3 { grid-column: span 4; }
+.product-tile--2 { grid-column: span 6; }
+.product-tile--1 { grid-column: span 12; }
+
+.product-tile a {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: 100%;
+  color: inherit;
+  text-decoration: none;
+}
+
+.product-tile__picture {
+  position: relative;
+  display: block;
+  height: 214px;
+  overflow: hidden;
+}
+
+.product-tile__picture svg {
+  transition: transform 0.25s ease;
+}
+
+.product-tile a:hover svg {
+  transform: scale(1.05);
+}
+
+.product-tile__picture .product-badges {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+}
+
+.product-tile__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.product-tile__buy {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 8px;
+}
+
+/* The only card in a row lies on its side */
+@media (min-width: 1001px) {
+  .product-tile--1 a {
+    flex-direction: row;
+    gap: 28px;
+  }
+
+  .product-tile--1 .product-tile__picture {
+    flex: 0 0 60%;
+  }
+}
+
+@media (max-width: 1000px) {
+  .ribbon-card__desc {
+    display: none;
+  }
+
+  .product-tile {
+    grid-column: span 6;
+  }
+
+  /* An odd card at the end takes the whole row and lies on its side */
+  .product-tile:last-child:nth-child(odd) {
+    grid-column: span 12;
+  }
+
+  .product-tile:last-child:nth-child(odd) a {
+    flex-direction: row;
+    gap: 16px;
+  }
+
+  .product-tile:last-child:nth-child(odd) .product-tile__picture {
+    flex: 0 0 calc(50% - 8px);
+  }
+}
+
+@media (max-width: 640px) {
+  .product-price {
+    font-size: 19px;
+  }
+
+  /* 60% of a phone is too small to read a ribbon, so here it takes the whole row and the text goes under it */
+  .ribbon-rack__ruler {
+    display: none;
+  }
+
+  .ribbon-rack ul {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    background: none;
+    box-shadow: none;
+  }
+
+  .ribbon-card a {
+    flex-direction: column;
+  }
+
+  .ribbon-card__mat {
+    --cell: 20cqw;
+    --mat-start: 0px;
+
+    width: 100%;
+    height: auto;
+    padding: 14px 0;
+  }
+
+  .ribbon-card__ribbon {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .ribbon-card--photo .ribbon-card__mat {
+    height: auto;
+    aspect-ratio: 2.7;
+    padding: 0;
+  }
+
+  .ribbon-card__info {
+    gap: 12px;
+    padding: 10px 0 0;
+    border-top: none;
+  }
+
+  .ribbon-card h2,
+  .product-tile h2,
+  .product-tile h3 {
+    font-size: 17px;
+  }
+
+  .product-tiles {
+    gap: 26px 14px;
+  }
+
+  .product-tile a {
+    gap: 8px;
+  }
+
+  .product-tile__picture {
+    height: 128px;
+  }
+
+  /* The whole card opens the product */
+  .product-tile__desc,
+  .product-tile .product-choose {
+    display: none;
+  }
+
+  .product-tile__buy {
+    padding-top: 2px;
+  }
+}

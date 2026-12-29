@@ -66,12 +66,12 @@
 }
 
 .od-title {
-  font-family: var(--font-hand);
-  font-size: 32px;
-  font-weight: 700;
-  color: var(--ink);
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--text);
   margin: 0 0 4px;
-  line-height: 1.05;
+  line-height: 1.1;
 }
 
 .od-date {
@@ -90,7 +90,6 @@
 
 .od-section {
   background: var(--paper);
-  border-radius: 4px;
   box-shadow: var(--shadow-paper);
   padding: 20px 24px;
   display: flex;
@@ -167,14 +166,13 @@
 
 .od-item {
   display: flex;
-  border-radius: 6px;
   background: var(--soft);
   overflow: hidden;
 }
 
 .od-item__color-bar {
   width: 3px;
-  background: var(--ink);
+  background: var(--mat);
   flex-shrink: 0;
 }
 
@@ -220,11 +218,11 @@
 }
 
 .od-total-value {
-  font-family: var(--font-hand);
-  font-size: 29px;
-  font-weight: 700;
-  color: var(--red);
-  line-height: 1.05;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  line-height: 1.1;
 }
 
 /* ── Info rows ───────────────────────────────────────────────────────────── */
@@ -267,14 +265,14 @@
 .od-back-link {
   font-size: 15px;
   font-weight: 600;
-  color: var(--ink);
+  color: var(--mat);
   text-decoration: none;
   transition: color 0.15s;
   padding: 4px 0;
 }
 
 .od-back-link:hover {
-  color: var(--ink);
+  color: var(--mat);
 }
 
 /* ── Responsive ──────────────────────────────────────────────────────────── */

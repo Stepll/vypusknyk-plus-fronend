@@ -17,14 +17,14 @@ import './Promotions.css'
 function IconNoPromotions() {
   return (
     <svg width="56" height="56" viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <rect x="6" y="18" width="44" height="26" rx="5" stroke="#a9bddb" strokeWidth="2" fill="#ffffff"/>
-      <path d="M6 26h44" stroke="#a9bddb" strokeWidth="2"/>
-      <circle cx="40" cy="32" r="4" stroke="#1f3a93" strokeWidth="1.5" fill="none"/>
-      <path d="M37.5 34.5l5-5" stroke="#1f3a93" strokeWidth="1.5" strokeLinecap="round"/>
-      <path d="M14 31h14" stroke="#a9bddb" strokeWidth="2" strokeLinecap="round"/>
-      <path d="M14 36h8" stroke="#cfdcee" strokeWidth="2" strokeLinecap="round"/>
-      <circle cx="44" cy="14" r="7" fill="#e9f0fa" stroke="#1f3a93" strokeWidth="1.5"/>
-      <path d="M44 11v3.5l2 1.5" stroke="#1f3a93" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+      <rect x="6" y="18" width="44" height="26" rx="5" stroke="#6f8a7e" strokeWidth="2" fill="#ffffff"/>
+      <path d="M6 26h44" stroke="#6f8a7e" strokeWidth="2"/>
+      <circle cx="40" cy="32" r="4" stroke="#2f5649" strokeWidth="1.5" fill="none"/>
+      <path d="M37.5 34.5l5-5" stroke="#2f5649" strokeWidth="1.5" strokeLinecap="round"/>
+      <path d="M14 31h14" stroke="#6f8a7e" strokeWidth="2" strokeLinecap="round"/>
+      <path d="M14 36h8" stroke="#c6d3cb" strokeWidth="2" strokeLinecap="round"/>
+      <circle cx="44" cy="14" r="7" fill="#e3ebe5" stroke="#2f5649" strokeWidth="1.5"/>
+      <path d="M44 11v3.5l2 1.5" stroke="#2f5649" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
     </svg>
   )
 }
@@ -32,12 +32,12 @@ function IconNoPromotions() {
 function IconNoTickets() {
   return (
     <svg width="56" height="56" viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <path d="M8 22a4 4 0 0 1 0-8h40a4 4 0 0 1 0 8v4a4 4 0 0 1 0 8H8a4 4 0 0 1 0-8v-4z" stroke="#a9bddb" strokeWidth="2" fill="#ffffff"/>
-      <line x1="22" y1="14" x2="22" y2="42" stroke="#a9bddb" strokeWidth="2" strokeDasharray="3 3"/>
-      <path d="M28 24l2 2 4-4" stroke="#a9bddb" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-      <circle cx="42" cy="14" r="7" fill="#e9f0fa" stroke="#1f3a93" strokeWidth="1.5"/>
-      <path d="M39.5 14h5M42 11.5v5" stroke="#1f3a93" strokeWidth="1.5" strokeLinecap="round"/>
-      <path d="M39.8 16.2l4.4-4.4M44.2 16.2l-4.4-4.4" stroke="#1f3a93" strokeWidth="1.5" strokeLinecap="round"/>
+      <path d="M8 22a4 4 0 0 1 0-8h40a4 4 0 0 1 0 8v4a4 4 0 0 1 0 8H8a4 4 0 0 1 0-8v-4z" stroke="#6f8a7e" strokeWidth="2" fill="#ffffff"/>
+      <line x1="22" y1="14" x2="22" y2="42" stroke="#6f8a7e" strokeWidth="2" strokeDasharray="3 3"/>
+      <path d="M28 24l2 2 4-4" stroke="#6f8a7e" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+      <circle cx="42" cy="14" r="7" fill="#e3ebe5" stroke="#2f5649" strokeWidth="1.5"/>
+      <path d="M39.5 14h5M42 11.5v5" stroke="#2f5649" strokeWidth="1.5" strokeLinecap="round"/>
+      <path d="M39.8 16.2l4.4-4.4M44.2 16.2l-4.4-4.4" stroke="#2f5649" strokeWidth="1.5" strokeLinecap="round"/>
     </svg>
   )
 }
@@ -45,10 +45,10 @@ function IconNoTickets() {
 function IconLock() {
   return (
     <svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <rect x="10" y="22" width="28" height="20" rx="4" fill="#e9f0fa" stroke="#1f3a93" strokeWidth="2"/>
-      <path d="M16 22v-6a8 8 0 1 1 16 0v6" stroke="#1f3a93" strokeWidth="2" strokeLinecap="round"/>
-      <circle cx="24" cy="32" r="3" fill="#1f3a93"/>
-      <path d="M24 35v4" stroke="#1f3a93" strokeWidth="2" strokeLinecap="round"/>
+      <rect x="10" y="22" width="28" height="20" rx="4" fill="#e3ebe5" stroke="#2f5649" strokeWidth="2"/>
+      <path d="M16 22v-6a8 8 0 1 1 16 0v6" stroke="#2f5649" strokeWidth="2" strokeLinecap="round"/>
+      <circle cx="24" cy="32" r="3" fill="#2f5649"/>
+      <path d="M24 35v4" stroke="#2f5649" strokeWidth="2" strokeLinecap="round"/>
     </svg>
   )
 }
@@ -244,10 +244,10 @@ function TaskCard({ task, index }: { task: PublicTaskResponse; index: number }) 
 function IconNoTasks() {
   return (
     <svg width="56" height="56" viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <rect x="8" y="10" width="40" height="36" rx="5" stroke="#a9bddb" strokeWidth="2" fill="#ffffff"/>
-      <path d="M16 22h24M16 30h16M16 38h10" stroke="#a9bddb" strokeWidth="2" strokeLinecap="round"/>
-      <circle cx="42" cy="42" r="8" fill="#e9f0fa" stroke="#1f3a93" strokeWidth="1.5"/>
-      <path d="M39.5 42l2 2 3-3" stroke="#1f3a93" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+      <rect x="8" y="10" width="40" height="36" rx="5" stroke="#6f8a7e" strokeWidth="2" fill="#ffffff"/>
+      <path d="M16 22h24M16 30h16M16 38h10" stroke="#6f8a7e" strokeWidth="2" strokeLinecap="round"/>
+      <circle cx="42" cy="42" r="8" fill="#e3ebe5" stroke="#2f5649" strokeWidth="1.5"/>
+      <path d="M39.5 42l2 2 3-3" stroke="#2f5649" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
     </svg>
   )
 }
@@ -317,7 +317,7 @@ const Promotions = observer(function Promotions() {
           <motion.div
             initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35, delay: 0.24 }}>
             <Link to="/catalog">
-              <Button type="primary" className="notebook-btn">
+              <Button type="primary" className="main-btn">
                 Перейти до каталогу
               </Button>
             </Link>

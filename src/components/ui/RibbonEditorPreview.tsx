@@ -1,6 +1,5 @@
 import { useId, useRef, useState, useEffect, useCallback, type CSSProperties } from 'react'
 import {
-  RIBBON_COLORS,
   FONTS,
   RibbonColor,
   TextColor,
@@ -11,53 +10,18 @@ import {
   RIBBON_H, MAIN_FONT, SUB_FONT, EMBLEM_SCALE, EMBLEM_GAP, NAME_Y, MAIN_Y, MAIN_Y_WITH_NAME, BOTTOM_Y,
 } from '../../constants/ribbonLayout'
 import { GRADUATION_YEAR } from '../../constants/graduation'
+import { fabricHex, FLAG_YELLOW } from '../../constants/fabric'
 import './RibbonEditorPreview.css'
 import { cleanSvg } from '../../utils/cleanSvg'
 
-// ─── Color utility ────────────────────────────────────────────────────────────
-
-function darkenHex(hex: string, amount: number): string {
-  const r = parseInt(hex.slice(1, 3), 16) / 255
-  const g = parseInt(hex.slice(3, 5), 16) / 255
-  const b = parseInt(hex.slice(5, 7), 16) / 255
-  const max = Math.max(r, g, b), min = Math.min(r, g, b)
-  let h = 0, s = 0
-  const l = (max + min) / 2
-  if (max !== min) {
-    const d = max - min
-    s = l > 0.5 ? d / (2 - max - min) : d / (max + min)
-    switch (max) {
-      case r: h = ((g - b) / d + (g < b ? 6 : 0)) / 6; break
-      case g: h = ((b - r) / d + 2) / 6; break
-      case b: h = ((r - g) / d + 4) / 6; break
-    }
-  }
-  const nL = Math.max(0, l - amount / 100)
-  function hue2rgb(p: number, q: number, t: number) {
-    if (t < 0) t += 1; if (t > 1) t -= 1
-    if (t < 1 / 6) return p + (q - p) * 6 * t
-    if (t < 1 / 2) return q
-    if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6
-    return p
-  }
-  let nr: number, ng: number, nb: number
-  if (s === 0) { nr = ng = nb = nL } else {
-    const q2 = nL < 0.5 ? nL * (1 + s) : nL + s - nL * s
-    const p2 = 2 * nL - q2
-    nr = hue2rgb(p2, q2, h + 1 / 3)
-    ng = hue2rgb(p2, q2, h)
-    nb = hue2rgb(p2, q2, h - 1 / 3)
-  }
-  const toH = (x: number) => Math.round(x * 255).toString(16).padStart(2, '0')
-  return `#${toH(nr)}${toH(ng)}${toH(nb)}`
-}
-
 // ─── Lookups ──────────────────────────────────────────────────────────────────
 
-const TEXT_HEX: Record<TextColor, string> = { white: '#e8e8e8', black: '#1a1a2e', gold: '#c9a84c' }
-const EXTRA_HEX: Record<ExtraTextColor, string> = { white: '#e8e8e8', yellow: '#FFD700' }
+const TEXT_HEX: Record<TextColor | ExtraTextColor, string> = {
+  white: '#ffffff', black: '#23282d', gold: '#d6b765', yellow: '#f0cf55',
+}
+/** Keeps a light inscription readable where it crosses the yellow half */
+const FLAG_OUTLINE = '#24457a'
 
-function getRibbonHex(c: RibbonColor) { return RIBBON_COLORS.find(x => x.value === c)?.hex ?? '#dc2626' }
 function getFontFamily(f: Font) { return FONTS.find(x => x.value === f)?.fontFamily ?? '"Times New Roman", serif' }
 
 // ─── Dynamic emblem from URL ──────────────────────────────────────────────────
@@ -167,13 +131,13 @@ export function EmblemIcon({ emblemKey, svgUrl }: { emblemKey: number; svgUrl?: 
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
-const RY         = 6      // space above the ribbon
-const VBH        = RIBBON_H + 18
 const EMB_W      = EMB_NATIVE_W * EMBLEM_SCALE
 const EMB_H      = EMB_NATIVE_H * EMBLEM_SCALE
 const SIDE_PAD   = 50
 const TIGHT_PAD  = 22     // side space when the ribbon is cropped to its inscription
-const BASE_VBW   = 1000
+const CUT_VBW    = 1000   // enough for the inscription with some room
+const FULL_VBW   = RIBBON_H * 10 // a whole ribbon is 100 cm long and 10 cm wide
+const NOTCH      = 40     // depth of the cut at the end of a whole ribbon
 const CHAR_W     = 0.52   // average width of a letter in the secondary inscriptions, in font sizes
 
 // ─── Component ────────────────────────────────────────────────────────────────
@@ -196,6 +160,8 @@ export interface RibbonEditorPreviewProps {
   emblems?:        EmblemEntry[]
   /** Crop the empty ends so the inscription is as large as the place allows. Always so on phones */
   tight?:          boolean
+  /** The whole ribbon with its notched end: 100 x 10 cm, for a place that is drawn to scale */
+  whole?:          boolean
 }
 
 export default function RibbonEditorPreview({
@@ -212,6 +178,7 @@ export default function RibbonEditorPreview({
   emblemKey      = 0,
   emblems,
   tight          = false,
+  whole          = false,
 }: RibbonEditorPreviewProps) {
   const uid     = useId().replace(/:/g, '')
   const sheenId = `rep-sheen-${uid}`
@@ -237,10 +204,9 @@ export default function RibbonEditorPreview({
 
   // ─── Colors ───────────────────────────────────────────────────────────
   const isBlueYellow = !fill && color === 'blue-yellow'
-  const ribbonHex  = fill ?? getRibbonHex(color)
-  const shadowHex  = darkenHex(ribbonHex, 30)
+  const ribbonHex  = fill ?? fabricHex(color)
   const textHex    = TEXT_HEX[textColor]
-  const extraHex   = EXTRA_HEX[extraTextColor]
+  const extraHex   = TEXT_HEX[extraTextColor]
   const fontFamily = fontFamilyProp ?? getFontFamily(font)
 
   // ─── Measure text width ───────────────────────────────────────────────
@@ -268,10 +234,10 @@ export default function RibbonEditorPreview({
   // ─── Layout ───────────────────────────────────────────────────────────
   const textW = measuredW > 0 ? measuredW : mainText.length * MAIN_FONT * 0.58
   const contentW = EMB_W + EMBLEM_GAP + textW + (hasRightEmblem ? EMBLEM_GAP + EMB_W : 0)
-  const vbw = Math.max(BASE_VBW, contentW + SIDE_PAD * 2)
+  const vbw = Math.max(whole ? FULL_VBW : CUT_VBW, contentW + SIDE_PAD * 2)
   const contentX = (vbw - contentW) / 2
 
-  const embY      = RY + (RIBBON_H - EMB_H) / 2
+  const embY      = (RIBBON_H - EMB_H) / 2
   const textLeftX = contentX + EMB_W + EMBLEM_GAP
   const textCX    = textLeftX + textW / 2
   const embRightX = textLeftX + textW + EMBLEM_GAP
@@ -293,17 +259,25 @@ export default function RibbonEditorPreview({
     fontFamily,
     fontStyle: 'italic',
     fill: extraHex,
+    ...(isBlueYellow ? { stroke: FLAG_OUTLINE, strokeWidth: 4, strokeLinejoin: 'round' as const, paintOrder: 'stroke' } : {}),
   } as const
 
+  const outline = isBlueYellow && textColor === 'white'
+    ? { stroke: FLAG_OUTLINE, strokeWidth: 7, strokeLinejoin: 'round' as const, paintOrder: 'stroke' }
+    : {}
+  const shape = whole
+    ? `M0 0H${vbw}V${RIBBON_H}H0L${NOTCH} ${RIBBON_H / 2}Z`
+    : `M0 0H${vbw}V${RIBBON_H}H0Z`
+
   const ratios = {
-    '--ribbon-full': vbw / VBH,
-    '--ribbon-tight': (contentW + TIGHT_PAD * 2) / VBH,
+    '--ribbon-full': vbw / RIBBON_H,
+    '--ribbon-tight': (contentW + TIGHT_PAD * 2) / RIBBON_H,
   } as CSSProperties
 
   return (
     <div className={`ribbon-editor-wrap ${tight ? 'ribbon-editor-wrap--tight' : ''}`} style={ratios}>
       <svg
-        viewBox={`0 0 ${vbw} ${VBH}`}
+        viewBox={`0 0 ${vbw} ${RIBBON_H}`}
         preserveAspectRatio="xMidYMid slice"
         role="img"
         aria-label={['Стрічка', mainText, currentName, className, schoolName].filter(Boolean).join(', ')}
@@ -318,19 +292,18 @@ export default function RibbonEditorPreview({
           </linearGradient>
           {isBlueYellow && (
             <linearGradient id={byId} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="50%" stopColor="#1a56a0" />
-              <stop offset="50%" stopColor="#FFD500" />
+              <stop offset="50%" stopColor={ribbonHex} />
+              <stop offset="50%" stopColor={FLAG_YELLOW} />
             </linearGradient>
           )}
         </defs>
 
-        <rect x="0" y={RY + 8} width={vbw} height={RIBBON_H} fill={shadowHex} opacity="0.28" />
-        <rect
-          x="0" y={RY} width={vbw} height={RIBBON_H}
+        <path
+          d={shape}
           fill={isBlueYellow ? `url(#${byId})` : ribbonHex}
           style={{ transition: 'fill 0.25s ease' }}
         />
-        <rect x="0" y={RY} width={vbw} height={RIBBON_H} fill={`url(#${sheenId})`} />
+        <path d={shape} fill={`url(#${sheenId})`} />
 
         <g transform={`translate(${contentX}, ${embY}) scale(${EMBLEM_SCALE})`}>
           {emblemSvgLeft
@@ -353,7 +326,7 @@ export default function RibbonEditorPreview({
         {currentName && (
           <text
             {...secondary}
-            x={nameX} y={RY + NAME_Y}
+            x={nameX} y={NAME_Y}
             className={validNames.length > 1 ? 'ribbon-editor-name' : undefined}
           >
             {currentName}
@@ -362,7 +335,7 @@ export default function RibbonEditorPreview({
 
         <text
           ref={mainTextRef}
-          x={textCX} y={RY + (currentName ? MAIN_Y_WITH_NAME : MAIN_Y)}
+          x={textCX} y={(currentName ? MAIN_Y_WITH_NAME : MAIN_Y)}
           textAnchor="middle"
           fontSize={MAIN_FONT}
           fontFamily={fontFamily}
@@ -370,13 +343,14 @@ export default function RibbonEditorPreview({
           fontWeight="700"
           fill={textHex}
           style={{ transition: 'fill 0.2s ease' }}
+          {...outline}
         >
           {mainText}
         </text>
 
-        {className && <text {...secondary} x={classX} y={RY + BOTTOM_Y}>{className}</text>}
+        {className && <text {...secondary} x={classX} y={BOTTOM_Y}>{className}</text>}
         {schoolName && (
-          <text {...secondary} fontSize={schoolFont} x={schoolX} y={RY + BOTTOM_Y}>{schoolName}</text>
+          <text {...secondary} fontSize={schoolFont} x={schoolX} y={BOTTOM_Y}>{schoolName}</text>
         )}
       </svg>
     </div>
