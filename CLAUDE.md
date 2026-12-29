@@ -273,7 +273,7 @@ src/
 
 ## API
 
-- Base URL: `VITE_API_URL` (prod: `https://75.119.152.4.sslip.io`)
+- Base URL: `VITE_API_URL` (prod: `https://api.vypusk.com.ua`)
 - `VITE_GOOGLE_CLIENT_ID` — OAuth 2.0 Client ID з Google Cloud Console (для GoogleOAuthProvider)
 - Всі виклики через `src/api/` — ніколи напряму в компонентах
 - `client.ts` auto-refresh при 401; при невдачі — `auth:session-expired` → AuthStore скидає стан
@@ -382,8 +382,8 @@ src/
 
 ## Деплой
 
-- **Фронт**: Vercel, `https://vypusknyk-plus-fronend.vercel.app`, автодеплой при push до main
-- **Бек**: Contabo VPS `75.119.152.4`, Docker Compose, HTTPS через Nginx + sslip.io
+- **Фронт**: Vercel, `https://vypusk.com.ua`, автодеплой при push до main. `www` і стара адреса `vypusknyk-plus-fronend.vercel.app` перенаправляють сюди (`vercel.json`)
+- **Бек**: Contabo VPS `75.119.152.4`, Docker Compose, HTTPS через Nginx, `https://api.vypusk.com.ua`. Стара адреса `75.119.152.4.sslip.io` теж працює: на неї ведуть старі посилання на картинки в базі, тому вона лишається в CSP
 - **Репо фронту**: `https://github.com/Stepll/vypusknyk-plus-fronend`
 - **Репо беку**: `https://github.com/Stepll/vypusknyk-plus-backend`
 - **Адмінка**: `https://github.com/Stepll/vypusknyk-plus-admin` (окремий Vercel проект)
