@@ -92,6 +92,13 @@ html {
   line-height: 1.5;
 }
 
+.page-lead a {
+  color: var(--mat);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 /* Nothing here yet */
 .page-empty {
   display: grid;

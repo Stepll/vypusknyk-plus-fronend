@@ -31,7 +31,7 @@ const GuestOrders = observer(function GuestOrders() {
     <div className="page container">
       <h1 className="page-title page-title--large">Мої замовлення</h1>
       <p className="page-lead">
-        Тут замовлення з цього пристрою. <Link to="/auth" className="main-link">Увійдіть</Link>, щоб бачити всі й зберегти їх в акаунті.
+        Тут замовлення з цього пристрою. <Link to="/auth">Увійдіть</Link>, щоб бачити всі й зберегти їх в акаунті.
       </p>
 
       {orders?.length === 0 && (

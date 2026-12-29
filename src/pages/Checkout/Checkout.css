@@ -7,9 +7,7 @@
 }
 
 .checkout__items {
-  max-height: 320px;
   margin: 14px 0 20px;
-  overflow-y: auto;
   list-style: none;
 }
 
@@ -32,6 +30,10 @@
 
 .checkout__sums {
   margin-top: 20px;
+}
+
+.checkout__sums .cart-summary__row + p:not(.cart-summary__row) {
+  margin-top: 12px;
 }
 
 .checkout .cart-summary .form-note {

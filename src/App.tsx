@@ -51,6 +51,7 @@ const antdTheme = {
     borderRadiusSM: 0,
     borderRadiusXS: 0,
     fontSize: 15,
+    controlHeightLG: 48,
     fontFamily: "'Commissioner Variable', 'Segoe UI', system-ui, sans-serif",
   },
 }

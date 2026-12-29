@@ -20,7 +20,7 @@ export default function SavedDesign({ name, savedAt, facts, picture, onOpen, onA
       {picture}
       <div className="saved-design__text">
         <h2>{name}</h2>
-        <p>{facts.filter(Boolean).join(', ')}</p>
+        <p>{[...new Set(facts.filter(Boolean))].join(', ')}</p>
         <p>Збережено {savedAt}</p>
         <div className="saved-design__actions">
           <Button type="primary" size="large" onClick={onOpen}>Відкрити</Button>

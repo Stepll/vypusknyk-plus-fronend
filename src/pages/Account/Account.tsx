@@ -14,7 +14,7 @@ import './Account.css'
 const TABS = [
   { key: 'profile', label: 'Профіль' },
   { key: 'orders', label: 'Замовлення' },
-  { key: 'designs', label: 'Збережені дизайни' },
+  { key: 'designs', label: 'Дизайни' },
 ] as const
 
 type Tab = typeof TABS[number]['key']
@@ -52,10 +52,12 @@ const Account = observer(function Account() {
     <div className="page container">
       <Breadcrumbs path={[{ label: 'Головна', to: '/' }]} current="Особистий кабінет" />
       <div className="account-head">
-        <h1 className="page-title page-title--large">{fullName || name}</h1>
+        <div>
+          <h1 className="page-title">{fullName || name}</h1>
+          <p className="page-lead">{email}</p>
+        </div>
         <Button size="large" onClick={logout}>Вийти з акаунту</Button>
       </div>
-      <p className="page-lead">{email}</p>
       {!isEmailVerified && (
         <div className="account-activation">
           <p>Адресу ще не підтверджено. Відкрийте посилання з листа.</p>

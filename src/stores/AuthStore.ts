@@ -23,6 +23,7 @@ import {
 import { DesignResponse, BadgeDesignResponse, CertificateDesignResponse } from '../api/types'
 import type { BadgeState } from '../constants/badgeData'
 import type { CertificateState } from '../constants/certificateData'
+import { formatDate } from '../utils/formatDate'
 
 interface AuthResponseDto {
   id: number
@@ -133,11 +134,7 @@ class AuthStore {
     return {
       id: dto.id,
       designName: dto.designName,
-      savedAt: new Date(dto.savedAt).toLocaleDateString('uk-UA', {
-        day: '2-digit',
-        month: 'long',
-        year: 'numeric',
-      }),
+      savedAt: formatDate(dto.savedAt),
       state: dto.state as RibbonState,
     }
   }
@@ -146,11 +143,7 @@ class AuthStore {
     return {
       id: dto.id,
       designName: dto.designName,
-      savedAt: new Date(dto.savedAt).toLocaleDateString('uk-UA', {
-        day: '2-digit',
-        month: 'long',
-        year: 'numeric',
-      }),
+      savedAt: formatDate(dto.savedAt),
       state: dto.state as BadgeState,
     }
   }
@@ -159,11 +152,7 @@ class AuthStore {
     return {
       id: dto.id,
       designName: dto.designName,
-      savedAt: new Date(dto.savedAt).toLocaleDateString('uk-UA', {
-        day: '2-digit',
-        month: 'long',
-        year: 'numeric',
-      }),
+      savedAt: formatDate(dto.savedAt),
       state: dto.state as CertificateState,
     }
   }
@@ -323,7 +312,7 @@ class AuthStore {
       const design: SavedDesign = {
         id: tempId,
         designName,
-        savedAt: new Date().toLocaleDateString('uk-UA', { day: '2-digit', month: 'long', year: 'numeric' }),
+        savedAt: formatDate(new Date()),
         state: { ...state },
       }
       this.savedDesigns.unshift(design)
@@ -377,7 +366,7 @@ class AuthStore {
       const design: SavedBadgeDesign = {
         id: tempId,
         designName,
-        savedAt: new Date().toLocaleDateString('uk-UA', { day: '2-digit', month: 'long', year: 'numeric' }),
+        savedAt: formatDate(new Date()),
         state: { ...state },
       }
       this.savedBadgeDesigns.unshift(design)
@@ -431,7 +420,7 @@ class AuthStore {
       const design: SavedCertificateDesign = {
         id: tempId,
         designName,
-        savedAt: new Date().toLocaleDateString('uk-UA', { day: '2-digit', month: 'long', year: 'numeric' }),
+        savedAt: formatDate(new Date()),
         state: { ...state },
       }
       this.savedCertificateDesigns.unshift(design)
