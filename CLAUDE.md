@@ -14,7 +14,7 @@
 | Frontend | React + Vite |
 | Мова | TypeScript |
 | UI бібліотека | Ant Design (antd) |
-| Анімації | Framer Motion |
+| Анімації | CSS (бібліотеки анімацій немає) |
 | Управління станом | MobX |
 | Роутинг | React Router DOM |
 | Google OAuth | @react-oauth/google — `GoogleOAuthProvider` в main.tsx, `useGoogleLogin` в Auth.tsx |
@@ -24,37 +24,18 @@
 
 ---
 
-## Дизайн-система
+## Дизайн «Розкрій»
 
-### Кольори бренду
+Магазин виглядає як стіл для розкрою: зелений килимок із сіткою, на ньому стрічки у справжніх пропорціях (100 × 10 см), кількість міряє жовтий сантиметр.
 
-```
---color-primary:      #e91e8c   /* яскравий рожевий */
---color-primary-dark: #c2185b
---color-secondary:    #7c3aed   /* фіолетовий */
---color-accent:       #4f46e5   /* індиго */
-
---color-gradient-start: #ec4899  /* pink-500 */
---color-gradient-mid:   #9333ea  /* purple-600 */
---color-gradient-end:   #4f46e5  /* indigo-600 */
-
---color-bg:           #ffffff
---color-bg-soft:      #f9fafb
---color-bg-dark:      #111827
-
---color-text:         #1a1a2e
---color-text-muted:   #6b7280
---color-border:       #e5e7eb
-```
-
-### Типографіка
-- Шрифт: `system-ui, 'Segoe UI', Roboto, sans-serif`
-- Заголовки: жирний, щільний letter-spacing
-
-### Відступи
-- Базова одиниця Tailwind (4px)
-- Секції: `py-24` (desktop), `py-16` (mobile)
-- Контейнер: `max-w-6xl mx-auto px-6`
+- **Кольори й спільні класи** лише в `src/index.css` (`--mat`, `--tape`, `--bg`, `--paper`, `--text`, `--muted`, `--line`, `--error`; `.page`, `.container`, `.page-title`, `.page-lead`, `.main-btn`, `.main-link`, `.paper`, `.mat`, `.page-empty`). Тема antd в `App.tsx`. Нових кольорів у стилях сторінок не додавати.
+- **Килимок**: клас `.mat`, клітинка `--cell` = 10 см (у конструкторі значка 1 см). На всю ширину `CuttingMat`, смуга з однією стрічкою `MatStrip`.
+- **Стрічка**: `RibbonEditorPreview` (`whole` показує всю довжину, на телефоні середину), збережений дизайн через `DesignRibbon`. Головний напис найбільший, ім'я, клас і школа дрібніші.
+- **Жовтий** лише для сантиметра (`MeasuringTape`, `OrderTape`, список імен `NamesTextarea`) і коротких попереджень.
+- Кути прямі, тіней мало, шрифт один: Commissioner (з npm). Без написів великими літерами, стрілок на кнопках, дрібних підписів над заголовками і кольорових градієнтів.
+- **Картки каталогу** (`ProductCards`): стрічка широка на весь рядок, картинка 60% ширини; решта товарів звичайні. Широкі йдуть групами, звичайні заповнюють рядок без порожнього місця.
+- **Форми**: `Field` (підпис, помилка, примітка), `Choice` (вибір кнопками), `Section` (частина сторінки із заголовком), `Facts` (назва й значення), `Tabs`.
+- Поля й кнопки на телефоні не нижчі за 44px, перевіряти на ширині 320, 390 і 1280.
 
 ---
 
@@ -113,16 +94,15 @@ src/
     Account/                       # /account — профіль, замовлення, дизайни
     │                              # URL-based tab routing: /account (profile), /account?tab=orders, /account?tab=designs
     │                              # useSearchParams: setTab викликає setSearchParams({}) для profile або { tab: t }
-    │                              # Заголовок: isEmailVerified → Tag "Активовано"; інакше → Button "Надіслати лист"
-    │                              # POST /auth/resend-activation для повторної відправки
+    │                              # Вкладки: Profile, MyOrders, SavedDesigns (рядок SavedDesign). Без підтвердженого email кнопка листа
     Auth/                          # /auth — вхід та реєстрація
     │                              # Google OAuth: useGoogleLogin (implicit flow) → access_token → loginWithGoogle()
     Cart/                          # /cart
     CartLink/                      # /order?items=2:28,7:3: готовий список товарів за посиланням від AI-помічника
     │                              # Кнопка "Оформити" disabled коли cart.totalPrice < min_order_amount з settings
-    │                              # Показує "Мінімальна сума замовлення — X грн" в червоному при порушенні
+    │                              # Показує "Мінімальна сума замовлення X грн" червоним при порушенні
     Catalog/                       # /catalog
-    Checkout/                      # /checkout
+    Checkout/                      # /checkout. Після невдалої перевірки фокус іде на перше поле з помилкою
     │                              # Submit disabled коли finalTotal (після знижок) < min_order_amount з settings
     │                              # Показує кількість днів виробництва (production_days) під кнопкою
     Contacts/                      # /contacts
@@ -132,13 +112,12 @@ src/
     Home/                          # /
     NotFound/                      # *
     OrderDetail/                   # /orders/:id
-    VerifyEmail/                   # /verify-email?token= — підтвердження email (рожевий градієнт, framer-motion)
+    VerifyEmail/                   # /verify-email?token= — підтвердження email (AuthLayout, як вхід і паролі)
     Draft/                         # /draft/:token: покупець перевіряє замовлення від AI-помічника, виправляє (DraftEdit) і підтверджує
     OrderSuccess/                  # /order-success
     ProductPage/                   # /catalog/:id
     Promotions/                    # /promotions — Акції + Мої промокоди + Завдання
-    │                              # TaskCard: reward (кольор.крапка+назва+знижка), прогрес-бар, deadline, isCompleted
-    │                              # PromoTicket: 3D tilt-карта з framer-motion (rotateX/Y через useMotionValue)
+    │                              # Акції й промокоди як купони, завдання з прогресом і нагородою
     │                              # phone у Account.tsx: .replace(/\s/g, '') перед save (formatPhone додає пробіли для UI)
     BadgeConstructor/              # /constructor/badge
     │                              # form: BadgeState (sizeId, photoUrl, photoTransform, topText, bottomText,
@@ -162,23 +141,18 @@ src/
       Navbar.tsx / Navbar.css
       Footer.tsx / Footer.css  # observer(); читає контакти з settings store (contact_phone, contact_email тощо)
       │                        # toTelHref/toViberHref/toTelegramHref helpers; містить Шкільні свята, Акції, Контакти
-    cart/
-      CartFloat.tsx / CartFloat.css
+    cart/          # CartLine (рядок кошика з картинкою), PriceBreakdown
+    chat/          # ChatWidget
+    constructor/   # ConstructorHead, ConstructorWork, ConstructorTotal: спільні для трьох конструкторів
+    form/          # Field, Choice
+    order/         # OrderCard, OrderTape (шлях замовлення), OrderTotal
     ui/
-      AnimatedSection.tsx
-      BadgeEditorPreview.tsx / BadgeEditorPreview.css  # Canvas-превью значка з drag/zoom; onTransformChange prop
-      BadgeNamesDrawer.tsx / BadgeNamesDrawer.css       # Drawer для іменних значків (textPosition, names per row)
-      CartToast.tsx / CartToast.css
-      CountUp.tsx
-      NamesDrawer.tsx / NamesDrawer.css
-      RibbonEditorPreview.tsx / RibbonEditorPreview.css
-      RibbonPreview.tsx / RibbonPreview.css
-      TiltCard.tsx / TiltCard.css
+      BadgeEditorPreview.tsx  # Canvas-превью значка з drag/zoom; onTransformChange prop
+      ProductPicture.tsx      # Фото товару або малюнок, коли фото немає
       PeakSeasonBanner.tsx  # observer(); читає peak_season_mode (bool) + peak_season_banner_text з settings
       │                     # Рендерить жовтий банер тільки якщо active=true і text непорожній
       │                     # Розміщений на: Catalog, ProductPage, ConstructorHub, RibbonConstructor,
-      │                     #   BadgeConstructor, CertificateConstructor, Cart, Checkout
-      │                     # Позиція: ПІСЛЯ hero/top-band блоку, ПЕРЕД основним контентом
+      │                     #   BadgeConstructor, CertificateConstructor, Cart, Checkout, одразу під меню
       CertificateEditorPreview.tsx  # Canvas-превью грамоти (useCallback draw, useEffect для image + resize)
       │                             # Props: templateUrl, nativeOrientation, orientation, layout, title, bodyText,
       │                             # organization, year, signerName, signerTitle, signer2Name?, signer2Title?,
@@ -285,10 +259,9 @@ src/
 ## Account — збережені дизайни
 
 Вкладка "Дизайни" показує три типи дизайнів:
-1. **Стрічки** — `auth.savedDesigns` → RibbonEditorPreview SVG (клік "Відкрити" + "В кошик" + видалення)
+1. **Стрічки** — `auth.savedDesigns` → DesignRibbon на килимку («Відкрити», «Додати в кошик», «Видалити» з підтвердженням)
 2. **Значки** — `auth.savedBadgeDesigns` → BadgeEditorPreview canvas (клік "Відкрити")
 3. **Грамоти** — `auth.savedCertificateDesigns` → CertificateEditorPreview canvas з `templateUrl=null, layout=null` (fallback рендер з золотою рамкою)
-   - Тег: назва дизайну + title (ГРАМОТА/ДИПЛОМ/...) + орієнтація
    - Кнопка "Відкрити": `auth.loadCertificateDesign(design)` + navigate('/constructor/certificate')
    - Кнопка видалення: `auth.removeCertificateDesign(design.id)`
 - Empty state показується лише якщо всі три масиви порожні
@@ -307,9 +280,8 @@ src/
 
 - `BadgeState` зберігає `textColorId` та `fontSlug` (не hex/fontFamily) — resolved значення є тільки в компоненті
 - `loadedFromDesign` ref (useRef(false)) — виставляється при `consumePendingBadgeDesign()` на mount; всі API-fetch callback пропускають setForm defaults якщо `loadedFromDesign.current === true`. Без цього API defaults перезаписували б збережений дизайн.
-- `activePresetId` відстежує вибраний preset image (щоб підсвітити кнопку) — скидається при upload власного фото
 - Cart item: `badgeCustomization` об'єкт (sizeLabel, topText, bottomText, photoUrl, textColorHex, fontSize, fontSlug, namesCount, namesTextPosition, designName)
-- Кнопки: рожева "Додати до кошика" + tooltip-wrapped "Зберегти" (disabled без логіну)
+- Імена для значків і грамот вписують просто на сторінці (`NamesTextarea`)
 
 ## Конструктор стрічок (RibbonConstructor)
 

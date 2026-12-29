@@ -1,5 +1,6 @@
 import { observer } from 'mobx-react-lite'
 import { useRootStore } from '../../stores/RootStore'
+import './PeakSeasonBanner.css'
 
 const PeakSeasonBanner = observer(function PeakSeasonBanner() {
   const { settings } = useRootStore()
@@ -8,18 +9,7 @@ const PeakSeasonBanner = observer(function PeakSeasonBanner() {
 
   if (!active || !text) return null
 
-  return (
-    <div style={{
-      background: 'var(--tape)',
-      color: 'var(--tape-ink)',
-      textAlign: 'center',
-      padding: '8px 16px',
-      fontSize: 15,
-      fontWeight: 600,
-    }}>
-      {text}
-    </div>
-  )
+  return <p className="season-banner">{text}</p>
 })
 
 export default PeakSeasonBanner

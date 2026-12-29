@@ -1,0 +1,19 @@
+.season-banner {
+  padding: 10px var(--page-pad);
+  background: var(--tape);
+  color: var(--tape-ink);
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: center;
+}
+
+/* Right under the menu, above the empty space at the top of the page */
+.page > .season-banner {
+  margin: -40px 0 32px;
+}
+
+@media (max-width: 760px) {
+  .page > .season-banner {
+    margin: -22px 0 18px;
+  }
+}
