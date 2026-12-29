@@ -5,7 +5,7 @@ import process from 'node:process'
 export const siteUrl = `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL || 'vypusk.com.ua'}`
 export const apiUrl = process.env.VITE_API_URL || 'https://api.vypusk.com.ua'
 
-const PAGE_SIZE = 50 // the most the API returns at once
+const PAGE_SIZE = 200 // the most the API returns at once
 
 export async function loadJson(path) {
   const res = await fetch(`${apiUrl}/api/v1${path}`, { signal: AbortSignal.timeout(8000) })
