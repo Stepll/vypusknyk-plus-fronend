@@ -27,7 +27,7 @@ export default function YearTape({ startYear, today, dates }: YearTapeProps) {
           <div className="year-tape__body">
             {MONTHS.map((name, i) => (
               <span key={name} className="year-tape__month" style={{ '--at': i / MONTHS.length } as CSSProperties}>
-                <span>{name}</span>
+                <span>{name.slice(0, 3)}<i>{name.slice(3)}</i></span>
               </span>
             ))}
             {dates.map((d, i) => <span key={i} className="year-tape__event" style={place(d)} />)}

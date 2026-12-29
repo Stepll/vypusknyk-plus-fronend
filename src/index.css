@@ -82,7 +82,7 @@ html {
 
 .page {
   min-height: 70vh;
-  padding: calc(var(--nav-height) + 40px) 0 88px;
+  padding-block: calc(var(--nav-height) + 40px) 88px;
 }
 
 .page-lead {
@@ -155,7 +155,7 @@ html {
 
 @media (max-width: 760px) {
   .page {
-    padding: calc(var(--nav-height) + 22px) 0 52px;
+    padding-block: calc(var(--nav-height) + 22px) 52px;
   }
 
   .page-lead {

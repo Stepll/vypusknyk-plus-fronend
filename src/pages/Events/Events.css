@@ -60,6 +60,10 @@
   font-weight: 700;
 }
 
+.year-tape__month i {
+  font-style: normal;
+}
+
 /* A clip on the edge of the tape */
 .year-tape__event {
   bottom: -9px;
@@ -140,9 +144,12 @@
   .year-tape__month span {
     bottom: 14px;
     left: 4px;
-    width: 3ch;
-    overflow: hidden;
     font-size: 14px;
+  }
+
+  /* Only the first three letters fit */
+  .year-tape__month i {
+    display: none;
   }
 
   .event-list {

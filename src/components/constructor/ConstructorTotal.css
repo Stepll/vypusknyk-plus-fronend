@@ -1,0 +1,53 @@
+.cons-total {
+  display: flex;
+  align-items: center;
+  gap: 16px 26px;
+  padding-top: 28px;
+}
+
+.cons-total__text {
+  flex: 1;
+  line-height: 1.4;
+}
+
+.cons-total__sum {
+  font-size: 38px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.cons-total--narrow {
+  flex-wrap: wrap;
+  padding-top: 20px;
+}
+
+.cons-total--narrow .cons-total__text {
+  order: -1;
+  flex: 1 0 100%;
+}
+
+.cons-total--narrow .main-btn {
+  flex: 1;
+}
+
+@media (max-width: 760px) {
+  .cons-total {
+    flex-wrap: wrap;
+    padding-top: 20px;
+  }
+
+  .cons-total__text {
+    order: -1;
+    flex: 1 0 100%;
+  }
+
+  .cons-total__sum {
+    font-size: 34px;
+  }
+
+  .cons-total .main-btn {
+    flex: 1;
+    padding: 0 12px;
+  }
+}

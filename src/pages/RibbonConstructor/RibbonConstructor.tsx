@@ -1,14 +1,16 @@
 import { useState, useEffect, useRef } from 'react'
 import { useLocation } from 'react-router-dom'
-import { Button, Input, Tooltip, Select } from 'antd'
-import { EditOutlined } from '@ant-design/icons'
+import { Input, Tooltip, Select } from 'antd'
 import { observer } from 'mobx-react-lite'
-import Breadcrumbs from '../../components/ui/Breadcrumbs'
+import Choice, { Choices, type OptionStatus } from '../../components/constructor/Choice'
+import ConstructorHead from '../../components/constructor/ConstructorHead'
+import ConstructorTotal from '../../components/constructor/ConstructorTotal'
+import Field from '../../components/constructor/Field'
+import FormSection from '../../components/constructor/FormSection'
 import BuyBar from '../../components/ui/BuyBar'
 import CuttingMat from '../../components/ui/CuttingMat'
 import MeasuringTape from '../../components/ui/MeasuringTape'
 import PeakSeasonBanner from '../../components/ui/PeakSeasonBanner'
-import QtyStepper from '../../components/ui/QtyStepper'
 import NamesFields from '../../components/ui/NamesFields'
 import { countNames, splitNames, type NamesData } from '../../utils/names'
 import { plural } from '../../utils/plural'
@@ -83,69 +85,12 @@ const STATIC_PRINT_COLORS: RibbonPrintColorResponse[] = [
 ]
 import './RibbonConstructor.css'
 
-// ─── Fields and choices ───────────────────────────────────────────────────────
-
-interface FieldProps {
-  label: string
-  /** Id of the only input; without it the field is a group of buttons */
-  htmlFor?: string
-  half?: boolean
-  children: React.ReactNode
-}
-
-function Field({ label, htmlFor, half, children }: FieldProps) {
-  return (
-    <div
-      className={half ? 'rc-field rc-field--half' : 'rc-field'}
-      {...(htmlFor ? {} : { role: 'group', 'aria-label': label })}
-    >
-      {htmlFor
-        ? <label className="rc-label" htmlFor={htmlFor}>{label}</label>
-        : <span className="rc-label" aria-hidden="true">{label}</span>}
-      {children}
-    </div>
-  )
-}
-
-interface OptionStatus { disabled: boolean; warning: boolean; message: string | null }
-
-interface ChoiceProps {
-  kind: 'chip' | 'color' | 'emblem'
-  active: boolean
-  onClick: () => void
-  /** Name of a choice that is only a picture */
-  label?: string
-  status?: OptionStatus
-  style?: React.CSSProperties
-  children: React.ReactNode
-}
-
-/** A choice that does not fit the others stays clickable: the others change to fit it */
-function Choice({ kind, active, onClick, label, status, style, children }: ChoiceProps) {
-  const title = status?.message ?? (status?.disabled ? 'Недоступно' : label)
-  return (
-    <Tooltip title={title}>
-      <button
-        type="button"
-        className={`rc-choice rc-choice--${kind} ${status?.disabled ? 'rc-choice--unfit' : ''}`}
-        aria-pressed={active}
-        aria-label={label}
-        style={style}
-        onClick={onClick}
-      >
-        {children}
-      </button>
-    </Tooltip>
-  )
-}
-
 const EMPTY_NAMES: NamesData = { school: '', groups: [{ className: '', names: '' }] }
 
 const RibbonConstructor = observer(function RibbonConstructor() {
   const { cart, toast, auth, settings } = useRootStore()
 
   const [designName, setDesignName]   = useState('Мій дизайн стрічки')
-  const [editingName, setEditingName] = useState(false)
   // The home page sends the number of pupils and the design its ribbon had
   const fromHome = useLocation().state as { qty?: number; design?: Partial<RibbonState> } | null
   const [form, setForm]               = useState<RibbonState>({ ...DEFAULT_RIBBON_STATE, ...fromHome?.design })
@@ -348,39 +293,14 @@ const RibbonConstructor = observer(function RibbonConstructor() {
     <div className="rc-page">
       <PeakSeasonBanner />
 
-      <div className="rc-head">
-        <div className="container">
-          <Breadcrumbs
-            path={[{ label: 'Головна', to: '/' }, { label: 'Конструктори', to: '/constructor' }]}
-            current="Стрічка"
-          />
-          <div className="rc-head__row">
-            <h1 className="page-title">Дизайн стрічки</h1>
-            <div className="rc-design">
-              {editingName ? (
-                <Input
-                  autoFocus
-                  value={designName}
-                  aria-label="Назва дизайну"
-                  onChange={e => setDesignName(e.target.value)}
-                  onBlur={() => setEditingName(false)}
-                  onPressEnter={() => setEditingName(false)}
-                />
-              ) : (
-                <button type="button" className="rc-design__name" aria-label="Змінити назву дизайну" onClick={() => setEditingName(true)}>
-                  {designName}
-                  <EditOutlined aria-hidden="true" />
-                </button>
-              )}
-              <Tooltip title={auth.isLoggedIn ? undefined : 'Увійдіть, щоб зберегти'}>
-                <Button size="large" className="rc-design__save" disabled={!auth.isLoggedIn} onClick={handleSave}>
-                  Зберегти дизайн
-                </Button>
-              </Tooltip>
-            </div>
-          </div>
-        </div>
-      </div>
+      <ConstructorHead
+        onMat
+        title="Дизайн стрічки"
+        current="Стрічка"
+        designName={designName}
+        onRename={setDesignName}
+        onSave={handleSave}
+      />
 
       {/* Stays on the screen while the form scrolls */}
       <div className="rc-preview">
@@ -412,10 +332,16 @@ const RibbonConstructor = observer(function RibbonConstructor() {
         />
       </div>
 
-      <section className="container rc-total" aria-label="Вартість">
-        <QtyStepper value={qty} min={minQty} onChange={setManualQty} label="Кількість стрічок" />
-        <div className="rc-total__text">
-          <p className="rc-total__sum" aria-live="polite">{total} грн</p>
+      <div className="container">
+        <ConstructorTotal
+          qtyLabel="Кількість стрічок"
+          qty={qty}
+          minQty={minQty}
+          onQty={setManualQty}
+          total={total}
+          onBuy={handleAddToCart}
+          buttonRef={orderBtnRef}
+        >
           <p>
             {namedCount > 0 && `З іменем: ${namedCount} по ${price.named} грн. `}
             {unnamed > 0 && `Без імені: ${unnamed} по ${price.plain} грн. `}
@@ -423,16 +349,12 @@ const RibbonConstructor = observer(function RibbonConstructor() {
             {isDeliveryFree(total, settings) && 'Доставка безкоштовна.'}
           </p>
           {namedCount === 0 && <p>З іменем по {price.named} грн: впишіть імена у список класу.</p>}
-        </div>
-        <Button ref={orderBtnRef} type="primary" className="main-btn" onClick={handleAddToCart}>
-          Додати до кошика
-        </Button>
-      </section>
+        </ConstructorTotal>
+      </div>
 
       <div className="container rc-layout">
 
-        <section className="rc-list">
-          <h2>Список класу</h2>
+        <FormSection title="Список класу">
           <NamesFields
             groups={namesData.groups}
             onChange={groups => setNamesData(prev => ({ ...prev, groups }))}
@@ -451,7 +373,7 @@ const RibbonConstructor = observer(function RibbonConstructor() {
           </Field>
 
           <Field label="Колір імені, класу і школи">
-            <div className="rc-choices rc-choices--color">
+            <Choices colors>
               {apiPrintColors.filter(c => c.isForExtraText).map(opt => (
                 <Choice
                   key={opt.slug}
@@ -463,7 +385,7 @@ const RibbonConstructor = observer(function RibbonConstructor() {
                   <span style={{ background: opt.hex }} />
                 </Choice>
               ))}
-            </div>
+            </Choices>
           </Field>
 
           <Field label="Коментар" htmlFor="rc-comment">
@@ -475,11 +397,10 @@ const RibbonConstructor = observer(function RibbonConstructor() {
               autoSize={{ minRows: 2, maxRows: 4 }}
             />
           </Field>
-          <p className="rc-note">Випускник чи Випускниця визначимо за іменем під час виготовлення.</p>
-        </section>
+          <p className="cons-note">Випускник чи Випускниця визначимо за іменем під час виготовлення.</p>
+        </FormSection>
 
-        <section className="rc-look">
-          <h2>Вигляд</h2>
+        <FormSection title="Вигляд">
 
           <Field label="Основний напис" htmlFor="rc-main-text">
             {mainTextRule ? (
@@ -507,7 +428,7 @@ const RibbonConstructor = observer(function RibbonConstructor() {
           </Field>
 
           <Field label={`Колір стрічки: ${color?.name.toLowerCase() ?? ''}`}>
-            <div className="rc-choices rc-choices--color">
+            <Choices colors>
               {apiColors.map(c => (
                 <Choice
                   key={c.slug}
@@ -519,11 +440,11 @@ const RibbonConstructor = observer(function RibbonConstructor() {
                   <span style={{ background: fabricSample(c.slug, c.hex, c.secondaryHex) }} />
                 </Choice>
               ))}
-            </div>
+            </Choices>
           </Field>
 
           <Field label="Колір напису" half>
-            <div className="rc-choices rc-choices--color">
+            <Choices colors>
               {apiPrintColors.filter(c => c.isForMainText).map(opt => {
                 const status = getOptionStatus('textColor', opt.slug)
                 return (
@@ -539,11 +460,11 @@ const RibbonConstructor = observer(function RibbonConstructor() {
                   </Choice>
                 )
               })}
-            </div>
+            </Choices>
           </Field>
 
           <Field label="Шрифт" half>
-            <div className="rc-choices">
+            <Choices>
               {apiFonts.map(f => {
                 const status = getOptionStatus('font', f.slug)
                 return (
@@ -559,11 +480,11 @@ const RibbonConstructor = observer(function RibbonConstructor() {
                   </Choice>
                 )
               })}
-            </div>
+            </Choices>
           </Field>
 
           <Field label="Емблема">
-            <div className="rc-choices">
+            <Choices>
               {apiEmblems.map(e => {
                 const status = getOptionStatus('emblem', e.slug)
                 return (
@@ -579,11 +500,11 @@ const RibbonConstructor = observer(function RibbonConstructor() {
                   </Choice>
                 )
               })}
-            </div>
+            </Choices>
           </Field>
 
           <Field label="Матеріал" half>
-            <div className="rc-choices">
+            <Choices>
               {apiMaterials.map(m => {
                 const status = getOptionStatus('material', m.slug)
                 return (
@@ -598,11 +519,11 @@ const RibbonConstructor = observer(function RibbonConstructor() {
                   </Choice>
                 )
               })}
-            </div>
+            </Choices>
           </Field>
 
           <Field label="Тип напису" half>
-            <div className="rc-choices">
+            <Choices>
               {apiPrintTypes.map(opt => {
                 const status = getOptionStatus('printType', opt.slug)
                 return (
@@ -617,10 +538,10 @@ const RibbonConstructor = observer(function RibbonConstructor() {
                   </Choice>
                 )
               })}
-            </div>
+            </Choices>
           </Field>
-          <p className="rc-note">Справжня стрічка може трохи відрізнятися від малюнка.</p>
-        </section>
+          <p className="cons-note">Справжня стрічка може трохи відрізнятися від малюнка.</p>
+        </FormSection>
 
       </div>
 

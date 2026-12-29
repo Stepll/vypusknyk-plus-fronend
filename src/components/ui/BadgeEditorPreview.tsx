@@ -5,6 +5,8 @@ const CANVAS_SIZE = 320
 const CX = CANVAS_SIZE / 2
 const CY = CANVAS_SIZE / 2
 const BADGE_RADIUS = 148
+/** Real pixels in one pixel of the drawing, so that it stays sharp when enlarged */
+const SHARPNESS = 2
 
 function drawArcText(
   ctx: CanvasRenderingContext2D,
@@ -125,13 +127,14 @@ export default function BadgeEditorPreview({
     const ctx = canvas.getContext('2d')
     if (!ctx) return
 
+    ctx.setTransform(SHARPNESS, 0, 0, SHARPNESS, 0, 0)
     ctx.clearRect(0, 0, CANVAS_SIZE, CANVAS_SIZE)
 
     // 1. Background circle
     ctx.save()
     ctx.beginPath()
     ctx.arc(CX, CY, BADGE_RADIUS, 0, Math.PI * 2)
-    ctx.fillStyle = '#f0f0f0'
+    ctx.fillStyle = '#ffffff'
     ctx.fill()
     ctx.restore()
 
@@ -170,22 +173,12 @@ export default function BadgeEditorPreview({
       ctx.textAlign = 'center'
       ctx.textBaseline = 'middle'
       ctx.font = '600 16px "Commissioner Variable", Arial'
-      ctx.fillStyle = '#56607c'
+      ctx.fillStyle = '#50645a'
       ctx.fillText('Завантажте фото', CX, CY)
       ctx.restore()
     }
 
-    // 3. Badge boundary overlay
-    ctx.save()
-    ctx.beginPath()
-    ctx.arc(CX, CY, BADGE_RADIUS - 1, 0, Math.PI * 2)
-    ctx.strokeStyle = 'rgba(200, 32, 47, 0.6)'
-    ctx.lineWidth = 2
-    ctx.setLineDash([6, 5])
-    ctx.stroke()
-    ctx.restore()
-
-    // 4. Arc texts
+    // 3. Arc texts
     const displayTop    = previewName && namePosition === 'top'    ? previewName : topText
     const displayBottom = previewName && namePosition === 'bottom' ? previewName : bottomText
 
@@ -273,8 +266,8 @@ export default function BadgeEditorPreview({
   return (
     <canvas
       ref={canvasRef}
-      width={CANVAS_SIZE}
-      height={CANVAS_SIZE}
+      width={CANVAS_SIZE * SHARPNESS}
+      height={CANVAS_SIZE * SHARPNESS}
       style={{
         display: 'block',
         maxWidth: '100%',
@@ -282,7 +275,6 @@ export default function BadgeEditorPreview({
         cursor: photoUrl ? 'grab' : 'default',
         // With a photo the finger moves the photo, not the page
         touchAction: photoUrl ? 'none' : 'auto',
-        boxShadow: '0 4px 24px rgba(0,0,0,0.13)',
         userSelect: 'none',
       }}
       onPointerDown={handlePointerDown}

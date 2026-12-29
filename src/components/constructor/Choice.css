@@ -1,0 +1,81 @@
+.cons-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cons-choice {
+  border: 1.5px solid var(--line-strong);
+  background: var(--paper);
+  color: var(--text);
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.cons-choice:hover {
+  border-color: var(--mat);
+  background: var(--soft);
+}
+
+.cons-choice[aria-pressed='true'] {
+  border-color: var(--mat);
+  background: var(--mat);
+  color: #ffffff;
+}
+
+.cons-choice--unfit {
+  border-style: dashed;
+  color: var(--muted);
+}
+
+.cons-choice--chip {
+  min-height: 46px;
+  padding: 0 16px;
+  font-size: 16px;
+}
+
+.cons-choice--emblem {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 50px;
+  height: 50px;
+  padding: 7px;
+}
+
+.cons-choice--emblem svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* Squares of cloth. The empty border keeps them far enough from each other for a finger */
+.cons-choices--color {
+  gap: 2px;
+  margin: -4px;
+}
+
+.cons-choice--color {
+  width: 50px;
+  height: 50px;
+  padding: 6px;
+  border: none;
+  background: none !important;
+}
+
+.cons-choice--color span {
+  display: block;
+  height: 100%;
+  box-shadow: 0 0 0 1px var(--line-strong);
+}
+
+.cons-choice--color:hover span {
+  box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--line-strong);
+}
+
+.cons-choice--color[aria-pressed='true'] span {
+  box-shadow: 0 0 0 1px var(--line-strong), 0 0 0 3px var(--bg), 0 0 0 6px var(--text);
+}
+
+.cons-choice--color.cons-choice--unfit span {
+  opacity: 0.4;
+}

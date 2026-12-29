@@ -1,18 +1,19 @@
-import { useState, useEffect, useRef } from 'react'
-import { Link } from 'react-router-dom'
-import { Button, Input, Slider, Tooltip, Spin } from 'antd'
-import PeakSeasonBanner from '../../components/ui/PeakSeasonBanner'
+import { useState, useEffect, useRef, type CSSProperties } from 'react'
+import { Button, Input, Slider } from 'antd'
+import { UploadOutlined } from '@ant-design/icons'
 import { observer } from 'mobx-react-lite'
-import { EditOutlined, UploadOutlined, UserOutlined, RotateRightOutlined, ZoomInOutlined } from '@ant-design/icons'
-import { useRootStore } from '../../stores/RootStore'
-import BuyBar from '../../components/ui/BuyBar'
+import Choice, { Choices } from '../../components/constructor/Choice'
+import ConstructorHead from '../../components/constructor/ConstructorHead'
+import ConstructorTotal from '../../components/constructor/ConstructorTotal'
+import ConstructorWork from '../../components/constructor/ConstructorWork'
+import Field from '../../components/constructor/Field'
+import FormSection from '../../components/constructor/FormSection'
 import BadgeEditorPreview from '../../components/ui/BadgeEditorPreview'
-import BadgeNamesDrawer, {
-  BadgeNamesData,
-  EMPTY_BADGE_NAMES,
-  countBadgeNames,
-  getBadgeNamesList,
-} from '../../components/ui/BadgeNamesDrawer'
+import BuyBar from '../../components/ui/BuyBar'
+import { MatRuler } from '../../components/ui/CuttingMat'
+import NamesTextarea from '../../components/ui/NamesTextarea'
+import PeakSeasonBanner from '../../components/ui/PeakSeasonBanner'
+import { useRootStore } from '../../stores/RootStore'
 import {
   BadgeState,
   DEFAULT_BADGE_STATE,
@@ -28,22 +29,26 @@ import type { BadgeSizeResponse, BadgeImageResponse, BadgeTextColorResponse, Bad
 import { plural } from '../../utils/plural'
 import { GRADUATION_YEAR } from '../../constants/graduation'
 import { preparePhoto } from '../../utils/photo'
+import { splitNames } from '../../utils/names'
 import './BadgeConstructor.css'
+
+interface BadgeNames {
+  names: string
+  /** Which of the inscriptions a name replaces */
+  textPosition: 'top' | 'bottom'
+}
 
 const BadgeConstructor = observer(function BadgeConstructor() {
   const { cart, toast, auth, settings } = useRootStore()
 
   const [designName, setDesignName]   = useState('Мій значок')
-  const [editingName, setEditingName] = useState(false)
   const [form, setForm]               = useState<BadgeState>(DEFAULT_BADGE_STATE)
-  const [namesOpen, setNamesOpen]     = useState(false)
-  const [namesData, setNamesData]     = useState<BadgeNamesData>(EMPTY_BADGE_NAMES)
+  const [namesData, setNamesData]     = useState<BadgeNames>({ names: '', textPosition: 'top' })
   const [manualQty, setManualQty]     = useState(1)
   const [previewNameIdx, setPreviewNameIdx] = useState(0)
   const [activePresetId, setActivePresetId] = useState<number | null>(null)
 
   const [sizes, setSizes]               = useState<BadgeSizeResponse[]>([])
-  const [sizesLoading, setSizesLoading] = useState(true)
   const [presetImages, setPresetImages] = useState<BadgeImageResponse[]>([])
   const [textColors, setTextColors]     = useState<BadgeTextColorResponse[]>([])
   const [fonts, setFonts]               = useState<BadgeFontResponse[]>([])
@@ -66,7 +71,7 @@ const BadgeConstructor = observer(function BadgeConstructor() {
     getBadgeSizes().then(data => {
       setSizes(data)
       if (data.length > 0 && !loadedFromDesign.current) setForm(prev => ({ ...prev, sizeId: data[0].id }))
-    }).finally(() => setSizesLoading(false))
+    })
 
     getBadgeImages().then(setPresetImages)
 
@@ -91,7 +96,7 @@ const BadgeConstructor = observer(function BadgeConstructor() {
   }
 
   // Cycle through names in preview
-  const namesList = getBadgeNamesList(namesData)
+  const namesList = splitNames(namesData.names)
   useEffect(() => {
     if (namesList.length === 0) { setPreviewNameIdx(0); return }
     const t = setInterval(() => {
@@ -103,7 +108,7 @@ const BadgeConstructor = observer(function BadgeConstructor() {
   const previewName = namesList.length > 0 ? namesList[previewNameIdx] : ''
 
   // Derived
-  const namedCount  = countBadgeNames(namesData)
+  const namedCount  = namesList.length
   const sizeOption  = sizes.find(s => s.id === form.sizeId) ?? sizes[0]
   const colorOption = textColors.find(c => c.id === form.textColorId) ?? textColors[0]
   const fontOption  = fonts.find(f => f.slug === form.fontSlug) ?? fonts[0]
@@ -164,245 +169,111 @@ const BadgeConstructor = observer(function BadgeConstructor() {
         comment: form.comment,
         designName,
         namesCount: namedCount,
-        names: getBadgeNamesList(namesData),
+        names: namesList,
         namesTextPosition: namesData.textPosition,
       },
     })
-    toast.show(
-      `${qty} ${qty === 1 ? 'значок додано' : qty < 5 ? 'значки додано' : 'значків додано'} до кошика`,
-    )
+    toast.show(`${qty} ${plural(qty, ['значок', 'значки', 'значків'])} додано до кошика`)
   }
 
-  return (
-    <div className="bc-page">
-
-      {/* Top band */}
-      <div className="bc-top-band">
-        <div className="bc-container">
-          <nav className="bc-breadcrumbs">
-            <Link to="/" className="bc-breadcrumbs__link">Головна</Link>
-            <span className="bc-breadcrumbs__sep">/</span>
-            <Link to="/constructor" className="bc-breadcrumbs__link">Конструктори</Link>
-            <span className="bc-breadcrumbs__sep">/</span>
-            <span className="bc-breadcrumbs__current">Значок</span>
-          </nav>
-        </div>
+  const preview = (
+    <div className="bc-mat mat" style={{ '--diameter': sizeOption?.diameter ?? 56 } as CSSProperties}>
+      <MatRuler />
+      <div className="bc-mat__field">
+        <BadgeEditorPreview
+          photoUrl={form.photoUrl}
+          photoTransform={form.photoTransform}
+          topText={form.topText}
+          bottomText={form.bottomText}
+          textColor={colorOption?.hex ?? '#1a1a2e'}
+          fontSize={form.fontSize}
+          fontFamily={fontOption?.fontFamily ?? 'Arial, sans-serif'}
+          onTransformChange={t => update({ photoTransform: t })}
+          previewName={previewName}
+          namePosition={namesData.textPosition}
+        />
       </div>
+      <p>{form.photoUrl ? 'Перетягніть фото, щоб обрати потрібну частину' : 'Поділки в міліметрах'}</p>
+    </div>
+  )
+
+  const totalRow = (
+    <ConstructorTotal
+      narrow
+      qtyLabel="Кількість значків"
+      qty={qty}
+      minQty={minQty}
+      onQty={setManualQty}
+      total={total}
+      onBuy={handleAddToCart}
+      buttonRef={orderBtnRef}
+    >
+      <p>
+        {qty} по {pricePerUnit} грн.{' '}
+        {namedCount > 0
+          ? `Ціна з іменами, їх вписано ${namedCount}.`
+          : `З іменами по ${pricePerUnit + BADGE_NAMED_EXTRA} грн: впишіть їх у список.`}
+      </p>
+    </ConstructorTotal>
+  )
+
+  return (
+    <div className="cons-page">
       <PeakSeasonBanner />
+      <ConstructorHead
+        title="Дизайн значка"
+        current="Значок"
+        designName={designName}
+        onRename={setDesignName}
+        onSave={handleSave}
+      />
 
-      <div className="bc-container">
-        <div className="bc-layout">
-
-          {/* ── Preview column ── */}
-          <div className="bc-preview-col">
-
-            <div className="bc-design-header">
-              <div className="bc-design-name">
-                {editingName ? (
-                  <Input
-                    autoFocus
-                    value={designName}
-                    onChange={e => setDesignName(e.target.value)}
-                    onBlur={() => setEditingName(false)}
-                    onPressEnter={() => setEditingName(false)}
-                    className="bc-design-name__input"
-                  />
-                ) : (
-                  <button className="bc-design-name__btn" onClick={() => setEditingName(true)}>
-                    <span>{designName}</span>
-                    <EditOutlined className="bc-design-name__edit-icon" />
-                  </button>
-                )}
-              </div>
-              <div className="bc-design-header__actions">
-                <Button
-                  type="primary"
-                  size="small"
-                  className="bc-actions__cart-btn"
-                  onClick={handleAddToCart}
-                >
-                  Додати до кошика
-                </Button>
-                <Tooltip title={auth.isLoggedIn ? undefined : 'Увійдіть, щоб зберегти'}>
-                  <Button
-                    size="small"
-                    className="bc-actions__save-btn"
-                    disabled={!auth.isLoggedIn}
-                    onClick={handleSave}
-                  >
-                    Зберегти
-                  </Button>
-                </Tooltip>
-              </div>
-            </div>
-
-            <div className="bc-preview-card">
-              <div className="bc-preview-canvas-wrap">
-                <BadgeEditorPreview
-                  photoUrl={form.photoUrl}
-                  photoTransform={form.photoTransform}
-                  topText={form.topText}
-                  bottomText={form.bottomText}
-                  textColor={colorOption?.hex ?? '#1a1a2e'}
-                  fontSize={form.fontSize}
-                  fontFamily={fontOption?.fontFamily ?? 'Arial, sans-serif'}
-                  onTransformChange={t => update({ photoTransform: t })}
-                  previewName={previewName}
-                  namePosition={namesData.textPosition}
-                />
-              </div>
-              {form.photoUrl && (
-                <p className="bc-preview-hint">
-                  Перетягніть фото, щоб обрати потрібну частину
-                </p>
-              )}
-            </div>
-
-            {/* Price card */}
-            <div className="bc-price-card">
-              <div className="bc-price-card__rows">
-                <div className="bc-price-card__row">
-                  <span>Базова ціна ({sizeOption?.name ?? ''})</span>
-                  <span>{BADGE_BASE_PRICE + (sizeOption?.priceModifier ?? 0)} грн</span>
-                </div>
-                {(colorOption?.priceModifier ?? 0) > 0 && (
-                  <div className="bc-price-card__row">
-                    <span>Колір тексту ({colorOption?.name})</span>
-                    <span>+{colorOption?.priceModifier} грн</span>
-                  </div>
-                )}
-                {namedCount > 0 && (
-                  <div className="bc-price-card__row">
-                    <span>Персоналізація</span>
-                    <span>+{BADGE_NAMED_EXTRA} грн</span>
-                  </div>
-                )}
-              </div>
-
-              <div className="bc-price-card__divider" />
-
-              <div className="bc-price-card__unit-row">
-                <span className="bc-price-card__unit-price">{pricePerUnit} грн / шт</span>
-                <div className="bc-price-card__counter">
-                  <button
-                    className="bc-price-card__counter-btn"
-                    onClick={() => setManualQty(q => Math.max(minQty, q - 1))}
-                    disabled={qty <= minQty}
-                  >−</button>
-                  <span className="bc-price-card__counter-val">{qty}</span>
-                  <button
-                    className="bc-price-card__counter-btn"
-                    onClick={() => setManualQty(q => q + 1)}
-                  >+</button>
-                </div>
-              </div>
-
-              <div className="bc-price-card__total-row">
-                <span>{qty} шт</span>
-                <span className="bc-price-card__eq">×</span>
-                <span>{pricePerUnit} грн</span>
-                <span className="bc-price-card__sum">{total} грн</span>
-              </div>
-
-              <Button
-                type="primary"
-                size="large"
-                block
-                ref={orderBtnRef}
-                className="bc-order-btn bc-order-btn--pink"
-                onClick={handleAddToCart}
-              >
-                Додати до кошика
+      <ConstructorWork preview={preview} total={totalRow}>
+        <FormSection title="Фото і розмір">
+          <Field label="Фото">
+            <input ref={fileInputRef} type="file" accept="image/*" onChange={handleFileChange} hidden />
+            <div className="cons-choices">
+              <Button size="large" icon={<UploadOutlined />} onClick={() => fileInputRef.current?.click()}>
+                {form.photoUrl ? 'Замінити фото' : 'Завантажити фото'}
               </Button>
-            </div>
-          </div>
-
-          {/* ── Form column ── */}
-          <div className="bc-form-col">
-
-            {/* 1. Size */}
-            <div className="bc-field">
-              <label className="bc-label">Розмір</label>
-              {sizesLoading ? (
-                <Spin size="small" />
-              ) : (
-                <div className="bc-chips">
-                  {sizes.map(s => (
-                    <button
-                      key={s.id}
-                      className={`bc-chip${form.sizeId === s.id ? ' bc-chip--active' : ''}`}
-                      onClick={() => update({ sizeId: s.id })}
-                    >
-                      {s.name}
-                      {s.priceModifier > 0 && <span className="bc-chip__mod">+{s.priceModifier}</span>}
-                    </button>
-                  ))}
-                </div>
+              {form.photoUrl && (
+                <Button
+                  size="large"
+                  danger
+                  onClick={() => { setActivePresetId(null); update({ photoUrl: null, photoTransform: { scale: 1, x: 0, y: 0, rotation: 0 } }) }}
+                >
+                  Видалити
+                </Button>
               )}
             </div>
+            {!form.photoUrl && <p className="cons-note">JPG, PNG або WebP</p>}
+          </Field>
 
-            {/* 2. Photo */}
-            <div className="bc-field">
-              <label className="bc-label">Фото</label>
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="image/*"
-                onChange={handleFileChange}
-                style={{ display: 'none' }}
-              />
-              {form.photoUrl ? (
-                <div className="bc-photo-actions">
-                  <Button icon={<UploadOutlined />} onClick={() => fileInputRef.current?.click()}>
-                    Замінити фото
-                  </Button>
-                  <Button
-                    danger
-                    onClick={() => { setActivePresetId(null); update({ photoUrl: null, photoTransform: { scale: 1, x: 0, y: 0, rotation: 0 } }) }}
+          {presetImages.some(img => img.imageUrl) && (
+            <Field label="Або готове фото">
+              <Choices>
+                {presetImages.filter(img => img.imageUrl).map(img => (
+                  <button
+                    key={img.id}
+                    type="button"
+                    className="bc-preset"
+                    aria-pressed={activePresetId === img.id}
+                    aria-label={img.name}
+                    title={img.name}
+                    onClick={() => handleSelectPreset(img)}
                   >
-                    Видалити
-                  </Button>
-                </div>
-              ) : (
-                <div className="bc-photo-upload" onClick={() => fileInputRef.current?.click()}>
-                  <UploadOutlined className="bc-photo-upload__icon" />
-                  <p className="bc-photo-upload__text">Завантажити фото</p>
-                  <p className="bc-photo-upload__hint">JPG, PNG, WebP</p>
-                </div>
-              )}
+                    <img src={img.imageUrl!} alt="" />
+                  </button>
+                ))}
+              </Choices>
+            </Field>
+          )}
 
-              {/* Preset photos from DB */}
-              {presetImages.length > 0 && (
-                <div className="bc-presets">
-                  <p className="bc-presets__label">Або обрати готове фото</p>
-                  <div className="bc-presets__list">
-                    {presetImages.map(img => (
-                      <Tooltip key={img.id} title={img.name}>
-                        <button
-                          className={`bc-preset${activePresetId === img.id ? ' bc-preset--active' : ''}`}
-                          onClick={() => handleSelectPreset(img)}
-                          aria-label={img.name}
-                          disabled={!img.imageUrl}
-                        >
-                          {img.imageUrl
-                            ? <img src={img.imageUrl} className="bc-preset__thumb" alt={img.name} />
-                            : <span className="bc-preset__thumb" style={{ background: '#e5e7eb' }} />
-                          }
-                        </button>
-                      </Tooltip>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* 3. Size and rotation — only when photo loaded */}
-            {form.photoUrl && (
-              <div className="bc-field">
-                <label className="bc-label">
-                  <ZoomInOutlined /> Масштаб — {Math.round(form.photoTransform.scale * 100)}%
-                </label>
+          {form.photoUrl && (
+            <>
+              <Field label={`Масштаб ${Math.round(form.photoTransform.scale * 100)}%`} half>
                 <Slider
+                  ariaLabelForHandle="Масштаб фото"
                   min={0.3}
                   max={4}
                   step={0.05}
@@ -410,158 +281,138 @@ const BadgeConstructor = observer(function BadgeConstructor() {
                   tooltip={{ formatter: null }}
                   onChange={v => update({ photoTransform: { ...form.photoTransform, scale: v } })}
                 />
-              </div>
-            )}
-            {form.photoUrl && (
-              <div className="bc-field">
-                <label className="bc-label">
-                  <RotateRightOutlined /> Обертання — {form.photoTransform.rotation}°
-                </label>
+              </Field>
+              <Field label={`Обертання ${form.photoTransform.rotation}°`} half>
                 <Slider
+                  ariaLabelForHandle="Обертання фото"
                   min={0}
                   max={360}
                   value={form.photoTransform.rotation}
+                  tooltip={{ formatter: null }}
                   onChange={v => update({ photoTransform: { ...form.photoTransform, rotation: v } })}
                 />
-              </div>
-            )}
+              </Field>
+            </>
+          )}
 
-            {/* 4. Texts */}
-            <div className="bc-section">
-              <p className="bc-section__title">Написи по колу</p>
+          <Field label="Розмір">
+            <Choices>
+              {sizes.map(s => (
+                <Choice key={s.id} kind="chip" active={form.sizeId === s.id} onClick={() => update({ sizeId: s.id })}>
+                  {s.name}{s.priceModifier > 0 && `, +${s.priceModifier} грн`}
+                </Choice>
+              ))}
+            </Choices>
+          </Field>
+        </FormSection>
 
-              <div className="bc-field">
-                <label className="bc-label">Верхній напис</label>
-                <Input
-                  value={form.topText}
-                  onChange={e => update({ topText: e.target.value })}
-                  placeholder={`Наприклад: Випускник ${GRADUATION_YEAR}`}
-                  maxLength={settings.getNumber('badge_max_top_text_length', 50)}
-                  showCount
-                />
-              </div>
+        <FormSection title="Написи">
+          <Field label="Напис зверху" htmlFor="bc-top">
+            <Input
+              id="bc-top"
+              size="large"
+              value={form.topText}
+              onChange={e => update({ topText: e.target.value })}
+              placeholder={`Наприклад: Випускник ${GRADUATION_YEAR}`}
+              maxLength={settings.getNumber('badge_max_top_text_length', 50)}
+              showCount
+            />
+          </Field>
+          <Field label="Напис знизу" htmlFor="bc-bottom">
+            <Input
+              id="bc-bottom"
+              size="large"
+              value={form.bottomText}
+              onChange={e => update({ bottomText: e.target.value })}
+              placeholder="Наприклад: ЗОШ №5"
+              maxLength={settings.getNumber('badge_max_bottom_text_length', 50)}
+              showCount
+            />
+          </Field>
 
-              <div className="bc-field">
-                <label className="bc-label">Нижній напис</label>
-                <Input
-                  value={form.bottomText}
-                  onChange={e => update({ bottomText: e.target.value })}
-                  placeholder="Наприклад: ЗОШ №5"
-                  maxLength={settings.getNumber('badge_max_bottom_text_length', 50)}
-                  showCount
-                />
-              </div>
+          {textColors.length > 0 && (
+            <Field label="Колір" half>
+              <Choices colors>
+                {textColors.map(c => (
+                  <Choice
+                    key={c.id}
+                    kind="color"
+                    label={`${c.name}${c.priceModifier > 0 ? `, +${c.priceModifier} грн` : ''}`}
+                    active={form.textColorId === c.id}
+                    onClick={() => update({ textColorId: c.id })}
+                  >
+                    <span style={{ background: c.hex }} />
+                  </Choice>
+                ))}
+              </Choices>
+            </Field>
+          )}
+          {textSizes.length > 0 && (
+            <Field label="Розмір літер" half>
+              <Choices>
+                {textSizes.map(s => (
+                  <Choice key={s.value} kind="chip" active={form.fontSize === s.value} onClick={() => update({ fontSize: s.value })}>
+                    {s.label}
+                  </Choice>
+                ))}
+              </Choices>
+            </Field>
+          )}
+          {fonts.length > 0 && (
+            <Field label="Шрифт">
+              <Choices>
+                {fonts.map(f => (
+                  <Choice
+                    key={f.slug}
+                    kind="chip"
+                    style={{ fontFamily: f.fontFamily }}
+                    active={form.fontSlug === f.slug}
+                    onClick={() => update({ fontSlug: f.slug })}
+                  >
+                    {f.name}
+                  </Choice>
+                ))}
+              </Choices>
+            </Field>
+          )}
+        </FormSection>
 
-              <button
-                className={`bc-names-btn${namedCount > 0 ? ' bc-names-btn--active' : ''}`}
-                onClick={() => setNamesOpen(true)}
-              >
-                <UserOutlined />
-                <span>
-                  {namedCount > 0
-                    ? `Іменні значки · ${namedCount} ${namedCount === 1 ? "ім'я" : namedCount < 5 ? 'імені' : 'імен'}`
-                    : 'Іменні значки'}
-                </span>
-                <span className="bc-names-btn__arrow">›</span>
-              </button>
-            </div>
-
-            {/* 5. Text style */}
-            <div className="bc-section">
-              <p className="bc-section__title">Стиль тексту</p>
-
-              {/* Color */}
-              {textColors.length > 0 && (
-                <div className="bc-field">
-                  <label className="bc-label">Колір тексту</label>
-                  <div className="bc-color-swatches">
-                    {textColors.map(c => (
-                      <Tooltip key={c.id} title={`${c.name}${c.priceModifier > 0 ? ` +${c.priceModifier}₴` : ''}`}>
-                        <button
-                          className={`bc-color-swatch${form.textColorId === c.id ? ' bc-color-swatch--active' : ''}`}
-                          onClick={() => update({ textColorId: c.id })}
-                          aria-label={c.name}
-                        >
-                          <span
-                            className="bc-color-swatch__dot"
-                            style={{
-                              background: c.hex,
-                              border: c.hex.toLowerCase() === '#ffffff' ? '1.5px solid #e5e7eb' : undefined,
-                            }}
-                          />
-                        </button>
-                      </Tooltip>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* Font */}
-              {fonts.length > 0 && (
-                <div className="bc-field">
-                  <label className="bc-label">Шрифт</label>
-                  <div className="bc-font-chips">
-                    {fonts.map(f => (
-                      <button
-                        key={f.slug}
-                        className={`bc-font-chip${form.fontSlug === f.slug ? ' bc-font-chip--active' : ''}`}
-                        onClick={() => update({ fontSlug: f.slug })}
-                        style={{ fontFamily: f.fontFamily }}
-                      >
-                        <span className="bc-font-chip__preview">Аб</span>
-                        <span className="bc-font-chip__label">{f.name}</span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* Text size */}
-              {textSizes.length > 0 && (
-                <div className="bc-field">
-                  <label className="bc-label">Розмір тексту</label>
-                  <div className="bc-chips">
-                    {textSizes.map(s => (
-                      <button
-                        key={s.value}
-                        className={`bc-chip${form.fontSize === s.value ? ' bc-chip--active' : ''}`}
-                        onClick={() => update({ fontSize: s.value })}
-                      >
-                        {s.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* 6. Comment */}
-            <div className="bc-field">
-              <label className="bc-label">Коментар / уточнення</label>
-              <Input.TextArea
-                value={form.comment}
-                onChange={e => update({ comment: e.target.value })}
-                placeholder="Будь-які уточнення до замовлення"
-                autoSize={{ minRows: 2, maxRows: 4 }}
-              />
-            </div>
-
-          </div>
-        </div>
-      </div>
+        <FormSection title="Іменні значки">
+          <Field label="Кожне ім'я з нового рядка" htmlFor="bc-names">
+            <NamesTextarea
+              id="bc-names"
+              value={namesData.names}
+              onChange={names => setNamesData(prev => ({ ...prev, names }))}
+              placeholder={'Іваненко Марія\nПетренко Олена\nКоваленко Андрій'}
+            />
+          </Field>
+          <Field label="Ім'я на значку">
+            <Choices>
+              <Choice kind="chip" active={namesData.textPosition === 'top'} onClick={() => setNamesData(prev => ({ ...prev, textPosition: 'top' }))}>
+                Замість напису зверху
+              </Choice>
+              <Choice kind="chip" active={namesData.textPosition === 'bottom'} onClick={() => setNamesData(prev => ({ ...prev, textPosition: 'bottom' }))}>
+                Замість напису знизу
+              </Choice>
+            </Choices>
+          </Field>
+          <Field label="Коментар" htmlFor="bc-comment">
+            <Input.TextArea
+              id="bc-comment"
+              value={form.comment}
+              onChange={e => update({ comment: e.target.value })}
+              placeholder="Уточнення до замовлення"
+              autoSize={{ minRows: 2, maxRows: 4 }}
+            />
+          </Field>
+        </FormSection>
+      </ConstructorWork>
 
       <BuyBar
         button={orderBtnRef}
         sum={total}
         note={`${qty} ${plural(qty, ['значок', 'значки', 'значків'])}`}
         onBuy={handleAddToCart}
-      />
-
-      <BadgeNamesDrawer
-        open={namesOpen}
-        onClose={() => setNamesOpen(false)}
-        data={namesData}
-        onChange={setNamesData}
       />
     </div>
   )

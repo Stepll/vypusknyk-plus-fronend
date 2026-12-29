@@ -405,10 +405,7 @@ export default function CertificateEditorPreview({
       ref={canvasRef}
       width={w}
       height={h}
-      style={{
-        display: 'block', width: '100%', height: 'auto',
-        borderRadius: 8, boxShadow: '0 4px 24px rgba(0,0,0,0.13)',
-      }}
+      style={{ display: 'block', width: '100%', height: 'auto' }}
     />
   )
 }

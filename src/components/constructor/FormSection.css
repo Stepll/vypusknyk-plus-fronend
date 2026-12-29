@@ -1,0 +1,34 @@
+.cons-section {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 26px 32px;
+}
+
+.cons-section > * {
+  grid-column: 1 / -1;
+}
+
+.cons-section > .cons-field--half {
+  grid-column: auto;
+}
+
+.cons-section h2 {
+  padding-top: 26px;
+  border-top: 1.5px solid var(--line);
+  font-size: 27px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.cons-note {
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+@media (max-width: 1000px) {
+  .cons-section > .cons-field--half {
+    grid-column: 1 / -1;
+  }
+}
