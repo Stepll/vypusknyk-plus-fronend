@@ -17,3 +17,8 @@ export function setInitialData(next: Record<string, unknown>) {
 export function initialData<T>(path: string): T | undefined {
   return answers[path] as T | undefined
 }
+
+/** Keeps an answer for the next visit of the page, so that it opens at once and "back" returns to the same place */
+export function rememberData(path: string, answer: unknown) {
+  answers[path] = answer
+}

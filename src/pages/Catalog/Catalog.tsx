@@ -8,7 +8,7 @@ import { getProducts, productsPath } from '../../api/products'
 import { getProductCategories, categoriesPath } from '../../api/categories'
 import type { PagedResponse, ProductCategoryResponse, ProductResponse } from '../../api/types'
 import { getPageContent, pageContentPath } from '../../api/page-content'
-import { initialData } from '../../ssr/initialData'
+import { initialData, rememberData } from '../../ssr/initialData'
 import { toProducts } from '../../utils/productColor'
 import { ProductTiles, RibbonCard, RibbonRack } from '../../components/ui/ProductCards'
 import RibbonEditorPreview from '../../components/ui/RibbonEditorPreview'
@@ -57,13 +57,13 @@ export default function Catalog() {
   const [promo, setPromo] = useState(() => initialData<{ constructorPromo: CatalogPromo }>(pageContentPath('catalog'))?.constructorPromo ?? DEFAULT_PROMO)
 
   useEffect(() => {
-    getProductCategories().then(setCategories).catch(() => {})
+    getProductCategories().then(res => { rememberData(categoriesPath, res); setCategories(res) }).catch(() => {})
     getPageContent<{ constructorPromo: CatalogPromo }>('catalog').then(d => setPromo(d.constructorPromo)).catch(() => {})
   }, [])
 
   useEffect(() => {
     getProducts()
-      .then(res => setProducts(toProducts(res)))
+      .then(res => { rememberData(productsPath, res); setProducts(toProducts(res)) })
       .catch(() => {})
       .finally(() => setLoading(false))
   }, [])

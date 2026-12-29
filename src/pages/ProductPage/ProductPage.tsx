@@ -113,7 +113,6 @@ const ProductPage = observer(function ProductPage() {
     if (known) setQty(known.product.minOrder)
     setNamesDrawerOpen(false)
     setNamesData(EMPTY_NAMES_DATA)
-    window.scrollTo(0, 0)
 
     getProduct(Number(id))
       .then(p => {

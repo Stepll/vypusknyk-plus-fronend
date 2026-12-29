@@ -9,19 +9,18 @@ type Status = 'loading' | 'success' | 'error'
 
 export default function VerifyEmail() {
   const [searchParams] = useSearchParams()
-  const [status, setStatus] = useState<Status>('loading')
+  const token = searchParams.get('token')
+  const [status, setStatus] = useState<Status>(token ? 'loading' : 'error')
 
   useEffect(() => {
-    const token = searchParams.get('token')
-    if (!token) { setStatus('error'); return }
-
+    if (!token) return
     fetch(`${BASE_URL}/api/v1/auth/verify-email?token=${encodeURIComponent(token)}`)
       .then(res => {
         if (res.ok) setStatus('success')
         else setStatus('error')
       })
       .catch(() => setStatus('error'))
-  }, [searchParams])
+  }, [token])
 
   if (status === 'loading') return <AuthLayout title="Перевіряємо посилання"><p>Зачекайте кілька секунд.</p></AuthLayout>
 

@@ -16,7 +16,7 @@ import type { PagedResponse, ProductResponse } from '../../api/types'
 import { CLASS_LOOKS } from '../../constants/classLooks'
 import { fabricHex } from '../../constants/fabric'
 import { designedRibbonTiers, tierFor } from '../../constants/ribbonPrice'
-import { initialData } from '../../ssr/initialData'
+import { initialData, rememberData } from '../../ssr/initialData'
 import { useRootStore } from '../../stores/RootStore'
 import type { Product } from '../../types/product'
 import { plural } from '../../utils/plural'
@@ -168,7 +168,7 @@ export default function Home() {
 
   useEffect(() => {
     getPageContent<HomeContent>('home').then(setContent).catch(() => {})
-    getProducts().then(res => setProducts(toProducts(res))).catch(() => {})
+    getProducts().then(res => { rememberData(productsPath, res); setProducts(toProducts(res)) }).catch(() => {})
   }, [])
 
   const { hero, stats, howItWorks, gallery, banner, testimonials } = content

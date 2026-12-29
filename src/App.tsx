@@ -5,6 +5,7 @@ import { observer } from 'mobx-react-lite'
 import { RootStoreContext, useRootStore } from './stores/RootStore'
 import rootStore from './stores/RootStore'
 import { useRouteMeta } from './hooks/usePageMeta'
+import { useScrollToTop } from './hooks/useScrollToTop'
 import Navbar from './components/layout/Navbar'
 import Footer from './components/layout/Footer'
 import Home from './pages/Home/Home'
@@ -60,6 +61,7 @@ function AppInner() {
   const { settings } = useRootStore()
   const { pathname } = useLocation()
   useRouteMeta(pathname)
+  useScrollToTop(pathname)
 
   useEffect(() => { settings.load() }, [])
 
