@@ -1,390 +1,336 @@
 .rc-page {
-  min-height: 100vh;
-  padding-bottom: 88px;
-}
-
-.rc-container {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 0 var(--page-pad);
+  padding: var(--nav-height) 0 80px;
 }
 
 /* ── Heading ─────────────────────────────────────────────────────────────── */
 
+.rc-head {
+  padding: 26px 0 14px;
+  background: var(--mat);
+  color: var(--mat-text);
+}
+
+.rc-head :focus-visible {
+  outline-color: #ffffff;
+}
+
 .rc-breadcrumbs {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
   gap: 6px;
-  padding-top: calc(var(--nav-height) + 24px);
   font-size: 15px;
-  color: var(--muted);
 }
 
-.rc-breadcrumbs__link {
-  color: var(--muted);
+.rc-breadcrumbs a {
+  color: inherit;
 }
 
-.rc-breadcrumbs__link:hover {
-  color: var(--mat);
+.rc-breadcrumbs a:hover {
   text-decoration: underline;
 }
 
-.rc-breadcrumbs__current {
-  color: var(--text);
+.rc-head__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-top: 10px;
 }
 
-.rc-title {
-  margin: 12px 0 16px;
+.rc-head .page-title {
+  color: inherit;
 }
 
-/* ── Preview ─────────────────────────────────────────────────────────────── */
+.rc-design {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.rc-design__name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  border: none;
+  background: none;
+  color: inherit;
+  font-family: inherit;
+  font-size: 16px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.rc-design__name:hover {
+  text-decoration: underline;
+}
+
+.rc-design__save.ant-btn {
+  border-color: rgba(255, 255, 255, 0.6);
+  background: transparent;
+  color: #ffffff;
+}
+
+.rc-design__save.ant-btn:not(:disabled):hover {
+  border-color: #ffffff;
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+.rc-design__save.ant-btn:disabled {
+  color: rgba(255, 255, 255, 0.75);
+}
+
+/* ── Ribbon to scale ─────────────────────────────────────────────────────── */
 
 .rc-preview {
   position: sticky;
   z-index: 10;
   top: var(--nav-height);
-  padding: 14px 0;
-  background: var(--paper);
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
 }
 
-/* ── Sheets ──────────────────────────────────────────────────────────────── */
+.rc-preview .cutting-mat__inner {
+  --free: 0.35;
+}
+
+/* ── Total ───────────────────────────────────────────────────────────────── */
+
+.rc-total {
+  display: flex;
+  align-items: center;
+  gap: 16px 26px;
+  padding-top: 28px;
+}
+
+.rc-total__text {
+  flex: 1;
+  line-height: 1.4;
+}
+
+.rc-total__sum {
+  font-size: 38px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+/* ── Class list and look ─────────────────────────────────────────────────── */
 
 .rc-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr) 300px;
-  gap: 28px;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 64px;
   align-items: start;
-  padding-top: 36px;
+  margin-top: 34px;
 }
 
-.rc-sheet {
-  display: flex;
-  flex-direction: column;
-  gap: 22px;
-  padding: 24px;
-}
-
-.rc-sheet--total {
-  gap: 14px;
-}
-
-.rc-sheet__title {
+.rc-layout h2 {
+  padding-top: 26px;
+  border-top: 1.5px solid var(--line);
   font-size: 27px;
   font-weight: 800;
   letter-spacing: -0.02em;
   line-height: 1.1;
-  color: var(--text);
+}
+
+.rc-list {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.rc-look {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 26px 32px;
+}
+
+.rc-look > * {
+  grid-column: 1 / -1;
+}
+
+.rc-look > .rc-field--half {
+  grid-column: auto;
 }
 
 .rc-field {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 9px;
 }
 
 .rc-label {
-  font-size: 15px;
   font-weight: 700;
 }
 
 .rc-note {
-  font-size: 14px;
-  line-height: 1.45;
   color: var(--muted);
+  font-size: 15px;
+  line-height: 1.45;
 }
 
-/* ── Choices ─────────────────────────────────────────────────────────────── */
-
-.rc-chips,
-.rc-emblem-swatches,
-.rc-font-swatches {
+.rc-choices {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
 }
 
-.rc-chip,
-.rc-emblem-swatch,
-.rc-font-swatch {
-  border: 2px solid var(--line-strong);
+.rc-choice {
+  border: 1.5px solid var(--line-strong);
   background: var(--paper);
-  color: var(--mat);
+  color: var(--text);
   font-family: inherit;
   cursor: pointer;
-  transition: background 0.15s, border-color 0.15s;
 }
 
-.rc-chip {
-  min-height: 42px;
+.rc-choice:hover {
+  border-color: var(--mat);
+  background: var(--soft);
+}
+
+.rc-choice[aria-pressed='true'] {
+  border-color: var(--mat);
+  background: var(--mat);
+  color: #ffffff;
+}
+
+.rc-choice--unfit {
+  border-style: dashed;
+  color: var(--muted);
+}
+
+.rc-choice--chip {
+  min-height: 46px;
   padding: 0 16px;
-  font-size: 15px;
-  font-weight: 600;
+  font-size: 16px;
 }
 
-.rc-emblem-swatch {
+.rc-choice--emblem {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 48px;
-  height: 48px;
+  width: 50px;
+  height: 50px;
   padding: 7px;
 }
 
-.rc-emblem-swatch svg {
+.rc-choice--emblem svg {
   width: 100%;
   height: 100%;
 }
 
-.rc-font-swatch {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 5px;
-  min-width: 76px;
-  padding: 9px 12px;
+/* Squares of cloth. The empty border keeps them far enough from each other for a finger */
+.rc-choices--color {
+  gap: 2px;
+  margin: -4px;
 }
 
-.rc-font-swatch__preview {
-  font-size: 23px;
-  font-style: italic;
-  font-weight: 700;
-  line-height: 1;
-}
-
-.rc-font-swatch__label {
-  font-family: var(--font-body);
-  font-size: 13px;
-}
-
-.rc-chip:hover,
-.rc-emblem-swatch:hover,
-.rc-font-swatch:hover {
-  background: var(--soft);
-  border-color: var(--mat);
-}
-
-.rc-chip--active,
-.rc-chip--active:hover,
-.rc-emblem-swatch--active,
-.rc-emblem-swatch--active:hover,
-.rc-font-swatch--active,
-.rc-font-swatch--active:hover {
-  background: var(--mat);
-  border-color: var(--mat);
-  color: #ffffff;
-}
-
-.rc-chip--disabled,
-.rc-emblem-swatch--disabled,
-.rc-font-swatch--disabled {
-  border-style: dashed;
-  color: var(--muted);
-  opacity: 0.7;
-}
-
-/* ── Colours ─────────────────────────────────────────────────────────────── */
-
-.rc-color-swatches {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  padding: 4px;
-}
-
-.rc-color-swatch {
-  width: 38px;
-  height: 38px;
-  padding: 0;
+.rc-choice--color {
+  width: 50px;
+  height: 50px;
+  padding: 6px;
   border: none;
-  border-radius: 50%;
-  overflow: hidden;
-  background: none;
-  box-shadow: 0 0 0 1px var(--line-strong);
-  cursor: pointer;
+  background: none !important;
 }
 
-.rc-color-swatch svg,
-.rc-color-swatch__dot {
+.rc-choice--color span {
   display: block;
-  width: 100% !important;
-  height: 100% !important;
-  border-radius: 50%;
+  height: 100%;
+  box-shadow: 0 0 0 1px var(--line-strong);
 }
 
-.rc-color-swatch:hover {
-  box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--line-strong);
+.rc-choice--color:hover span {
+  box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--line-strong);
 }
 
-.rc-color-swatch--active,
-.rc-color-swatch--active:hover {
-  box-shadow: 0 0 0 3px var(--paper), 0 0 0 6px var(--text);
+.rc-choice--color[aria-pressed='true'] span {
+  box-shadow: 0 0 0 1px var(--line-strong), 0 0 0 3px var(--bg), 0 0 0 6px var(--text);
 }
 
-.rc-color-swatch--disabled {
+.rc-choice--color.rc-choice--unfit span {
   opacity: 0.4;
 }
 
-/* ── Total ───────────────────────────────────────────────────────────────── */
+/* ── Small screens ───────────────────────────────────────────────────────── */
 
-.rc-design-name__btn {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  max-width: 100%;
-  padding: 6px 0;
-  border: none;
-  background: none;
-  font-family: inherit;
-  font-size: 15px;
-  font-weight: 600;
-  text-align: left;
-  color: var(--text);
-  cursor: pointer;
-}
-
-.rc-design-name__btn .anticon {
-  color: var(--mat);
-}
-
-.rc-price-card__rows {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-}
-
-.rc-price-card__row {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.rc-price-card__row span:last-child {
-  white-space: nowrap;
-}
-
-.rc-price-card__divider {
-  height: 2px;
-  background: var(--line);
-}
-
-.rc-price-card__unit-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.rc-price-card__unit-price {
-  font-weight: 700;
-}
-
-.rc-price-card__counter {
-  display: flex;
-  align-items: center;
-  border: 2px solid var(--line-strong);
-}
-
-.rc-price-card__counter-btn {
-  width: 38px;
-  height: 38px;
-  border: none;
-  background: none;
-  font-size: 19px;
-  color: var(--mat);
-  cursor: pointer;
-}
-
-.rc-price-card__counter-btn:hover:not(:disabled) {
-  background: var(--soft);
-}
-
-.rc-price-card__counter-btn:disabled {
-  color: var(--line-strong);
-  cursor: not-allowed;
-}
-
-.rc-price-card__counter-val {
-  min-width: 32px;
-  font-weight: 700;
-  text-align: center;
-}
-
-.rc-price-card__total-row {
-  color: var(--muted);
-}
-
-.rc-price-card__eq {
-  display: none;
-}
-
-.rc-price-card__sum {
-  display: block;
-  font-size: 41px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  line-height: 1.1;
-  color: var(--text);
-}
-
-/* ── Responsive ──────────────────────────────────────────────────────────── */
-
-@media (max-width: 1080px) {
-  .rc-layout {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+/* On a low screen the ribbon must not take half of it */
+@media (min-width: 761px) and (max-height: 820px) {
+  .rc-preview .cutting-mat__inner {
+    --free: 0.2;
   }
 
-  .rc-sheet--total {
+  .rc-preview .mat-ruler {
+    height: 26px;
+  }
+}
+
+@media (max-width: 1000px) {
+  .rc-layout {
+    gap: 40px;
+  }
+
+  .rc-look > .rc-field--half {
     grid-column: 1 / -1;
   }
 }
 
 @media (max-width: 760px) {
-  .rc-breadcrumbs {
-    padding-top: calc(var(--nav-height) + 16px);
+  .rc-page {
+    padding-bottom: 48px;
   }
 
-  .rc-title {
-    margin: 6px 0 12px;
+  .rc-head {
+    padding: 14px 0 10px;
+  }
+
+  .rc-head__row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    margin-top: 6px;
+  }
+
+  .rc-design {
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .rc-total {
+    flex-wrap: wrap;
+    padding-top: 20px;
+  }
+
+  .rc-total__text {
+    order: -1;
+    flex: 1 0 100%;
+  }
+
+  .rc-total__sum {
+    font-size: 34px;
+  }
+
+  .rc-total .main-btn {
+    flex: 1;
+    padding: 0 12px;
   }
 
   .rc-layout {
     grid-template-columns: minmax(0, 1fr);
-    gap: 20px;
-    padding-top: 20px;
-  }
-
-  .rc-sheet {
-    padding: 20px 16px;
-  }
-
-  .rc-sheet--total {
-    margin-top: 8px;
-  }
-
-  .rc-preview {
-    padding: 8px 0;
-  }
-
-  .rc-preview .rc-container {
-    padding: 0;
-  }
-
-  .rc-price-card__counter-btn {
-    width: 44px;
-    height: 44px;
-  }
-
-  .rc-page {
-    padding-bottom: 44px;
+    margin-top: 26px;
   }
 }
 
-/* On a low screen the ribbon must not take half of it */
-@media (min-width: 761px) and (max-height: 760px) {
-  .rc-preview .rc-container {
-    max-width: 840px;
+/* The numbers of the ruler would take too much of a phone */
+@media (max-width: 640px) {
+  .rc-preview .cutting-mat__inner {
+    --free: 0.2;
+  }
+
+  .rc-preview .mat-ruler {
+    height: 8px;
+  }
+
+  .rc-preview .mat-ruler span {
+    display: none;
   }
 }

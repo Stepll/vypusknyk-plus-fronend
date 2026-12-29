@@ -1,13 +1,18 @@
 import { useState, useEffect, useRef } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { Button, Input, Tooltip, Select } from 'antd'
-import PeakSeasonBanner from '../../components/ui/PeakSeasonBanner'
 import { EditOutlined } from '@ant-design/icons'
 import { observer } from 'mobx-react-lite'
 import BuyBar from '../../components/ui/BuyBar'
+import CuttingMat from '../../components/ui/CuttingMat'
+import MeasuringTape from '../../components/ui/MeasuringTape'
+import PeakSeasonBanner from '../../components/ui/PeakSeasonBanner'
+import QtyStepper from '../../components/ui/QtyStepper'
 import NamesFields from '../../components/ui/NamesFields'
 import { countNames, splitNames, type NamesData } from '../../utils/names'
 import { plural } from '../../utils/plural'
+import { isDeliveryFree } from '../../utils/shopTerms'
+import { fabricHex, fabricSample } from '../../constants/fabric'
 import { designedRibbonTiers, nextTierHint, tierFor } from '../../constants/ribbonPrice'
 import { useRootStore } from '../../stores/RootStore'
 import RibbonEditorPreview, { EmblemIcon } from '../../components/ui/RibbonEditorPreview'
@@ -77,49 +82,59 @@ const STATIC_PRINT_COLORS: RibbonPrintColorResponse[] = [
 ]
 import './RibbonConstructor.css'
 
-// ─── Reusable chip button ─────────────────────────────────────────────────────
+// ─── Fields and choices ───────────────────────────────────────────────────────
 
-interface ChipProps {
-  active: boolean
-  disabled?: boolean
-  disabledReason?: string
-  onClick: () => void
+interface FieldProps {
+  label: string
+  /** Id of the only input; without it the field is a group of buttons */
+  htmlFor?: string
+  half?: boolean
   children: React.ReactNode
-  className?: string
 }
 
-function Chip({ active, disabled, disabledReason, onClick, children, className = '' }: ChipProps) {
-  const btn = (
-    <button
-      type="button"
-      aria-pressed={active}
-      className={`rc-chip ${active ? 'rc-chip--active' : ''} ${disabled ? 'rc-chip--disabled' : ''} ${className}`}
-      onClick={onClick}
-    >
-      {children}
-    </button>
-  )
-  if (disabled && disabledReason) {
-    return <Tooltip title={disabledReason}>{btn}</Tooltip>
-  }
-  return btn
-}
-
-// ─── Color swatch ─────────────────────────────────────────────────────────────
-
-function FlagSwatch({ hex, secondaryHex }: { hex: string; secondaryHex: string }) {
+function Field({ label, htmlFor, half, children }: FieldProps) {
   return (
-    <svg viewBox="0 0 36 36" style={{ width: 36, height: 36, display: 'block' }}>
-      <defs>
-        <clipPath id="flag-circle-clip">
-          <circle cx="18" cy="18" r="18" />
-        </clipPath>
-      </defs>
-      <g clipPath="url(#flag-circle-clip)">
-        <rect x="0" y="0" width="36" height="18" fill={hex} />
-        <rect x="0" y="18" width="36" height="18" fill={secondaryHex} />
-      </g>
-    </svg>
+    <div
+      className={half ? 'rc-field rc-field--half' : 'rc-field'}
+      {...(htmlFor ? {} : { role: 'group', 'aria-label': label })}
+    >
+      {htmlFor
+        ? <label className="rc-label" htmlFor={htmlFor}>{label}</label>
+        : <span className="rc-label" aria-hidden="true">{label}</span>}
+      {children}
+    </div>
+  )
+}
+
+interface OptionStatus { disabled: boolean; warning: boolean; message: string | null }
+
+interface ChoiceProps {
+  kind: 'chip' | 'color' | 'emblem'
+  active: boolean
+  onClick: () => void
+  /** Name of a choice that is only a picture */
+  label?: string
+  status?: OptionStatus
+  style?: React.CSSProperties
+  children: React.ReactNode
+}
+
+/** A choice that does not fit the others stays clickable: the others change to fit it */
+function Choice({ kind, active, onClick, label, status, style, children }: ChoiceProps) {
+  const title = status?.message ?? (status?.disabled ? 'Недоступно' : label)
+  return (
+    <Tooltip title={title}>
+      <button
+        type="button"
+        className={`rc-choice rc-choice--${kind} ${status?.disabled ? 'rc-choice--unfit' : ''}`}
+        aria-pressed={active}
+        aria-label={label}
+        style={style}
+        onClick={onClick}
+      >
+        {children}
+      </button>
+    </Tooltip>
   )
 }
 
@@ -130,14 +145,11 @@ const RibbonConstructor = observer(function RibbonConstructor() {
 
   const [designName, setDesignName]   = useState('Мій дизайн стрічки')
   const [editingName, setEditingName] = useState(false)
-  // The home page sends the list typed there and the design the ribbons had
-  const fromHome = useLocation().state as { names?: string; design?: Partial<RibbonState> } | null
-  const listFromHome = fromHome?.names
+  // The home page sends the number of pupils and the design its ribbon had
+  const fromHome = useLocation().state as { qty?: number; design?: Partial<RibbonState> } | null
   const [form, setForm]               = useState<RibbonState>({ ...DEFAULT_RIBBON_STATE, ...fromHome?.design })
-  const [namesData, setNamesData]     = useState<NamesData>(() => listFromHome
-    ? { school: '', groups: [{ className: '', names: listFromHome }] }
-    : EMPTY_NAMES)
-  const [manualQty, setManualQty]     = useState(1)
+  const [namesData, setNamesData]     = useState<NamesData>(EMPTY_NAMES)
+  const [manualQty, setManualQty]     = useState(fromHome?.qty ?? 1)
   const orderBtnRef = useRef<HTMLButtonElement>(null)
   const [apiColors, setApiColors]           = useState<RibbonColorResponse[]>(STATIC_COLORS)
   const [apiMaterials, setApiMaterials]     = useState<RibbonMaterialResponse[]>(STATIC_MATERIALS)
@@ -232,7 +244,7 @@ const RibbonConstructor = observer(function RibbonConstructor() {
     }
   }
 
-  function getOptionStatus(type: string, slug: string): { disabled: boolean; warning: boolean; message: string | null } {
+  function getOptionStatus(type: string, slug: string): OptionStatus {
     for (const rule of rules.incompatibilities) {
       let matched = false
       if (rule.typeA === type && rule.slugA === slug) {
@@ -325,336 +337,292 @@ const RibbonConstructor = observer(function RibbonConstructor() {
     toast.show(`${qty} ${plural(qty, ['стрічку', 'стрічки', 'стрічок'])} додано до кошика`)
   }
 
+  const color = apiColors.find(c => c.slug === form.color)
+  const mainTextRule = rules.forcedTexts.find(r =>
+    r.targetField === 'mainText' && getFieldValue(form, r.triggerType) === r.triggerSlug
+  )
+  const unnamed = qty - namedCount
+
   return (
     <div className="rc-page">
-      <div className="rc-container">
-        <nav className="rc-breadcrumbs">
-          <Link to="/" className="rc-breadcrumbs__link">Головна</Link>
-          <span className="rc-breadcrumbs__sep">/</span>
-          <Link to="/constructor" className="rc-breadcrumbs__link">Конструктори</Link>
-          <span className="rc-breadcrumbs__sep">/</span>
-          <span className="rc-breadcrumbs__current">Стрічка</span>
-        </nav>
-        <h1 className="page-title rc-title">Дизайн стрічки</h1>
-      </div>
       <PeakSeasonBanner />
 
-      {/* Stays on the screen while the form scrolls */}
-      <div className="rc-preview">
-        <div className="rc-container">
-              <RibbonEditorPreview
-                mainText={form.mainText}
-                school={form.school || undefined}
-                className={firstClass}
-                names={allNames}
-                color={form.color}
-                textColor={form.textColor}
-                extraTextColor={form.extraTextColor}
-                font={form.font}
-                fontFamily={apiFonts.find(f => f.slug === form.font)?.fontFamily}
-                emblemKey={form.emblemKey}
-                emblems={apiEmblems.map(e => ({ sortOrder: e.sortOrder, svgUrlLeft: e.svgUrlLeft, svgUrlRight: e.svgUrlRight }))}
-              />
+      <div className="rc-head">
+        <div className="container">
+          <nav className="rc-breadcrumbs" aria-label="Шлях">
+            <Link to="/">Головна</Link>
+            <span aria-hidden="true">/</span>
+            <Link to="/constructor">Конструктори</Link>
+            <span aria-hidden="true">/</span>
+            <span>Стрічка</span>
+          </nav>
+          <div className="rc-head__row">
+            <h1 className="page-title">Дизайн стрічки</h1>
+            <div className="rc-design">
+              {editingName ? (
+                <Input
+                  autoFocus
+                  value={designName}
+                  aria-label="Назва дизайну"
+                  onChange={e => setDesignName(e.target.value)}
+                  onBlur={() => setEditingName(false)}
+                  onPressEnter={() => setEditingName(false)}
+                />
+              ) : (
+                <button type="button" className="rc-design__name" aria-label="Змінити назву дизайну" onClick={() => setEditingName(true)}>
+                  {designName}
+                  <EditOutlined aria-hidden="true" />
+                </button>
+              )}
+              <Tooltip title={auth.isLoggedIn ? undefined : 'Увійдіть, щоб зберегти'}>
+                <Button size="large" className="rc-design__save" disabled={!auth.isLoggedIn} onClick={handleSave}>
+                  Зберегти дизайн
+                </Button>
+              </Tooltip>
+            </div>
+          </div>
         </div>
       </div>
 
-      <div className="rc-container rc-layout">
+      {/* Stays on the screen while the form scrolls */}
+      <div className="rc-preview">
+        <CuttingMat showHeight>
+          <RibbonEditorPreview
+            whole
+            mainText={form.mainText}
+            school={form.school || undefined}
+            className={firstClass}
+            names={allNames}
+            color={form.color}
+            fill={form.color === 'blue-yellow' ? undefined : fabricHex(form.color, color?.hex)}
+            textColor={form.textColor}
+            extraTextColor={form.extraTextColor}
+            font={form.font}
+            fontFamily={apiFonts.find(f => f.slug === form.font)?.fontFamily}
+            emblemKey={form.emblemKey}
+            emblems={apiEmblems.map(e => ({ sortOrder: e.sortOrder, svgUrlLeft: e.svgUrlLeft, svgUrlRight: e.svgUrlRight }))}
+          />
+        </CuttingMat>
+      </div>
 
-        <section className="rc-sheet paper">
-          <h2 className="rc-sheet__title">Список класу</h2>
+      <div className="rc-tape">
+        <MeasuringTape
+          value={qty}
+          onChange={setManualQty}
+          tiers={tiers}
+          kind={namedCount > 0 ? 'named' : 'plain'}
+        />
+      </div>
+
+      <section className="container rc-total" aria-label="Вартість">
+        <QtyStepper value={qty} min={minQty} onChange={setManualQty} label="Кількість стрічок" />
+        <div className="rc-total__text">
+          <p className="rc-total__sum" aria-live="polite">{total} грн</p>
+          <p>
+            {namedCount > 0 && `З іменем: ${namedCount} по ${price.named} грн. `}
+            {unnamed > 0 && `Без імені: ${unnamed} по ${price.plain} грн. `}
+            {hint && `${hint}. `}
+            {isDeliveryFree(total, settings) && 'Доставка безкоштовна.'}
+          </p>
+          {namedCount === 0 && <p>З іменем по {price.named} грн: впишіть імена у список класу.</p>}
+        </div>
+        <Button ref={orderBtnRef} type="primary" className="main-btn" onClick={handleAddToCart}>
+          Додати до кошика
+        </Button>
+      </section>
+
+      <div className="container rc-layout">
+
+        <section className="rc-list">
+          <h2>Список класу</h2>
           <NamesFields
             groups={namesData.groups}
             onChange={groups => setNamesData(prev => ({ ...prev, groups }))}
           />
 
-              <div className="rc-field">
-                <label className="rc-label">Школа</label>
-                <Input
-                  value={form.school}
-                  onChange={e => update({ school: e.target.value })}
-                  placeholder="Назва навчального закладу"
+          <Field label="Школа" htmlFor="rc-school">
+            <Input
+              id="rc-school"
+              value={form.school}
+              onChange={e => update({ school: e.target.value })}
+              placeholder="Назва навчального закладу"
+              size="large"
+              maxLength={settings.getNumber('ribbon_max_school_length', 50)}
+              showCount
+            />
+          </Field>
+
+          <Field label="Колір імені, класу і школи">
+            <div className="rc-choices rc-choices--color">
+              {apiPrintColors.filter(c => c.isForExtraText).map(opt => (
+                <Choice
+                  key={opt.slug}
+                  kind="color"
+                  label={opt.name}
+                  active={form.extraTextColor === opt.slug}
+                  onClick={() => update({ extraTextColor: opt.slug as RibbonState['extraTextColor'] })}
+                >
+                  <span style={{ background: opt.hex }} />
+                </Choice>
+              ))}
+            </div>
+          </Field>
+
+          <Field label="Коментар" htmlFor="rc-comment">
+            <Input.TextArea
+              id="rc-comment"
+              value={form.comment}
+              onChange={e => update({ comment: e.target.value })}
+              placeholder="Наприклад: Саша, Женя, жіночого роду"
+              autoSize={{ minRows: 2, maxRows: 4 }}
+            />
+          </Field>
+          <p className="rc-note">Випускник чи Випускниця визначимо за іменем під час виготовлення.</p>
+        </section>
+
+        <section className="rc-look">
+          <h2>Вигляд</h2>
+
+          <Field label="Основний напис" htmlFor="rc-main-text">
+            {mainTextRule ? (
+              <Tooltip title={mainTextRule.message ?? 'Доступні значення обмежені правилами'}>
+                <Select
+                  id="rc-main-text"
+                  value={form.mainText}
+                  options={mainTextRule.values.map(v => ({ value: v, label: v }))}
+                  onChange={v => update({ mainText: v })}
                   size="large"
-                  maxLength={settings.getNumber('ribbon_max_school_length', 50)}
-                  showCount
+                  style={{ width: '100%' }}
                 />
-              </div>
-
-              <div className="rc-field">
-                <label className="rc-label">Колір додаткового напису</label>
-                <div className="rc-color-swatches">
-                  {apiPrintColors.filter(c => c.isForExtraText).map(opt => (
-                    <Tooltip key={opt.slug} title={opt.name}>
-                      <button
-                        className={`rc-color-swatch ${form.extraTextColor === opt.slug ? 'rc-color-swatch--active' : ''}`}
-                        onClick={() => update({ extraTextColor: opt.slug as RibbonState['extraTextColor'] })}
-                        aria-label={opt.name}
-                      >
-                        <span className="rc-color-swatch__dot" style={{ background: opt.hex }} />
-                      </button>
-                    </Tooltip>
-                  ))}
-                </div>
-              </div>
-
-            {/* Comment */}
-            <div className="rc-field">
-              <label className="rc-label">Коментар / уточнення</label>
-              <Input.TextArea
-                value={form.comment}
-                onChange={e => update({ comment: e.target.value })}
-                placeholder="Наприклад: Саша, Женя — жіночого роду"
-                autoSize={{ minRows: 2, maxRows: 4 }}
+              </Tooltip>
+            ) : (
+              <Input
+                id="rc-main-text"
+                value={form.mainText}
+                onChange={e => update({ mainText: e.target.value })}
+                placeholder={`Випускник ${GRADUATION_YEAR}`}
+                size="large"
+                maxLength={settings.getNumber('ribbon_max_text_length', 30)}
+                showCount
               />
+            )}
+          </Field>
+
+          <Field label={`Колір стрічки: ${color?.name.toLowerCase() ?? ''}`}>
+            <div className="rc-choices rc-choices--color">
+              {apiColors.map(c => (
+                <Choice
+                  key={c.slug}
+                  kind="color"
+                  label={c.name}
+                  active={form.color === c.slug}
+                  onClick={() => update({ color: c.slug as RibbonState['color'] })}
+                >
+                  <span style={{ background: fabricSample(c.slug, c.hex, c.secondaryHex) }} />
+                </Choice>
+              ))}
             </div>
-          <p className="rc-note">Випускник чи Випускниця визначимо за іменем під час виготовлення</p>
-        </section>
+          </Field>
 
-        <section className="rc-sheet paper">
-          <h2 className="rc-sheet__title">Вигляд</h2>
-
-            {/* Main text */}
-            <div className="rc-field">
-              <label className="rc-label">Основний напис</label>
-              {(() => {
-                const ftRule = rules.forcedTexts.find(r =>
-                  r.targetField === 'mainText' && getFieldValue(form, r.triggerType) === r.triggerSlug
-                )
-                if (ftRule) {
-                  return (
-                    <Tooltip title={ftRule.message ?? 'Доступні значення обмежені правилами'}>
-                      <Select
-                        value={form.mainText}
-                        options={ftRule.values.map(v => ({ value: v, label: v }))}
-                        onChange={v => update({ mainText: v })}
-                        size="large"
-                        style={{ width: '100%' }}
-                      />
-                    </Tooltip>
-                  )
-                }
+          <Field label="Колір напису" half>
+            <div className="rc-choices rc-choices--color">
+              {apiPrintColors.filter(c => c.isForMainText).map(opt => {
+                const status = getOptionStatus('textColor', opt.slug)
                 return (
-                  <Input
-                    value={form.mainText}
-                    onChange={e => update({ mainText: e.target.value })}
-                    placeholder={`Випускник ${GRADUATION_YEAR}`}
-                    size="large"
-                    maxLength={settings.getNumber('ribbon_max_text_length', 30)}
-                    showCount
-                  />
+                  <Choice
+                    key={opt.slug}
+                    kind="color"
+                    label={opt.name}
+                    status={status}
+                    active={form.textColor === opt.slug}
+                    onClick={() => status.disabled ? forceSelect('textColor', opt.slug) : update({ textColor: opt.slug as RibbonState['textColor'] })}
+                  >
+                    <span style={{ background: opt.hex }} />
+                  </Choice>
                 )
-              })()}
+              })}
             </div>
+          </Field>
 
-            {/* Ribbon color */}
-            <div className="rc-field">
-              <label className="rc-label">
-                Колір стрічки: {apiColors.find(c => c.slug === form.color)?.name.toLowerCase()}
-              </label>
-              <div className="rc-color-swatches">
-                {apiColors.map(c => (
-                  <Tooltip key={c.slug} title={c.name}>
-                    <button
-                      className={`rc-color-swatch ${form.color === c.slug ? 'rc-color-swatch--active' : ''}`}
-                      onClick={() => update({ color: c.slug as RibbonState['color'] })}
-                      aria-label={c.name}
-                    >
-                      {c.secondaryHex
-                        ? <FlagSwatch hex={c.hex} secondaryHex={c.secondaryHex} />
-                        : <span className="rc-color-swatch__dot" style={{ background: c.hex }} />
-                      }
-                    </button>
-                  </Tooltip>
-                ))}
-              </div>
+          <Field label="Шрифт" half>
+            <div className="rc-choices">
+              {apiFonts.map(f => {
+                const status = getOptionStatus('font', f.slug)
+                return (
+                  <Choice
+                    key={f.slug}
+                    kind="chip"
+                    status={status}
+                    active={form.font === f.slug}
+                    style={{ fontFamily: f.fontFamily, fontStyle: 'italic' }}
+                    onClick={() => status.disabled ? forceSelect('font', f.slug) : update({ font: f.slug as RibbonState['font'] })}
+                  >
+                    {f.name}
+                  </Choice>
+                )
+              })}
             </div>
+          </Field>
 
-            {/* Text color */}
-            <div className="rc-field">
-              <label className="rc-label">Колір напису</label>
-              <div className="rc-color-swatches">
-                {apiPrintColors.filter(c => c.isForMainText).map(opt => {
-                  const status = getOptionStatus('textColor', opt.slug)
-                  return (
-                    <Tooltip key={opt.slug} title={status.disabled ? (status.message ?? 'Недоступно') : opt.name}>
-                      <button
-                        className={`rc-color-swatch ${form.textColor === opt.slug ? 'rc-color-swatch--active' : ''} ${status.disabled ? 'rc-color-swatch--disabled' : ''}`}
-                        onClick={() => status.disabled ? forceSelect('textColor', opt.slug) : update({ textColor: opt.slug as RibbonState['textColor'] })}
-                        aria-label={opt.name}
-                      >
-                        <span className="rc-color-swatch__dot" style={{ background: opt.hex }} />
-                      </button>
-                    </Tooltip>
-                  )
-                })}
-              </div>
+          <Field label="Емблема">
+            <div className="rc-choices">
+              {apiEmblems.map(e => {
+                const status = getOptionStatus('emblem', e.slug)
+                return (
+                  <Choice
+                    key={e.sortOrder}
+                    kind="emblem"
+                    label={e.name}
+                    status={status}
+                    active={form.emblemKey === e.sortOrder}
+                    onClick={() => status.disabled ? forceSelect('emblem', e.slug) : update({ emblemKey: e.sortOrder })}
+                  >
+                    <EmblemIcon emblemKey={e.sortOrder} svgUrl={e.svgUrlLeft} />
+                  </Choice>
+                )
+              })}
             </div>
+          </Field>
 
-            {/* Emblem */}
-            <div className="rc-field">
-              <label className="rc-label">Емблема</label>
-              <div className="rc-emblem-swatches">
-                {apiEmblems.map(e => {
-                  const status = getOptionStatus('emblem', e.slug)
-                  return (
-                    <Tooltip key={e.sortOrder} title={status.disabled ? (status.message ?? 'Недоступно') : e.name}>
-                      <button
-                        className={`rc-emblem-swatch ${form.emblemKey === e.sortOrder ? 'rc-emblem-swatch--active' : ''} ${status.disabled ? 'rc-emblem-swatch--disabled' : ''}`}
-                        onClick={() => status.disabled ? forceSelect('emblem', e.slug) : update({ emblemKey: e.sortOrder })}
-                        aria-label={e.name}
-                      >
-                        <EmblemIcon emblemKey={e.sortOrder} svgUrl={e.svgUrlLeft} />
-                      </button>
-                    </Tooltip>
-                  )
-                })}
-              </div>
+          <Field label="Матеріал" half>
+            <div className="rc-choices">
+              {apiMaterials.map(m => {
+                const status = getOptionStatus('material', m.slug)
+                return (
+                  <Choice
+                    key={m.slug}
+                    kind="chip"
+                    status={status}
+                    active={form.material === m.slug}
+                    onClick={() => status.disabled ? forceSelect('material', m.slug) : update({ material: m.slug as RibbonState['material'] })}
+                  >
+                    {m.name}
+                  </Choice>
+                )
+              })}
             </div>
+          </Field>
 
-            {/* Font */}
-            <div className="rc-field">
-              <label className="rc-label">Шрифт</label>
-              <div className="rc-font-swatches">
-                {apiFonts.map(f => {
-                  const status = getOptionStatus('font', f.slug)
-                  return (
-                    <Tooltip key={f.slug} title={status.disabled ? (status.message ?? 'Недоступно') : undefined}>
-                      <button
-                        className={`rc-font-swatch ${form.font === f.slug ? 'rc-font-swatch--active' : ''} ${status.disabled ? 'rc-font-swatch--disabled' : ''}`}
-                        onClick={() => status.disabled ? forceSelect('font', f.slug) : update({ font: f.slug as RibbonState['font'] })}
-                        style={{ fontFamily: f.fontFamily }}
-                      >
-                        <span className="rc-font-swatch__preview">Аб</span>
-                        <span className="rc-font-swatch__label">{f.name}</span>
-                      </button>
-                    </Tooltip>
-                  )
-                })}
-              </div>
+          <Field label="Тип напису" half>
+            <div className="rc-choices">
+              {apiPrintTypes.map(opt => {
+                const status = getOptionStatus('printType', opt.slug)
+                return (
+                  <Choice
+                    key={opt.slug}
+                    kind="chip"
+                    status={status}
+                    active={form.printType === opt.slug}
+                    onClick={() => status.disabled ? forceSelect('printType', opt.slug) : update({ printType: opt.slug as RibbonState['printType'] })}
+                  >
+                    {opt.name}
+                  </Choice>
+                )
+              })}
             </div>
-
-            {/* Material */}
-            <div className="rc-field">
-              <label className="rc-label">Матеріал</label>
-              <div className="rc-chips">
-                {apiMaterials.map(m => {
-                  const status = getOptionStatus('material', m.slug)
-                  return (
-                    <Chip
-                      key={m.slug}
-                      active={form.material === m.slug}
-                      disabled={status.disabled}
-                      disabledReason={status.message ?? undefined}
-                      onClick={() => status.disabled ? forceSelect('material', m.slug) : update({ material: m.slug as RibbonState['material'] })}
-                    >
-                      {m.name}
-                    </Chip>
-                  )
-                })}
-              </div>
-            </div>
-
-            {/* Print type */}
-            <div className="rc-field">
-              <label className="rc-label">Тип напису</label>
-              <div className="rc-chips">
-                {apiPrintTypes.map(opt => {
-                  const status = getOptionStatus('printType', opt.slug)
-                  return (
-                    <Chip
-                      key={opt.slug}
-                      active={form.printType === opt.slug}
-                      disabled={status.disabled}
-                      disabledReason={status.message ?? undefined}
-                      onClick={() => status.disabled ? forceSelect('printType', opt.slug) : update({ printType: opt.slug as RibbonState['printType'] })}
-                    >
-                      {opt.name}
-                    </Chip>
-                  )
-                })}
-              </div>
-            </div>
+          </Field>
+          <p className="rc-note">Справжня стрічка може трохи відрізнятися від малюнка.</p>
         </section>
-
-        <aside className="rc-sheet rc-sheet--total paper taped">
-          <h2 className="rc-sheet__title">Разом</h2>
-              <div className="rc-design-name">
-                {editingName ? (
-                  <Input
-                    autoFocus
-                    value={designName}
-                    onChange={e => setDesignName(e.target.value)}
-                    onBlur={() => setEditingName(false)}
-                    onPressEnter={() => setEditingName(false)}
-                    className="rc-design-name__input"
-                  />
-                ) : (
-                  <button type="button" className="rc-design-name__btn" aria-label="Змінити назву дизайну" onClick={() => setEditingName(true)}>
-                    {designName}
-                    <EditOutlined aria-hidden="true" />
-                  </button>
-                )}
-              </div>
-              <div className="rc-price-card__rows">
-                {namedCount > 0 && (
-                  <div className="rc-price-card__row">
-                    <span>З іменем</span>
-                    <span>{price.named} грн</span>
-                  </div>
-                )}
-                {namedCount < qty && (
-                  <div className="rc-price-card__row">
-                    <span>Без імені</span>
-                    <span>{price.plain} грн</span>
-                  </div>
-                )}
-                {hint && <div className="rc-price-card__row"><span>{hint}</span></div>}
-              </div>
-              <div className="rc-price-card__divider" />
-              <div className="rc-price-card__unit-row">
-                <span className="rc-price-card__unit-price">{namedCount > 0 ? price.named : price.plain} грн/шт</span>
-                <div className="rc-price-card__counter">
-                  <button
-                    className="rc-price-card__counter-btn"
-                    onClick={() => setManualQty(prev => Math.max(minQty, prev - 1))}
-                    disabled={qty <= minQty}
-                  >
-                    &minus;
-                  </button>
-                  <span className="rc-price-card__counter-val">{qty}</span>
-                  <button
-                    className="rc-price-card__counter-btn"
-                    onClick={() => setManualQty(prev => prev + 1)}
-                  >
-                    +
-                  </button>
-                </div>
-              </div>
-              {qty > 1 && (
-                <div className="rc-price-card__total-row">
-                  <span>
-                    {namedCount > 0 && <>{price.named} &times; {namedCount}</>}
-                    {namedCount > 0 && namedCount < qty && ' + '}
-                    {namedCount < qty && <>{price.plain} &times; {qty - namedCount}</>}
-                  </span>
-                  <span className="rc-price-card__eq">=</span>
-                  <span className="rc-price-card__sum">{total} грн</span>
-                </div>
-              )}
-              {qty === 1 && (
-                <div className="rc-price-card__total-row">
-                  <span className="rc-price-card__sum">{total} грн</span>
-                </div>
-              )}
-          <Button ref={orderBtnRef} type="primary" block className="main-btn" onClick={handleAddToCart}>
-            Додати до кошика
-          </Button>
-          <Tooltip title={auth.isLoggedIn ? undefined : 'Увійдіть, щоб зберегти'}>
-            <Button block size="large" disabled={!auth.isLoggedIn} onClick={handleSave}>
-              Зберегти дизайн
-            </Button>
-          </Tooltip>
-          <p className="rc-note">Справжня стрічка може трохи відрізнятися від малюнка</p>
-        </aside>
 
       </div>
 

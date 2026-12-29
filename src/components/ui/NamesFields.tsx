@@ -31,6 +31,7 @@ export default function NamesFields({ groups, onChange }: NamesFieldsProps) {
                 value={group.className}
                 onChange={e => updateGroup(i, 'className', e.target.value)}
                 placeholder="Наприклад, 11-А"
+                size="large"
               />
               {groups.length > 1 && (
                 <Button type="text" danger onClick={() => onChange(groups.filter((_, j) => j !== i))}>
@@ -57,6 +58,7 @@ export default function NamesFields({ groups, onChange }: NamesFieldsProps) {
 
       <Button
         block
+        size="large"
         disabled={!canAddGroup}
         onClick={() => onChange([...groups, { className: '', names: '' }])}
       >

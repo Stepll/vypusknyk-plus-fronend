@@ -10,7 +10,7 @@ interface BuyBarProps {
   onBuy: () => void
 }
 
-/** The sum and the main button at the bottom of a phone screen, so a long page needs no scrolling back */
+/** The sum and the main button at the bottom of the screen, so a long page needs no scrolling back */
 export default function BuyBar({ button, sum, note, onBuy }: BuyBarProps) {
   const [shown, setShown] = useState(false)
 
@@ -23,11 +23,13 @@ export default function BuyBar({ button, sum, note, onBuy }: BuyBarProps) {
 
   return (
     <div className={`buy-bar ${shown ? 'buy-bar--shown' : ''}`} inert={!shown}>
-      <p className="buy-bar__total">
-        <span className="buy-bar__sum">{sum} грн</span>
-        <span className="buy-bar__note">{note}</span>
-      </p>
-      <Button type="primary" className="main-btn" onClick={onBuy}>До кошика</Button>
+      <div className="container buy-bar__inner">
+        <p className="buy-bar__total">
+          <span className="buy-bar__sum">{sum} грн</span>
+          <span className="buy-bar__note">{note}</span>
+        </p>
+        <Button type="primary" className="main-btn" onClick={onBuy}>До кошика</Button>
+      </div>
     </div>
   )
 }

@@ -8,29 +8,31 @@
   --mat-width: 1152px;
   --mat-start: max(var(--page-pad), calc((100cqw - var(--mat-width)) / 2));
   --cell: calc((100cqw - 2 * var(--mat-start)) / 11);
+  /* Empty mat above and below the ribbon, in cells */
+  --free: 0.5;
 }
 
 .cutting-mat__field {
   position: relative;
-  height: calc(var(--cell) * 2);
+  height: calc(var(--cell) * (1 + 2 * var(--free)));
   overflow: hidden;
   background-image:
     linear-gradient(var(--mat-line) 1px, transparent 1px),
     linear-gradient(90deg, var(--mat-line) 1px, transparent 1px);
-  background-position: var(--mat-start) calc(var(--cell) / 2);
+  background-position: var(--mat-start) calc(var(--cell) * var(--free));
   background-size: var(--cell) var(--cell);
 }
 
 .cutting-mat__ribbon {
   position: absolute;
-  top: calc(var(--cell) / 2);
+  top: calc(var(--cell) * var(--free));
   left: var(--mat-start);
   width: calc(var(--cell) * 10);
 }
 
 .cutting-mat__height {
   position: absolute;
-  top: calc(var(--cell) / 2);
+  top: calc(var(--cell) * var(--free));
   left: calc(var(--mat-start) + var(--cell) * 10 + 14px);
   display: flex;
   align-items: center;

@@ -1,61 +1,78 @@
 .buy-bar {
-  display: none;
+  position: fixed;
+  z-index: 40;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background: var(--paper);
+  box-shadow: 0 -1.5px 0 var(--line-strong);
+  transform: translateY(105%);
+  visibility: hidden;
+  transition: transform 0.25s ease, visibility 0.25s;
+}
+
+.buy-bar--shown {
+  transform: none;
+  visibility: visible;
+}
+
+.buy-bar__inner {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 26px;
+  padding-top: 10px;
+  padding-bottom: calc(10px + env(safe-area-inset-bottom));
+}
+
+.buy-bar__total {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  min-width: 0;
+}
+
+.buy-bar__sum {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.buy-bar__note {
+  color: var(--muted);
+}
+
+.buy-bar .main-btn.ant-btn {
+  height: 48px;
+}
+
+/* The bar must not hide the end of the page or the chat button */
+body:has(.buy-bar--shown) .footer {
+  padding-bottom: 76px;
+}
+
+body:has(.buy-bar--shown) .chat-button {
+  bottom: 88px;
 }
 
 @media (max-width: 760px) {
-  .buy-bar {
-    position: fixed;
-    z-index: 40;
-    right: 0;
-    bottom: 0;
-    left: 0;
-    display: flex;
-    align-items: center;
+  .buy-bar__inner {
     justify-content: space-between;
     gap: 16px;
-    padding: 10px var(--page-pad) calc(10px + env(safe-area-inset-bottom));
-    background: var(--paper);
-    border-top: 2px solid var(--mat);
-    transform: translateY(105%);
-    visibility: hidden;
-    transition: transform 0.25s ease, visibility 0.25s;
-  }
-
-  .buy-bar--shown {
-    transform: none;
-    visibility: visible;
   }
 
   .buy-bar__total {
-    display: flex;
     flex-direction: column;
-    min-width: 0;
+    gap: 0;
   }
 
   .buy-bar__sum {
     font-size: 24px;
-    font-weight: 800;
-    letter-spacing: -0.02em;
-    line-height: 1.1;
-    color: var(--text);
-    white-space: nowrap;
   }
 
   .buy-bar__note {
     font-size: 14px;
-    color: var(--muted);
-  }
-
-  .buy-bar .main-btn.ant-btn {
-    height: 48px;
-  }
-
-  /* The bar must not hide the end of the page or the chat button */
-  body:has(.buy-bar--shown) .footer {
-    padding-bottom: 76px;
-  }
-
-  body:has(.buy-bar--shown) .chat-button {
-    bottom: 88px;
   }
 }

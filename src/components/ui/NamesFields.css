@@ -35,7 +35,3 @@
   font-size: 14px;
   color: var(--muted);
 }
-
-.names-fields .names-textarea {
-  border: 1px solid var(--line);
-}

@@ -95,7 +95,7 @@
   border-left: 1.5px dashed var(--tape-ink);
 }
 
-/* ── The mark that a finger or a mouse moves. It ends above the prices ─────────────────────────────── */
+/* ── The mark that a finger or a mouse moves. It ends above the prices ── */
 
 .tape__range {
   position: relative;
