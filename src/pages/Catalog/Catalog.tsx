@@ -9,7 +9,7 @@ import { getProductCategories, categoriesPath } from '../../api/categories'
 import type { PagedResponse, ProductCategoryResponse, ProductResponse } from '../../api/types'
 import { getPageContent, pageContentPath } from '../../api/page-content'
 import { initialData } from '../../ssr/initialData'
-import { productColor } from '../../utils/productColor'
+import { toProducts } from '../../utils/productColor'
 import { ProductTiles, RibbonCard, RibbonRack } from '../../components/ui/ProductCards'
 import RibbonEditorPreview from '../../components/ui/RibbonEditorPreview'
 import { fabricSample } from '../../constants/fabric'
@@ -44,11 +44,8 @@ const isRibbon = (p: Product) => p.categoryName === 'Стрічки'
 
 const PROMO_NAMES = ['Марія Іваненко', 'Олена Петренко', 'Максим Коваленко', 'Вікторія Шевченко', 'Андрій Мельник']
 
-const toProducts = (res?: PagedResponse<ProductResponse>): Product[] =>
-  (res?.items ?? []).map(p => ({ ...p, color: productColor(p) }))
-
 export default function Catalog() {
-  const [products, setProducts] = useState(() => toProducts(initialData(productsPath)))
+  const [products, setProducts] = useState(() => toProducts(initialData<PagedResponse<ProductResponse>>(productsPath)))
   const [categories, setCategories] = useState(() => initialData<ProductCategoryResponse[]>(categoriesPath) ?? [])
   const [loading, setLoading] = useState(() => !initialData(productsPath))
 

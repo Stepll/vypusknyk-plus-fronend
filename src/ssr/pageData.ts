@@ -12,7 +12,7 @@ interface PageData {
 }
 
 const PAGES: Record<string, PageData> = {
-  '/': { other: [pageContentPath('home')] },
+  '/': { other: [pageContentPath('home'), productsPath] },
   '/catalog': { main: productsPath, other: [categoriesPath, pageContentPath('catalog')] },
   '/constructor': { other: [pageContentPath('constructors')] },
   '/events': { other: [pageContentPath('events')] },

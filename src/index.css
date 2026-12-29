@@ -95,6 +95,30 @@ html {
   outline-color: #ffffff;
 }
 
+/* The price and the way to a product, the same in every list of products */
+.product-price {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.product-choose {
+  flex-shrink: 0;
+  padding: 9px 18px;
+  border: 1.5px solid var(--mat);
+  color: var(--mat);
+  font-weight: 700;
+  line-height: 22px;
+  transition: background 0.15s, color 0.15s;
+}
+
+@media (max-width: 640px) {
+  .product-price {
+    font-size: 19px;
+  }
+}
+
 .ant-input-data-count,
 .ant-input-show-count-suffix {
   color: var(--muted) !important;

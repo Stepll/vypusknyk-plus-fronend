@@ -1,0 +1,61 @@
+.changing-ribbon {
+  position: relative;
+}
+
+.changing-ribbon__old {
+  position: absolute;
+  inset: 0;
+}
+
+.changing-ribbon__new {
+  position: relative;
+  animation: ribbon-unroll 0.9s cubic-bezier(0.6, 0, 0.2, 1) both;
+}
+
+/* The shadow of the ribbon goes a little below it */
+@keyframes ribbon-unroll {
+  from { clip-path: inset(0 100% -20px 0); }
+  to   { clip-path: inset(0 -20px -20px 0); }
+}
+
+.look-picker {
+  display: flex;
+  margin-right: -8px;
+}
+
+.look-picker button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 66px;
+  height: 46px;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+
+.look-picker span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 50px;
+  height: 22px;
+  box-shadow: 0 2px 4px rgba(10, 25, 20, 0.4);
+}
+
+.look-picker span::after {
+  content: '';
+  width: 26px;
+  height: 4px;
+  background: currentColor;
+}
+
+.look-picker button:hover span {
+  outline: 2px solid rgba(255, 255, 255, 0.55);
+  outline-offset: 3px;
+}
+
+.look-picker button[aria-pressed='true'] span {
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
+}

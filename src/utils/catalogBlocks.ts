@@ -13,7 +13,7 @@ function toRuns<T>(items: T[], isWide: (item: T) => boolean): Run<T>[] {
   const runs: Run<T>[] = []
   for (const item of items) {
     const wide = isWide(item)
-    const last = runs.at(-1)
+    const last = runs[runs.length - 1]
     if (last?.wide === wide) last.items.push(item)
     else runs.push({ wide, items: [item] })
   }
@@ -38,7 +38,7 @@ function joinShortRuns<T>(runs: Run<T>[]): Run<T>[] {
   next.splice(i, 1)
 
   const joined = next.reduce<Run<T>[]>((done, run) => {
-    const last = done.at(-1)
+    const last = done[done.length - 1]
     if (last?.wide === run.wide) last.items = [...last.items, ...run.items]
     else done.push(run)
     return done

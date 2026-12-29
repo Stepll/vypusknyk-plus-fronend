@@ -95,7 +95,7 @@
   border-left: 1.5px dashed var(--tape-ink);
 }
 
-/* ── The mark that a finger or a mouse moves ─────────────────────────────── */
+/* ── The mark that a finger or a mouse moves. It ends above the prices ─────────────────────────────── */
 
 .tape__range {
   position: relative;
@@ -116,7 +116,7 @@
   width: 44px;
   height: var(--height);
   appearance: none;
-  background: linear-gradient(90deg, transparent 20px, var(--text) 20px 24px, transparent 24px);
+  background: linear-gradient(var(--text), var(--text)) top / 4px calc(100% - 38px) no-repeat;
 }
 
 .tape__range::-moz-range-track {
@@ -128,7 +128,7 @@
   height: var(--height);
   border: none;
   border-radius: 0;
-  background: linear-gradient(90deg, transparent 20px, var(--text) 20px 24px, transparent 24px);
+  background: linear-gradient(var(--text), var(--text)) top / 4px calc(100% - 38px) no-repeat;
 }
 
 .tape__range:focus-visible {

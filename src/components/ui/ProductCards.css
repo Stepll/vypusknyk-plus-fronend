@@ -1,23 +1,5 @@
-/* ── Parts of both cards ─────────────────────────────────────────────────── */
-
-.product-price {
-  font-size: 22px;
-  font-weight: 700;
-  line-height: 1.2;
-  white-space: nowrap;
-}
-
-.product-choose {
-  flex-shrink: 0;
-  padding: 9px 18px;
-  border: 1.5px solid var(--mat);
-  color: var(--mat);
-  font-weight: 700;
-  line-height: 22px;
-  transition: background 0.15s, color 0.15s;
-}
-
-a:hover > * .product-choose {
+.ribbon-card a:hover .product-choose,
+.product-tile a:hover .product-choose {
   background: var(--mat);
   color: #ffffff;
 }
@@ -59,6 +41,7 @@ a:hover > * .product-choose {
 /* ── Wide cards: ribbons on a shelf ──────────────────────────────────────── */
 
 .ribbon-rack {
+  position: relative;
   container-type: inline-size;
 }
 
@@ -68,9 +51,15 @@ a:hover > * .product-choose {
   --mat-start: 2cqw;
 }
 
+/* The ruler lies on the first card, so nothing is empty beside it */
 .ribbon-rack__ruler {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 0;
   width: 64cqw;
   background-image: none;
+  pointer-events: none;
 }
 
 .ribbon-rack__ruler .mat-ruler {
@@ -107,6 +96,11 @@ a:hover > * .product-choose {
   width: 60cqw;
   margin-left: var(--mat-start);
   transition: transform 0.25s ease;
+}
+
+.ribbon-card:first-child .ribbon-card__mat {
+  box-sizing: content-box;
+  padding-top: 34px;
 }
 
 /* The chosen ribbon moves out a little, as if a hand takes it from the shelf */
@@ -250,10 +244,6 @@ a:hover > * .product-choose {
 }
 
 @media (max-width: 640px) {
-  .product-price {
-    font-size: 19px;
-  }
-
   /* 60% of a phone is too small to read a ribbon, so here it takes the whole row and the text goes under it */
   .ribbon-rack__ruler {
     display: none;
@@ -277,6 +267,9 @@ a:hover > * .product-choose {
 
     width: 100%;
     height: auto;
+  }
+
+  .ribbon-card .ribbon-card__mat {
     padding: 14px 0;
   }
 
@@ -285,16 +278,30 @@ a:hover > * .product-choose {
     margin-left: 0;
   }
 
-  .ribbon-card--photo .ribbon-card__mat {
+  .ribbon-card.ribbon-card--photo .ribbon-card__mat {
     height: auto;
     aspect-ratio: 2.7;
     padding: 0;
   }
 
   .ribbon-card__info {
-    gap: 12px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 2px 12px;
     padding: 10px 0 0;
     border-top: none;
+  }
+
+  .ribbon-card__buy {
+    display: contents;
+  }
+
+  .ribbon-card__buy .product-price {
+    grid-area: 2 / 1;
+  }
+
+  .ribbon-card__buy .product-choose {
+    grid-area: 1 / 2 / span 2;
   }
 
   .ribbon-card h2,

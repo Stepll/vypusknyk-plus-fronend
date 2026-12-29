@@ -1,32 +1,49 @@
+import { fabricHex } from './fabric'
 import { GRADUATION_YEAR } from './graduation'
 import type { RibbonState } from './ribbonRules'
 
+export interface ClassLook {
+  label: string
+  /** Name on the sample, so it is seen that every ribbon has its own */
+  name: string
+  /** Colours of the small sample */
+  ribbon: string
+  inscription: string
+  design: Partial<RibbonState>
+}
+
 const mainText = `Випуск ${GRADUATION_YEAR}`
+const WHITE = '#ffffff'
+const GOLD = '#dcc283'
 
 /** Ready designs for a whole class. The constructor can open every one of them */
-export const CLASS_LOOKS: { label: string; ribbon: string; inscription: string; design: Partial<RibbonState> }[] = [
+export const CLASS_LOOKS: ClassLook[] = [
   {
     label: 'Синя стрічка, білий напис',
-    ribbon: '#1d4ed8',
-    inscription: '#e8e8e8',
+    name: 'Марія Іваненко',
+    ribbon: fabricHex('blue'),
+    inscription: WHITE,
     design: { mainText, color: 'blue', textColor: 'white', extraTextColor: 'white', font: 'classic', emblemKey: 0 },
   },
   {
     label: 'Бордова стрічка, золотий напис',
-    ribbon: '#7f1d1d',
-    inscription: '#c9a84c',
+    name: 'Максим Коваленко',
+    ribbon: fabricHex('burgundy'),
+    inscription: GOLD,
     design: { mainText, color: 'burgundy', textColor: 'gold', extraTextColor: 'yellow', font: 'italic', emblemKey: 1 },
   },
   {
     label: 'Червона стрічка, білий напис',
-    ribbon: '#dc2626',
-    inscription: '#e8e8e8',
+    name: 'Вікторія Шевченко',
+    ribbon: fabricHex('red'),
+    inscription: WHITE,
     design: { mainText, color: 'red', textColor: 'white', extraTextColor: 'white', font: 'print', emblemKey: 2 },
   },
   {
     label: 'Синя стрічка, золотий напис',
-    ribbon: '#1d4ed8',
-    inscription: '#c9a84c',
+    name: 'Андрій Мельник',
+    ribbon: fabricHex('blue'),
+    inscription: GOLD,
     design: { mainText, color: 'blue', textColor: 'gold', extraTextColor: 'yellow', font: 'classic', emblemKey: 4 },
   },
 ]

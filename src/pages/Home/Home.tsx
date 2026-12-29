@@ -1,18 +1,26 @@
 import { useState, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Button } from 'antd'
-import RibbonEditorPreview, { type RibbonEditorPreviewProps } from '../../components/ui/RibbonEditorPreview'
-import ClassRibbons from '../../components/ui/ClassRibbons'
-import NamesTextarea from '../../components/ui/NamesTextarea'
-import CountUp from '../../components/ui/CountUp'
-import { getPageContent, pageContentPath } from '../../api/page-content'
-import { initialData } from '../../ssr/initialData'
-import { CLASS_LOOKS } from '../../constants/classLooks'
 import { observer } from 'mobx-react-lite'
-import { useRootStore } from '../../stores/RootStore'
+import ChangingRibbon, { LookPicker, useChangingLook } from '../../components/ui/ChangingRibbon'
+import CountUp from '../../components/ui/CountUp'
+import CuttingMat from '../../components/ui/CuttingMat'
+import MeasuringTape from '../../components/ui/MeasuringTape'
+import ProductPicture from '../../components/ui/ProductPicture'
+import QtyStepper from '../../components/ui/QtyStepper'
+import RibbonEditorPreview, { type RibbonEditorPreviewProps } from '../../components/ui/RibbonEditorPreview'
+import { getPageContent, pageContentPath } from '../../api/page-content'
+import { getProducts, productsPath } from '../../api/products'
+import type { PagedResponse, ProductResponse } from '../../api/types'
+import { CLASS_LOOKS } from '../../constants/classLooks'
+import { fabricHex } from '../../constants/fabric'
 import { designedRibbonTiers, tierFor } from '../../constants/ribbonPrice'
-import { splitNames } from '../../utils/names'
+import { initialData } from '../../ssr/initialData'
+import { useRootStore } from '../../stores/RootStore'
+import type { Product } from '../../types/product'
 import { plural } from '../../utils/plural'
+import { toProducts } from '../../utils/productColor'
+import { freeDeliveryFrom, isDeliveryFree } from '../../utils/shopTerms'
 import './Home.css'
 
 // ─── CMS Types ───────────────────────────────────────────────────────────────
@@ -77,79 +85,74 @@ const DEFAULT: HomeContent = {
   },
 }
 
-// ─── Class list ───────────────────────────────────────────────────────────────
+// ─── Order for a class ────────────────────────────────────────────────────────
 
-type RibbonLook = Pick<RibbonEditorPreviewProps, 'color' | 'fill' | 'textColor' | 'extraTextColor'>
+const USUAL_CLASS = 28
 
-const SAMPLE_NAMES = ['Марія Іваненко', 'Максим Коваленко', 'Вікторія Шевченко', 'Андрій Мельник', 'Олена Петренко']
-const RIBBONS_SHOWN = 3
-
-/** Names typed here become ribbons at once and go on to the constructor */
-const ClassListOrder = observer(function ClassListOrder({ buttons }: { buttons: HomeContent['hero'] }) {
-  const [list, setList] = useState('')
-  const [look, setLook] = useState(0)
+/** One ribbon to scale and a tape: how many pupils there are and what their ribbons cost */
+const ClassOrder = observer(function ClassOrder() {
+  const [qty, setQty] = useState(USUAL_CLASS)
+  const { look, previous, pick } = useChangingLook()
   const navigate = useNavigate()
   const { settings } = useRootStore()
 
-  const names = splitNames(list)
-  const count = Math.max(names.length, 1)
-  const sum = count * tierFor(designedRibbonTiers(settings, { material: 'atlas', printType: 'foil', extraText: false }), count).named
-  // The last names, so the one being typed is always on a ribbon
-  const shown = names.length > 0 ? names.slice(-RIBBONS_SHOWN) : SAMPLE_NAMES.slice(0, RIBBONS_SHOWN)
-  const hidden = names.length - shown.length
+  const tiers = designedRibbonTiers(settings, { material: 'atlas', printType: 'foil', extraText: false })
+  const price = tierFor(tiers, qty).named
+  const sum = qty * price
+  const freeFrom = freeDeliveryFrom(settings)
 
   return (
-    <div className="class-order">
-      <div className="class-order__sheet paper taped">
-        <label className="class-order__label" htmlFor="home-class-list">
-          Напишіть список класу, кожне ім&apos;я з нового рядка
-        </label>
-        <NamesTextarea
-          id="home-class-list"
-          value={list}
-          onChange={setList}
-          placeholder={SAMPLE_NAMES.join('\n')}
-          minRows={5}
-          maxRows={12}
-        />
-        <div className="class-order__total">
-          <p aria-live="polite">
-            <span className="class-order__sum">від {sum} грн</span>
-            {names.length > 0
-              ? `за ${names.length} ${plural(names.length, ['іменну стрічку', 'іменні стрічки', 'іменних стрічок'])}`
-              : 'за іменну стрічку'}
-          </p>
-          <Button
-            type="primary"
-            className="main-btn"
-            onClick={() => navigate('/constructor/ribbon', { state: { names: names.join('\n'), design: CLASS_LOOKS[look].design } })}
-          >
-            Обрати дизайн
-          </Button>
+    <>
+      <CuttingMat showHeight>
+        <ChangingRibbon look={look} previous={previous} />
+      </CuttingMat>
+      <div className="class-order__pick">
+        <div className="container">
+          <p>Скільки учнів у класі? Потягніть позначку на сантиметрі.</p>
+          <LookPicker look={look} pick={pick} />
         </div>
       </div>
-
-      <div className="class-order__ribbons">
-        <ClassRibbons names={shown} look={look} onLook={setLook} />
-        {hidden > 0 && (
-          <p className="class-order__more">і ще {hidden} {plural(hidden, ['стрічка', 'стрічки', 'стрічок'])}</p>
-        )}
+      <MeasuringTape value={qty} onChange={setQty} tiers={tiers} kind="named" />
+      <div className="container class-order__total">
+        <QtyStepper value={qty} onChange={setQty} label="Кількість учнів" />
+        <p aria-live="polite">
+          <strong>{sum} грн</strong>
+          {qty} {plural(qty, ['іменна стрічка', 'іменні стрічки', 'іменних стрічок'])} по {price} грн.
+          {isDeliveryFree(sum, settings) && ' Доставка безкоштовна.'}
+          {!isDeliveryFree(sum, settings) && freeFrom > 0 && ` Безкоштовна доставка від ${freeFrom} грн.`}
+        </p>
+        <Button
+          type="primary"
+          className="main-btn"
+          onClick={() => navigate('/constructor/ribbon', { state: { qty, design: CLASS_LOOKS[look].design } })}
+        >
+          Почати замовлення
+        </Button>
       </div>
-
-      <div className="class-order__links">
-        <Link to="/catalog">{buttons.button1Text}</Link>
-        <Link to="/constructor">{buttons.button2Text}</Link>
-      </div>
-    </div>
+    </>
   )
 })
 
+// ─── Prices ───────────────────────────────────────────────────────────────────
+
+/** The most popular product of every category */
+function onePerCategory(products: Product[]): Product[] {
+  const best = new Map<number, Product>()
+  for (const p of products) {
+    const found = best.get(p.categoryId)
+    if (!found || (p.popular && !found.popular)) best.set(p.categoryId, p)
+  }
+  return [...best.values()].sort((a, b) => a.categoryId - b.categoryId)
+}
+
 // ─── Gallery ──────────────────────────────────────────────────────────────────
+
+type RibbonLook = Pick<RibbonEditorPreviewProps, 'color' | 'fill' | 'textColor' | 'extraTextColor'>
 
 const GALLERY_LOOKS: RibbonLook[] = [
   { color: 'white', textColor: 'gold' },
   { color: 'blue-yellow' },
-  { fill: '#ff6b5b' },
+  { fill: fabricHex('coral') },
   { color: 'blue', textColor: 'gold' },
   { color: 'gold', textColor: 'black' },
   { color: 'white', textColor: 'black' },
@@ -160,8 +163,11 @@ const GALLERY_LOOKS: RibbonLook[] = [
 export default function Home() {
   const [content, setContent] = useState(() => initialData<HomeContent>(pageContentPath('home')) ?? DEFAULT)
 
+  const [products, setProducts] = useState(() => toProducts(initialData<PagedResponse<ProductResponse>>(productsPath)))
+
   useEffect(() => {
     getPageContent<HomeContent>('home').then(setContent).catch(() => {})
+    getProducts().then(res => setProducts(toProducts(res))).catch(() => {})
   }, [])
 
   const { hero, stats, howItWorks, gallery, banner, testimonials } = content
@@ -170,41 +176,45 @@ export default function Home() {
     <div className="home">
 
       <section className="home-hero">
-        <div className="container">
-          <h1 className="home-hero__title">{hero.title} {hero.titleAccent}</h1>
-          <p className="home-hero__subtitle">{hero.subtitle}</p>
-          <ClassListOrder buttons={hero} />
-        </div>
-      </section>
-
-      <section className="home-gallery">
-        <div className="container">
-          <h2 className="page-title">{gallery.sectionTitle}</h2>
-          <p className="home-lead">{gallery.sectionLabel}</p>
-          <div className="home-gallery__grid">
-            {gallery.items.map((item, i) => (
-              <figure key={i} className="home-gallery__card paper taped">
-                <div className="home-gallery__picture">
-                  {item.imageUrl
-                    ? <img src={item.imageUrl} alt={item.label} loading="lazy" />
-                    : <RibbonEditorPreview {...(GALLERY_LOOKS[i] ?? {})} tight />}
-                </div>
-                <figcaption>{item.label}</figcaption>
-              </figure>
-            ))}
+        <div className="home-hero__text">
+          <div className="container">
+            <h1>{hero.title} {hero.titleAccent}</h1>
+            <p>{hero.subtitle}</p>
           </div>
         </div>
+        <ClassOrder />
+      </section>
+
+      <section className="home-prices container">
+        <h2 className="page-title">Ціни</h2>
+        <ul>
+          {onePerCategory(products).map(p => (
+            <li key={p.id}>
+              <Link to={`/catalog/${p.id}`} className="home-price">
+                <span className="home-price__picture"><ProductPicture product={p} /></span>
+                <span className="home-price__text">
+                  <strong>{p.name}</strong>
+                  <span>{p.description}</span>
+                </span>
+                <span className="product-price">від {p.price} грн</span>
+                <span className="product-choose">Обрати</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <p className="home-prices__links">
+          <Link to="/catalog">{hero.button1Text}</Link>
+          <Link to="/constructor">{hero.button2Text}</Link>
+        </p>
       </section>
 
       <section className="home-steps">
         <div className="container">
           <h2 className="page-title">{howItWorks.sectionTitle}</h2>
-          <p className="home-lead">{howItWorks.sectionLabel}</p>
-          <ol className="home-steps__grid">
+          <ol>
             {howItWorks.steps.map((item, i) => (
-              <li key={i} className="home-step">
-                <span className="home-step__number" aria-hidden="true">{i + 1}</span>
-                <h3 className="home-step__title">{item.title}</h3>
+              <li key={i}>
+                <h3>{item.title}</h3>
                 <p>{item.desc}</p>
               </li>
             ))}
@@ -212,10 +222,38 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="home-stats">
-        <dl className="container home-stats__grid">
+      <section className="home-gallery container">
+        <h2 className="page-title">{gallery.sectionTitle}</h2>
+        <div className="home-gallery__grid">
+          {gallery.items.map((item, i) => (
+            <figure key={i}>
+              <div className="home-gallery__picture mat">
+                {item.imageUrl
+                  ? <img src={item.imageUrl} alt={item.label} loading="lazy" />
+                  : <RibbonEditorPreview {...(GALLERY_LOOKS[i] ?? {})} tight />}
+              </div>
+              <figcaption>{item.label}</figcaption>
+            </figure>
+          ))}
+        </div>
+      </section>
+
+      <section className="home-notes container">
+        <h2 className="page-title">{testimonials.sectionTitle}</h2>
+        <div className="home-notes__grid">
+          {testimonials.items.map(t => (
+            <blockquote key={t.name}>
+              <p>{t.text}</p>
+              <footer>
+                <strong>{t.name}</strong>
+                <span>{t.role}</span>
+              </footer>
+            </blockquote>
+          ))}
+        </div>
+        <dl className="home-stats">
           {stats.map(stat => (
-            <div key={stat.label} className="home-stat">
+            <div key={stat.label}>
               <dd><CountUp to={stat.value} suffix={stat.suffix} /></dd>
               <dt>{stat.label}</dt>
             </div>
@@ -223,32 +261,14 @@ export default function Home() {
         </dl>
       </section>
 
-      <section className="home-notes">
+      <section className="home-banner mat">
         <div className="container">
-          <h2 className="page-title">{testimonials.sectionTitle}</h2>
-          <p className="home-lead">{testimonials.sectionLabel}</p>
-          <div className="home-notes__grid">
-            {testimonials.items.map(t => (
-              <blockquote key={t.name} className="home-note paper taped">
-                <p className="home-note__text">{t.text}</p>
-                <footer>
-                  <strong>{t.name}</strong>
-                  <span>{t.role}</span>
-                </footer>
-              </blockquote>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="home-banner">
-        <div className="container home-banner__inner">
           <div>
             <h2 className="page-title">{banner.title}</h2>
             <p>{banner.subtitle}</p>
           </div>
           <Link to="/constructor/ribbon">
-            <Button type="primary" className="main-btn">{banner.buttonText}</Button>
+            <Button className="main-btn">{banner.buttonText}</Button>
           </Link>
         </div>
       </section>

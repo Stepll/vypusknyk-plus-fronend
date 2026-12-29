@@ -1,4 +1,5 @@
-import type { RibbonColor } from '../types/product'
+import type { PagedResponse, ProductResponse } from '../api/types'
+import type { Product, RibbonColor } from '../types/product'
 
 const COLOR_BY_NAME: [RegExp, RibbonColor][] = [
   [/синьо-жовт/i, 'blue-yellow'],
@@ -15,3 +16,7 @@ const COLOR_BY_NAME: [RegExp, RibbonColor][] = [
 export function productColor(p: { name: string; color?: string | null }): RibbonColor | undefined {
   return (p.color as RibbonColor | null | undefined) ?? COLOR_BY_NAME.find(([re]) => re.test(p.name))?.[1]
 }
+
+/** Products from an answer of the API, every one with its colour */
+export const toProducts = (res?: PagedResponse<ProductResponse>): Product[] =>
+  (res?.items ?? []).map(p => ({ ...p, color: productColor(p) }))
