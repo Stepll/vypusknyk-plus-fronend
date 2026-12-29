@@ -141,10 +141,6 @@
   color: var(--text);
 }
 
-.draft-field .names-textarea {
-  border: 1px solid var(--line);
-}
-
 .draft-address {
   display: flex;
   flex-wrap: wrap;

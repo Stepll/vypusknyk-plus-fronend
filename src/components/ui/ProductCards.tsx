@@ -7,7 +7,7 @@ import ProductPicture, { inscriptionOf } from './ProductPicture'
 import RibbonEditorPreview from './RibbonEditorPreview'
 import './ProductCards.css'
 
-function Badges({ product }: { product: Product }) {
+export function ProductBadges({ product }: { product: Product }) {
   if (!product.popular && !product.isNew) return null
   return (
     <span className="product-badges">
@@ -49,7 +49,7 @@ export function RibbonRack({ children }: { children: ReactNode }) {
 }
 
 /** Wide card for the whole row. The ribbon always takes 60% of its length */
-export function RibbonCard({ product }: { product: Product }) {
+export function RibbonCard({ product, heading: Heading = 'h2' }: { product: Product; heading?: 'h2' | 'h3' }) {
   return (
     <li className={product.imageUrl ? 'ribbon-card ribbon-card--photo' : 'ribbon-card'}>
       <Link to={`/catalog/${product.id}`}>
@@ -60,8 +60,8 @@ export function RibbonCard({ product }: { product: Product }) {
         </span>
         <span className="ribbon-card__info">
           <span className="ribbon-card__text">
-            <Badges product={product} />
-            <h2>{product.name}</h2>
+            <ProductBadges product={product} />
+            <Heading>{product.name}</Heading>
             <span className="ribbon-card__desc">{product.description}</span>
           </span>
           <span className="ribbon-card__buy">
@@ -83,7 +83,7 @@ export function ProductTiles({ rows, heading: Heading = 'h2' }: { rows: Product[
           <Link to={`/catalog/${product.id}`}>
             <span className="product-tile__picture">
               <ProductPicture product={product} />
-              <Badges product={product} />
+              <ProductBadges product={product} />
             </span>
             <span className="product-tile__body">
               <Heading>{product.name}</Heading>

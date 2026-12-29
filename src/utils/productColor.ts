@@ -17,6 +17,7 @@ export function productColor(p: { name: string; color?: string | null }): Ribbon
   return (p.color as RibbonColor | null | undefined) ?? COLOR_BY_NAME.find(([re]) => re.test(p.name))?.[1]
 }
 
-/** Products from an answer of the API, every one with its colour */
-export const toProducts = (res?: PagedResponse<ProductResponse>): Product[] =>
-  (res?.items ?? []).map(p => ({ ...p, color: productColor(p) }))
+/** A product from an answer of the API with its colour */
+export const toProduct = (p: ProductResponse): Product => ({ ...p, color: productColor(p) })
+
+export const toProducts = (res?: PagedResponse<ProductResponse>): Product[] => (res?.items ?? []).map(toProduct)

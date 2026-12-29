@@ -19,6 +19,7 @@
 }
 
 .ribbon-card h2,
+.ribbon-card h3,
 .product-tile h2,
 .product-tile h3 {
   font-size: 19px;
@@ -305,6 +306,7 @@
   }
 
   .ribbon-card h2,
+  .ribbon-card h3,
   .product-tile h2,
   .product-tile h3 {
     font-size: 17px;
