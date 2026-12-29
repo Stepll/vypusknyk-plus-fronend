@@ -8,6 +8,8 @@ import { apiUrl, loadJson, loadProducts, siteUrl } from './_shop.js'
 const oneLine = text => String(text).replace(/[\s[\]]+/g, ' ').trim()
 
 function productList(products) {
+  // A longer file would not be read to the end, then the characteristics stay on the product pages
+  const detailed = products.length <= 100
   const groups = new Map()
   for (const product of products) {
     const name = product.categoryName || 'Інше'
@@ -16,10 +18,11 @@ function productList(products) {
   return [...groups].map(([category, items]) => [
     `### ${oneLine(category)}`,
     '',
-    ...items.map(({ id, name, price, minOrder }) => {
+    ...items.map(({ id, name, price, minOrder, attributes = [] }) => {
       const min = Math.max(1, minOrder ?? 1)
       return `- код ${id}: [${oneLine(name)}](${siteUrl}/order?items=${id}:${min}), ${price} грн/шт`
         + (min > 1 ? `, від ${min} шт` : '')
+        + (detailed && attributes.length ? `. ${attributes.map(a => `${oneLine(a.name)}: ${oneLine(a.value)}`).join('; ')}` : '')
     }),
   ].join('\n')).join('\n\n')
 }
@@ -38,7 +41,7 @@ function llmsTxt(products, settings) {
   const catalogue = products.length
     ? `## Товари, коди й ціни
 
-Список оновлюється щогодини. Посилання біля назви відкриває товар одразу у списку покупця, кількість після двокрапки можна змінити.
+Список оновлюється щогодини. Посилання біля назви відкриває товар одразу у списку покупця, кількість після двокрапки можна змінити. Далі йдуть ціна й характеристики. Чого тут немає, того не вигадуйте: порадьте запитати магазин.
 
 ${productList(products)}${ribbonPrices(settings)}
 

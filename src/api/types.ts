@@ -1,3 +1,9 @@
+/** One characteristic, for example «Ширина»: «10 см» */
+export interface ProductAttribute {
+  name: string
+  value: string
+}
+
 export interface ProductResponse {
   id: number
   name: string
@@ -12,6 +18,7 @@ export interface ProductResponse {
   isNew: boolean
   description: string
   tags: string[]
+  attributes: ProductAttribute[]
   imageUrl?: string
 }
 

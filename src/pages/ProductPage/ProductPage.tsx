@@ -24,34 +24,6 @@ import { usePageMeta } from '../../hooks/usePageMeta'
 import { nextTierHint, readyRibbonTiers, tierFor } from '../../constants/ribbonPrice'
 import './ProductPage.css'
 
-const CATEGORY_SPECS: Record<string, { label: string; value: string }[]> = {
-  'Стрічки': [
-    { label: 'Матеріал', value: 'Поліестер 100%' },
-    { label: 'Ширина', value: '10 см' },
-    { label: 'Довжина', value: '90–110 см' },
-    { label: 'Метод нанесення', value: 'Сублімаційний друк' },
-    { label: 'Персоналізація', value: "Ім'я, клас, школа" },
-  ],
-  'Медалі': [
-    { label: 'Матеріал', value: 'Цинковий сплав' },
-    { label: 'Діаметр', value: '70 мм' },
-    { label: 'Покриття', value: 'Золото / Срібло / Бронза' },
-    { label: 'Гравіювання', value: 'Лазерне' },
-    { label: 'Кріплення', value: 'Стрічка 10 мм' },
-  ],
-  'Грамоти': [
-    { label: 'Формат', value: 'A4 (210 × 297 мм)' },
-    { label: 'Папір', value: 'Дизайнерський, 200 г/м²' },
-    { label: 'Друк', value: 'Кольоровий цифровий' },
-    { label: 'Персоналізація', value: "Ім'я, клас, дата" },
-  ],
-  'Аксесуари': [
-    { label: 'Матеріал', value: 'Метал / тканина' },
-    { label: 'Оздоблення', value: 'Гравіювання на замовлення' },
-    { label: 'Розмір', value: 'Вказано в описі' },
-  ],
-}
-
 const deliveryRows = (production: string, freeFrom: number) => [
   { label: 'Виготовлення', value: production },
   { label: 'Нова Пошта / Укрпошта', value: '1–3 дні після виготовлення' },
@@ -160,7 +132,11 @@ const ProductPage = observer(function ProductPage() {
   }
 
   const production = `${productionDays(settings)} робочих днів`
-  const specs = [...(CATEGORY_SPECS[product.categoryName] ?? []), { label: 'Термін виготовлення', value: production }, { label: 'Код товару', value: String(product.id) }]
+  const specs = [
+    ...product.attributes.map(a => ({ label: a.name, value: a.value })),
+    { label: 'Термін виготовлення', value: production },
+    { label: 'Код товару', value: String(product.id) },
+  ]
 
   // A ribbon without a photo is drawn to scale across the whole page
   const onMat = isRibbon && !product.imageUrl

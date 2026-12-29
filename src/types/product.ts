@@ -1,3 +1,5 @@
+import type { ProductAttribute } from '../api/types'
+
 export type RibbonColor = 'coral' | 'blue-yellow' | 'white' | 'gold' | 'red' | 'green' | 'purple' | 'black'
 export type SortOption = 'popular' | 'price-asc' | 'price-desc' | 'name-asc'
 
@@ -15,5 +17,6 @@ export interface Product {
   isNew: boolean
   description: string
   tags: string[]
+  attributes: ProductAttribute[]
   imageUrl?: string
 }

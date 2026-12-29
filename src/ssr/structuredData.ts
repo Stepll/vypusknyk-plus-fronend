@@ -31,6 +31,15 @@ export function shopSchema(siteUrl: string, settings: SettingsStore): Schema[] {
   ]
 }
 
+/** Characteristics that search engines know by their own names */
+const KNOWN_ATTRIBUTES: Record<string, string> = {
+  'Матеріал': 'material',
+  'Колір': 'color',
+  'Формат': 'size',
+  'Розмір': 'size',
+  'Ширина': 'width',
+}
+
 export function productSchema(siteUrl: string, product: ProductResponse): Schema {
   const url = `${siteUrl}/catalog/${product.id}`
   return {
@@ -43,6 +52,10 @@ export function productSchema(siteUrl: string, product: ProductResponse): Schema
     category: product.categoryName,
     image: product.imageUrl ? [product.imageUrl] : undefined,
     brand: { '@type': 'Brand', name: SITE_NAME },
+    ...Object.fromEntries(product.attributes.flatMap(a => (KNOWN_ATTRIBUTES[a.name] ? [[KNOWN_ATTRIBUTES[a.name], a.value]] : []))),
+    additionalProperty: product.attributes.length > 0
+      ? product.attributes.map(a => ({ '@type': 'PropertyValue', name: a.name, value: a.value }))
+      : undefined,
     offers: {
       '@type': 'Offer',
       url,
