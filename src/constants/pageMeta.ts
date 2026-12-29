@@ -63,6 +63,10 @@ export const PAGE_META: Record<string, PageMeta> = {
   '/privacy': { title: 'Політика конфіденційності' },
   '/terms': { title: 'Умови використання' },
   '/cart': { title: 'Кошик' },
+  '/order': {
+    title: 'Ваш список товарів',
+    description: 'Готовий список: перевірте товари, кількість і ціну, додайте імена та покладіть усе в кошик.',
+  },
   '/checkout': { title: 'Оформлення замовлення' },
   '/order-success': { title: 'Замовлення прийнято' },
   '/orders/guest': { title: 'Мої замовлення' },

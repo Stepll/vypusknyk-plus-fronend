@@ -2,61 +2,12 @@ import { useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Button } from 'antd'
 import { observer } from 'mobx-react-lite'
-import PriceBreakdown from '../../components/cart/PriceBreakdown'
+import CartLine from '../../components/cart/CartLine'
 import Breadcrumbs from '../../components/ui/Breadcrumbs'
-import DesignRibbon from '../../components/ui/DesignRibbon'
 import PeakSeasonBanner from '../../components/ui/PeakSeasonBanner'
-import { ProductRibbon } from '../../components/ui/ProductCards'
-import ProductPicture from '../../components/ui/ProductPicture'
-import QtyStepper from '../../components/ui/QtyStepper'
-import { cartItemTotal, type CartItem } from '../../stores/CartStore'
 import { useRootStore } from '../../stores/RootStore'
-import type { RibbonColor } from '../../types/product'
-import { itemFacts } from '../../utils/itemFacts'
-import { splitNames, type NamesData } from '../../utils/names'
 import { freeDeliveryFrom, isDeliveryFree } from '../../utils/shopTerms'
 import './Cart.css'
-
-/** The thing as it will be made. A ribbon lies on the mat along the whole card */
-function Picture({ item }: { item: CartItem }) {
-  const { ribbonCustomization: design, namesData } = item
-  const text = {
-    names: namesData?.groups.flatMap(g => splitNames(g.names)),
-    className: namesData?.groups[0]?.className || undefined,
-  }
-  const color = item.productColor as RibbonColor | undefined
-
-  if (design) return <div className="cart-item__mat mat"><DesignRibbon design={design} {...text} whole /></div>
-  if (item.productCategory === 'Стрічки') {
-    return (
-      <div className="cart-item__mat mat">
-        <ProductRibbon product={{ name: item.productName, color }} school={namesData?.school || undefined} {...text} />
-      </div>
-    )
-  }
-  return (
-    <div className="cart-item__picture">
-      <ProductPicture product={{ name: item.productName, categoryName: item.productCategory, color }} />
-    </div>
-  )
-}
-
-function Names({ data }: { data: NamesData }) {
-  const groups = data.groups.filter(g => splitNames(g.names).length > 0)
-  if (!data.school.trim() && groups.length === 0) return null
-
-  return (
-    <div className="cart-item__names">
-      {data.school.trim() && <p>{data.school}</p>}
-      {groups.map((g, i) => (
-        <p key={i}>
-          {g.className.trim() && <strong>{g.className}: </strong>}
-          {splitNames(g.names).join(', ')}
-        </p>
-      ))}
-    </div>
-  )
-}
 
 const Cart = observer(function Cart() {
   const { cart, settings, toast } = useRootStore()
@@ -100,29 +51,12 @@ const Cart = observer(function Cart() {
         <div className="cart-layout">
           <ul className="cart-items">
             {cart.items.map(item => (
-              <li key={item.id} className="cart-item">
-                <Picture item={item} />
-                <div className="cart-item__text">
-                  <h2>{item.productName}</h2>
-                  <PriceBreakdown item={item} className="cart-item__price" />
-                  {itemFacts(item).length > 0 && (
-                    <dl className="cart-item__facts">
-                      {itemFacts(item).map(([label, value]) => (
-                        <div key={label}>
-                          <dt>{label}:</dt>
-                          <dd>{value}</dd>
-                        </div>
-                      ))}
-                    </dl>
-                  )}
-                  {item.namesData && <Names data={item.namesData} />}
-                </div>
-                <div className="cart-item__side">
-                  <p className="cart-item__total">{cartItemTotal(item)} грн</p>
-                  <QtyStepper value={item.qty} onChange={qty => cart.updateQty(item.id, qty)} />
-                  <button type="button" className="cart-item__remove" onClick={() => cart.removeItem(item.id)}>Видалити</button>
-                </div>
-              </li>
+              <CartLine
+                key={item.id}
+                item={item}
+                onQty={qty => cart.updateQty(item.id, qty)}
+                onRemove={() => cart.removeItem(item.id)}
+              />
             ))}
           </ul>
 

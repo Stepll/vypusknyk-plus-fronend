@@ -14,6 +14,7 @@ import About from './pages/About/About'
 import Contacts from './pages/Contacts/Contacts'
 import ProductPage from './pages/ProductPage/ProductPage'
 import Cart from './pages/Cart/Cart'
+import CartLink from './pages/CartLink/CartLink'
 import CartToast from './components/ui/CartToast'
 import ChatWidget from './components/chat/ChatWidget'
 import ConstructorHub from './pages/ConstructorHub/ConstructorHub'
@@ -83,6 +84,7 @@ function AppInner() {
           <Route path="/catalog" element={<Catalog />} />
           <Route path="/catalog/:id" element={<ProductPage />} />
           <Route path="/cart" element={<Cart />} />
+          <Route path="/order" element={<CartLink />} />
           <Route path="/events" element={<Events />} />
           <Route path="/promotions" element={<Promotions />} />
           <Route path="/about" element={<About />} />

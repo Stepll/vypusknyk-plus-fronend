@@ -161,7 +161,7 @@ const ProductPage = observer(function ProductPage() {
   }
 
   const production = `${productionDays(settings)} робочих днів`
-  const specs = [...(CATEGORY_SPECS[product.categoryName] ?? []), { label: 'Термін виготовлення', value: production }]
+  const specs = [...(CATEGORY_SPECS[product.categoryName] ?? []), { label: 'Термін виготовлення', value: production }, { label: 'Код товару', value: String(product.id) }]
 
   // A ribbon without a photo is drawn to scale across the whole page
   const onMat = isRibbon && !product.imageUrl

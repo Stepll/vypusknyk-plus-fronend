@@ -4,6 +4,10 @@ export { setToken, setRefreshToken } from './token'
 
 const BASE_URL = import.meta.env.VITE_API_URL ?? ''
 
+export class ApiError extends Error {
+  constructor(message: string, readonly status: number) { super(message) }
+}
+
 let refreshing: Promise<boolean> | null = null
 
 async function tryRefresh(): Promise<boolean> {
@@ -58,7 +62,7 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
         return retry.json() as Promise<T>
       }
       const retryBody = await retry.json().catch(() => null)
-      throw new Error(errorMessage(retryBody, retry))
+      throw new ApiError(errorMessage(retryBody, retry), retry.status)
     }
 
     setToken(null)
@@ -69,7 +73,7 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
 
   if (!res.ok) {
     const body = await res.json().catch(() => null)
-    throw new Error(errorMessage(body, res))
+    throw new ApiError(errorMessage(body, res), res.status)
   }
 
   if (res.status === 204) return undefined as T

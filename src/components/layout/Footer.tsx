@@ -99,6 +99,7 @@ export default observer(function Footer() {
               <Link to="/privacy" className="footer__nav-link">Політика конфіденційності</Link>
               <Link to="/terms" className="footer__nav-link">Умови використання</Link>
               <Link to="/delivery" className="footer__nav-link">Доставка та оплата</Link>
+              <a href="/llms.txt" className="footer__nav-link">Для AI-помічників</a>
             </nav>
           </div>
 
