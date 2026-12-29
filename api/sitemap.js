@@ -1,4 +1,4 @@
-import process from 'node:process'
+import { loadProducts, siteUrl } from './_shop.js'
 
 // Vercel Function behind /sitemap.xml. It asks the API for products on request,
 // so products added in the admin panel appear without a new build
@@ -20,29 +20,10 @@ const PAGES = [
   '/terms',
 ]
 
-const PAGE_SIZE = 50 // the most the API returns at once
-
-async function loadProductIds() {
-  const ids = new Set()
-  for (let page = 1, pages = 1; page <= pages; page++) {
-    const res = await fetch(
-      `${process.env.VITE_API_URL}/api/v1/products?page=${page}&pageSize=${PAGE_SIZE}`,
-      { signal: AbortSignal.timeout(8000) },
-    )
-    if (!res.ok) throw new Error(`Products request failed: ${res.status}`)
-    const { items, total } = await res.json()
-    items.forEach(item => ids.add(item.id))
-    pages = Math.ceil(total / PAGE_SIZE)
-  }
-  return [...ids].sort((a, b) => a - b)
-}
-
 export async function GET() {
-  const site = `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL || 'vypusk.com.ua'}`
-
-  let ids
+  let products
   try {
-    ids = await loadProductIds()
+    products = await loadProducts()
   } catch (error) {
     // An error keeps the previous copy in search engines, a map without products would not
     console.error(error)
@@ -52,11 +33,11 @@ export async function GET() {
     })
   }
 
-  const paths = [...PAGES, ...ids.map(id => `/catalog/${id}`)]
+  const paths = [...PAGES, ...products.map(({ id }) => `/catalog/${id}`)]
   const xml = [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-    ...paths.map(path => `  <url><loc>${site}${path}</loc></url>`),
+    ...paths.map(path => `  <url><loc>${siteUrl}${path}</loc></url>`),
     '</urlset>',
     '',
   ].join('\n')

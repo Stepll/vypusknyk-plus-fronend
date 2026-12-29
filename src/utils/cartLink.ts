@@ -1,5 +1,5 @@
 // Links that AI assistants give to buyers: /order?items=2:28,7:3 (product id : quantity).
-// The format is described in llms.txt (vite.config.js), change them together
+// The format is described in llms.txt (api/llms.js), change them together
 
 export const MAX_LINK_ITEMS = 20
 const MAX_QTY = 100_000 // the same as in CreateOrderItemRequestValidator on the server
