@@ -38,7 +38,10 @@ export function ProductRibbon({ product, ...text }: {
   )
 }
 
-/** Shelf of wide cards: the ribbons lie on one cutting mat, under one ruler */
+/** A ribbon without a photo is drawn to scale */
+export const isDrawnRibbon = (p: Product) => p.categoryName === 'Стрічки' && !p.imageUrl
+
+/** Shelf of wide cards: the drawn ribbons lie on one cutting mat, under one ruler */
 export function RibbonRack({ children }: { children: ReactNode }) {
   return (
     <div className="ribbon-rack">
@@ -51,12 +54,10 @@ export function RibbonRack({ children }: { children: ReactNode }) {
 /** Wide card for the whole row. The ribbon always takes 60% of its length */
 export function RibbonCard({ product, heading: Heading = 'h2' }: { product: Product; heading?: 'h2' | 'h3' }) {
   return (
-    <li className={product.imageUrl ? 'ribbon-card ribbon-card--photo' : 'ribbon-card'}>
+    <li className="ribbon-card">
       <Link to={`/catalog/${product.id}`}>
         <span className="ribbon-card__mat">
-          {product.imageUrl
-            ? <img src={product.imageUrl} alt="" loading="lazy" />
-            : <span className="ribbon-card__ribbon"><ProductRibbon product={product} /></span>}
+          <span className="ribbon-card__ribbon"><ProductRibbon product={product} /></span>
         </span>
         <span className="ribbon-card__info">
           <span className="ribbon-card__text">
@@ -79,7 +80,7 @@ export function ProductTiles({ rows, heading: Heading = 'h2' }: { rows: Product[
   return (
     <ul className="product-tiles">
       {rows.flatMap(row => row.map(product => (
-        <li key={product.id} className={`product-tile product-tile--${row.length}`}>
+        <li key={product.id} className={`product-tile product-tile--${row.length}${product.categoryName === 'Стрічки' ? ' product-tile--ribbon' : ''}`}>
           <Link to={`/catalog/${product.id}`}>
             <span className="product-tile__picture">
               <ProductPicture product={product} />

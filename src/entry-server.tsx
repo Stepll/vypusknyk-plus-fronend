@@ -4,7 +4,7 @@ import { StaticRouter } from 'react-router-dom'
 import { createCache, extractStyle, StyleProvider } from '@ant-design/cssinjs'
 import App from './App'
 import { productPath } from './api/products'
-import type { ProductResponse } from './api/types'
+import type { PagedResponse, ProductResponse } from './api/types'
 import { infoPagePath, type InfoPageData } from './api/info-pages'
 import { pageContentPath } from './api/page-content'
 import { PAGE_META, fullMeta, type PageMeta } from './constants/pageMeta'
@@ -14,6 +14,7 @@ import { breadcrumbSchema, faqItems, faqSchema, productSchema, schemaScript, sho
 import { settingsPath } from './stores/SettingsStore'
 import rootStore from './stores/RootStore'
 import type { AboutContent } from './pages/About/About'
+import { catalogHead } from './utils/catalogQuery'
 
 const API_URL = import.meta.env.VITE_API_URL ?? ''
 
@@ -36,6 +37,7 @@ const escapeHtml = (text: string) =>
 const getSiteUrl = (template: string) =>
   template.match(/property="og:image" content="(https?:\/\/[^/"]+)/)?.[1]
 
+/** `path` is the address for search engines */
 function withHead(template: string, path: string, meta: PageMeta, imageUrl?: string): string {
   const { title, description } = fullMeta(meta)
   const setMeta = (html: string, name: string, value: string) =>
@@ -98,13 +100,20 @@ export async function render(path: string, template: string, search = ''): Promi
   const answers = Object.fromEntries(paths.map((p, i) => [p, path === '/order' ? loaded[i] ?? null : loaded[i]]))
   const main = page.main && answers[page.main]
   if (page.main && !main) return { status: 404, html: template }
+  const isCatalog = path === '/catalog'
+  // The list has become shorter than the page in the link. The browser will open its last page
+  if (isCatalog && (main as PagedResponse<unknown>).page > 1 && !(main as PagedResponse<unknown>).items.length) {
+    return { status: 404, html: template }
+  }
 
   const settings = answers[settingsPath] as Record<string, string>
   if (settings.maintenance_mode === 'true') throw new Error('Maintenance mode')
 
+  let canonical = path
   let meta = PAGE_META[path]
   let imageUrl: string | undefined
-  if (path.startsWith('/catalog/')) {
+  if (isCatalog) ({ path: canonical, meta } = catalogHead(search))
+  else if (path.startsWith('/catalog/')) {
     const product = main as ProductResponse
     meta = { title: product.name, description: product.description }
     imageUrl = product.imageUrl ?? undefined
@@ -129,7 +138,7 @@ export async function render(path: string, template: string, search = ''): Promi
   const siteUrl = getSiteUrl(template)
   const schema = siteUrl && path !== '/order' ? schemaTag(siteUrl, path, meta.title, answers) : ''
 
-  const html = withHead(template, path, meta, imageUrl)
+  const html = withHead(template, canonical, meta, imageUrl)
     .replace('</head>', () => `  ${schema}\n  ${styles}</head>`)
     .replace('<div id="root"></div>', () =>
       `<div id="root">${body}</div>\n    <script id="${INITIAL_DATA_ID}" type="application/json">${data}</script>`)

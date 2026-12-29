@@ -1,14 +1,27 @@
 import { api } from './client'
-import { PagedResponse, ProductResponse } from './types'
+import type { PagedResponse, ProductFacet, ProductResponse } from './types'
 
-// 200 is the most the API gives at once. A bigger catalog will need pages
-export const productsPath = '/api/v1/products?pageSize=200'
 export const productPath = (id: number) => `/api/v1/products/${id}`
+export const relatedPath = (id: number) => `/api/v1/products/${id}/related`
+export const facetsPath = '/api/v1/products/facets'
+/** The most popular product of every category */
+export const bestProductsPath = '/api/v1/products?onePerCategory=true'
 
-export function getProducts(): Promise<PagedResponse<ProductResponse>> {
-  return api.get<PagedResponse<ProductResponse>>(productsPath)
+/** A list by its address in the API, see catalogPath */
+export function getProducts(path: string): Promise<PagedResponse<ProductResponse>> {
+  return api.get<PagedResponse<ProductResponse>>(path)
 }
 
 export function getProduct(id: number): Promise<ProductResponse> {
   return api.get<ProductResponse>(productPath(id))
+}
+
+/** Up to four products like this one */
+export function getRelated(id: number): Promise<ProductResponse[]> {
+  return api.get<ProductResponse[]>(relatedPath(id))
+}
+
+/** How many products there are of every kind, for the filters */
+export function getFacets(): Promise<ProductFacet[]> {
+  return api.get<ProductFacet[]>(facetsPath)
 }

@@ -1,9 +1,10 @@
 import { categoriesPath } from '../api/categories'
 import { infoPagePath } from '../api/info-pages'
 import { pageContentPath } from '../api/page-content'
-import { productPath, productsPath } from '../api/products'
+import { bestProductsPath, facetsPath, productPath, relatedPath } from '../api/products'
 import { promotionsPath } from '../api/promotions'
 import { parseCartLink } from '../utils/cartLink'
+import { catalogPath, parseCatalog } from '../utils/catalogQuery'
 import { settingsPath } from '../stores/SettingsStore'
 
 interface PageData {
@@ -13,8 +14,7 @@ interface PageData {
 }
 
 const PAGES: Record<string, PageData> = {
-  '/': { other: [pageContentPath('home'), productsPath] },
-  '/catalog': { main: productsPath, other: [categoriesPath, pageContentPath('catalog')] },
+  '/': { other: [pageContentPath('home'), bestProductsPath] },
   '/constructor': { other: [pageContentPath('constructors')] },
   '/events': { other: [pageContentPath('events')] },
   '/promotions': { main: promotionsPath, other: [] },
@@ -31,9 +31,11 @@ export function pageData(path: string, search = ''): PageData | undefined {
   if (path === '/order') {
     return { other: [settingsPath, ...parseCartLink(search).wanted.map(w => productPath(w.id))] }
   }
-  const productId = path.match(/^\/catalog\/(\d+)$/)?.[1]
+  const productId = Number(path.match(/^\/catalog\/(\d+)$/)?.[1])
   const page = productId
-    ? { main: productPath(Number(productId)), other: [productsPath] }
-    : PAGES[path]
+    ? { main: productPath(productId), other: [relatedPath(productId)] }
+    : path === '/catalog'
+      ? { main: catalogPath(parseCatalog(search)), other: [categoriesPath, facetsPath, pageContentPath('catalog')] }
+      : PAGES[path]
   return page && { ...page, other: [settingsPath, ...page.other] }
 }

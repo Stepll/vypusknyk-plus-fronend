@@ -5,7 +5,7 @@ export type CatalogBlock<T> =
 
 /** Fewer cards of one kind in a row look like a mistake, not like a shelf */
 const MIN_RUN = 3
-const MAX_IN_ROW = 4
+const MAX_IN_ROW = 3
 
 interface Run<T> { wide: boolean; items: T[] }
 
@@ -46,7 +46,7 @@ function joinShortRuns<T>(runs: Run<T>[]): Run<T>[] {
   return joinShortRuns(joined)
 }
 
-/** 7 tiles are 4 + 3 and 5 are 3 + 2, so the last row has no empty place */
+/** 7 tiles are 3 + 2 + 2, so the last row has no empty place */
 function toRows<T>(items: T[]): T[][] {
   const count = Math.ceil(items.length / MAX_IN_ROW)
   const rows: T[][] = []

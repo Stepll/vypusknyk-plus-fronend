@@ -1,34 +1,43 @@
-import { useState, useMemo, useEffect } from 'react'
-import { Link } from 'react-router-dom'
+import { useState, useMemo, useEffect, useLayoutEffect, useRef } from 'react'
+import { Link, useLocation, useNavigate, useNavigationType } from 'react-router-dom'
 import PeakSeasonBanner from '../../components/ui/PeakSeasonBanner'
 import { Button, Drawer, Select } from 'antd'
 import { FilterOutlined } from '@ant-design/icons'
-import { Product, RibbonColor, SortOption } from '../../types/product'
-import { getProducts, productsPath } from '../../api/products'
+import type { RibbonColor, SortOption } from '../../types/product'
+import { facetsPath, getFacets, getProducts } from '../../api/products'
 import { getProductCategories, categoriesPath } from '../../api/categories'
-import type { PagedResponse, ProductCategoryResponse, ProductResponse } from '../../api/types'
+import type { PagedResponse, ProductCategoryResponse, ProductFacet, ProductResponse } from '../../api/types'
 import { getPageContent, pageContentPath } from '../../api/page-content'
 import { initialData, rememberData } from '../../ssr/initialData'
-import { toProducts } from '../../utils/productColor'
-import { ProductTiles, RibbonCard, RibbonRack } from '../../components/ui/ProductCards'
+import Pages from '../../components/ui/Pages'
+import { isDrawnRibbon, ProductTiles, RibbonCard, RibbonRack } from '../../components/ui/ProductCards'
 import RibbonEditorPreview from '../../components/ui/RibbonEditorPreview'
 import { fabricSample } from '../../constants/fabric'
 import { catalogBlocks } from '../../utils/catalogBlocks'
+import { catalogLink, catalogPath, pageCount, parseCatalog, WHOLE_CATALOG, type CatalogQuery } from '../../utils/catalogQuery'
 import { plural } from '../../utils/plural'
 import './Catalog.css'
 
 interface CatalogPromo { label: string; title: string; desc: string; buttonText: string; hint: string }
 const DEFAULT_PROMO: CatalogPromo = { label: 'Новинка', title: 'Конструктор стрічок', desc: "Створіть стрічку мрії онлайн — оберіть колір, вкажіть ім'я, клас, школу та емблему. Побачте результат у реальному часі ще до замовлення.", buttonText: 'Відкрити конструктор', hint: 'Безкоштовно, без реєстрації' }
 
+/** The filter shows them in this order */
 const COLOR_LABELS: Record<RibbonColor, string> = {
+  'blue-yellow': 'Синьо-жовтий',
+  blue: 'Синій',
+  'light-blue': 'Блакитний',
+  white: 'Білий',
+  ivory: 'Айворі',
+  gold: 'Золотий',
+  silver: 'Срібний',
+  beige: 'Бежевий',
   coral: 'Корал',
-  'blue-yellow': 'Синьо-жовта',
-  white: 'Біла',
-  gold: 'Золота',
-  red: 'Червона',
-  green: 'Зелена',
-  purple: 'Фіолетова',
-  black: 'Чорна',
+  red: 'Червоний',
+  burgundy: 'Бордовий',
+  pink: 'Рожевий',
+  purple: 'Фіолетовий',
+  green: 'Зелений',
+  black: 'Чорний',
 }
 
 const SORT_OPTIONS: { value: SortOption; label: string }[] = [
@@ -38,109 +47,96 @@ const SORT_OPTIONS: { value: SortOption; label: string }[] = [
   { value: 'name-asc',   label: 'За назвою А-Я' },
 ]
 
-const ALL_COLORS: RibbonColor[] = ['coral', 'blue-yellow', 'white', 'gold', 'red', 'green', 'purple', 'black']
+const ALL_COLORS = Object.keys(COLOR_LABELS) as RibbonColor[]
 
-const isRibbon = (p: Product) => p.categoryName === 'Стрічки'
+const toggled = <T,>(list: T[], value: T): T[] => list.includes(value) ? list.filter(v => v !== value) : [...list, value]
 
 const PROMO_NAMES = ['Марія Іваненко', 'Олена Петренко', 'Максим Коваленко', 'Вікторія Шевченко', 'Андрій Мельник']
 
-export default function Catalog() {
-  const [products, setProducts] = useState(() => toProducts(initialData<PagedResponse<ProductResponse>>(productsPath)))
-  const [categories, setCategories] = useState(() => initialData<ProductCategoryResponse[]>(categoriesPath) ?? [])
-  const [loading, setLoading] = useState(() => !initialData(productsPath))
+/** One page of the list. The previous one stays on the screen until the next has loaded */
+function useProducts(path: string) {
+  const [loaded, setLoaded] = useState<{ path: string; list: PagedResponse<ProductResponse> }>()
+  const [failedPath, setFailedPath] = useState<string>()
 
-  const [activeCategoryIds, setActiveCategoryIds] = useState<number[]>([])
-  const [activeSubcategoryIds, setActiveSubcategoryIds] = useState<number[]>([])
-  const [activeColors, setActiveColors] = useState<RibbonColor[]>([])
-  const [onlyNew, setOnlyNew] = useState(false)
+  useEffect(() => {
+    let left = false
+    getProducts(path)
+      .then(list => {
+        rememberData(path, list)
+        if (!left) setLoaded({ path, list })
+      })
+      .catch(() => { if (!left) setFailedPath(path) })
+    return () => { left = true }
+  }, [path])
+
+  const list = loaded?.path === path ? loaded.list : initialData<PagedResponse<ProductResponse>>(path)
+  return { list, previous: loaded?.list, failed: !list && failedPath === path }
+}
+
+export default function Catalog() {
+  const { search } = useLocation()
+  const navigate = useNavigate()
+  const navigationType = useNavigationType()
+
+  const query = useMemo(() => parseCatalog(search), [search])
+  const { list, previous, failed } = useProducts(catalogPath(query))
+  const shown = failed ? undefined : list ?? previous
+  const [categories, setCategories] = useState(() => initialData<ProductCategoryResponse[]>(categoriesPath) ?? [])
+  const [facets, setFacets] = useState(() => initialData<ProductFacet[]>(facetsPath) ?? [])
   const [filtersOpen, setFiltersOpen] = useState(false)
-  const [sort, setSort] = useState<SortOption>('popular')
   const [promo, setPromo] = useState(() => initialData<{ constructorPromo: CatalogPromo }>(pageContentPath('catalog'))?.constructorPromo ?? DEFAULT_PROMO)
 
   useEffect(() => {
     getProductCategories().then(res => { rememberData(categoriesPath, res); setCategories(res) }).catch(() => {})
+    getFacets().then(res => { rememberData(facetsPath, res); setFacets(res) }).catch(() => {})
     getPageContent<{ constructorPromo: CatalogPromo }>('catalog').then(d => setPromo(d.constructorPromo)).catch(() => {})
   }, [])
 
+  // The next page opens from the beginning of the list. After "back" the browser returns to the old place
+  const listRef = useRef<HTMLDivElement>(null)
+  const openPage = useRef(query.page)
+  useLayoutEffect(() => {
+    if (openPage.current === query.page) return
+    openPage.current = query.page
+    if (navigationType === 'PUSH') listRef.current?.scrollIntoView({ behavior: 'instant' })
+  }, [query.page, navigationType])
+
+  // An old link may lead past the end of the list
+  const isPastEnd = !!list && list.items.length === 0 && query.page > 1
   useEffect(() => {
-    getProducts()
-      .then(res => { rememberData(productsPath, res); setProducts(toProducts(res)) })
-      .catch(() => {})
-      .finally(() => setLoading(false))
-  }, [])
+    if (isPastEnd) navigate(catalogLink({ ...query, page: Math.min(query.page - 1, pageCount(list.total)) }), { replace: true })
+  }, [isPastEnd, list, query, navigate])
 
-  const toggleCategory = ({ id, subcategories }: ProductCategoryResponse) => {
-    setActiveCategoryIds(prev =>
-      prev.includes(id) ? prev.filter(c => c !== id) : [...prev, id]
-    )
-    setActiveSubcategoryIds(prev => prev.filter(sub => !subcategories.some(s => s.id === sub)))
-  }
+  // "Back" from the catalogue leaves it at once and does not undo the filters one by one
+  const change = (next: Partial<CatalogQuery>) =>
+    navigate(catalogLink({ ...query, page: 1, ...next }), { replace: true })
+  const clearFilters = () => change({ ...WHOLE_CATALOG, sort: query.sort })
 
-  const toggleSubcategory = (id: number) => {
-    setActiveSubcategoryIds(prev =>
-      prev.includes(id) ? prev.filter(s => s !== id) : [...prev, id]
-    )
-  }
+  const toggleCategory = ({ id, subcategories }: ProductCategoryResponse) => change({
+    categories: toggled(query.categories, id),
+    subcategories: query.subcategories.filter(sub => !subcategories.some(s => s.id === sub)),
+  })
 
-  const showAllCategories = () => {
-    setActiveCategoryIds([])
-    setActiveSubcategoryIds([])
-  }
-
-  const toggleColor = (color: RibbonColor) => {
-    setActiveColors(prev =>
-      prev.includes(color) ? prev.filter(c => c !== color) : [...prev, color]
-    )
-  }
-
-  const clearFilters = () => {
-    showAllCategories()
-    setActiveColors([])
-    setOnlyNew(false)
-  }
-
-  const filterCount = activeCategoryIds.length + activeSubcategoryIds.length + activeColors.length + (onlyNew ? 1 : 0)
+  const filterCount = query.categories.length + query.subcategories.length + query.colors.length + (query.onlyNew ? 1 : 0)
   const hasFilters = filterCount > 0
 
-  const filtered = useMemo(() => {
-    let result = [...products]
-
-    if (activeCategoryIds.length > 0) {
-      // A category without chosen subcategories is shown as a whole
-      const narrowed = categories.filter(c => c.subcategories.some(s => activeSubcategoryIds.includes(s.id))).map(c => c.id)
-      result = result.filter(p => activeCategoryIds.includes(p.categoryId)
-        && (!narrowed.includes(p.categoryId) || (p.subcategoryId != null && activeSubcategoryIds.includes(p.subcategoryId))))
-    }
-    if (activeColors.length > 0) {
-      result = result.filter(p => p.color && activeColors.includes(p.color))
-    }
-    if (onlyNew) {
-      result = result.filter(p => p.isNew)
-    }
-
-    switch (sort) {
-      case 'popular':    result.sort((a, b) => (b.popular ? 1 : 0) - (a.popular ? 1 : 0)); break
-      case 'price-asc':  result.sort((a, b) => a.price - b.price); break
-      case 'price-desc': result.sort((a, b) => b.price - a.price); break
-      case 'name-asc':   result.sort((a, b) => a.name.localeCompare(b.name, 'uk')); break
-    }
-
-    return result
-  }, [products, categories, activeCategoryIds, activeSubcategoryIds, activeColors, onlyNew, sort])
-
   // Categories, subcategories and colours without products would only lead to an empty page
-  const shownCategories = categories.filter(cat => products.some(p => p.categoryId === cat.id))
+  const count = (fits: (f: ProductFacet) => boolean) => facets.reduce((sum, f) => sum + (fits(f) ? f.count : 0), 0)
+  const shownCategories = categories.filter(cat => count(f => f.categoryId === cat.id) > 0)
+  const activeCategories = shownCategories.filter(cat => query.categories.includes(cat.id))
   // A subcategory that holds the whole category has nothing to narrow
-  const shownSubcategories = shownCategories.filter(cat => activeCategoryIds.includes(cat.id)).flatMap(cat => {
-    const inCategory = products.filter(p => p.categoryId === cat.id)
-    return cat.subcategories.filter(sub => {
-      const count = inCategory.filter(p => p.subcategoryId === sub.id).length
-      return count > 0 && count < inCategory.length
-    })
-  })
-  const colors = ALL_COLORS.filter(color => products.some(p => isRibbon(p) && p.color === color))
-  const hasNew = products.some(p => p.isNew)
-  const foundLabel = `${filtered.length} ${plural(filtered.length, ['товар', 'товари', 'товарів'])}`
+  const shownSubcategories = activeCategories.flatMap(cat => cat.subcategories.filter(sub => {
+    const inside = count(f => f.subcategoryId === sub.id)
+    return inside > 0 && inside < count(f => f.categoryId === cat.id)
+  }))
+  // The same rule as on the server: a category is whole until some of its subcategories are chosen
+  const whole = activeCategories.filter(cat => !cat.subcategories.some(s => query.subcategories.includes(s.id))).map(cat => cat.id)
+  const inChosen = (f: ProductFacet) => query.categories.length === 0
+    || whole.includes(f.categoryId)
+    || (f.subcategoryId !== undefined && query.subcategories.includes(f.subcategoryId))
+  const colors = ALL_COLORS.filter(color => query.colors.includes(color) || count(f => f.color === color && inChosen(f)) > 0)
+  const hasNew = query.onlyNew || count(f => f.isNew && inChosen(f)) > 0
+  const foundLabel = shown ? `${shown.total} ${plural(shown.total, ['товар', 'товари', 'товарів'])}` : ''
 
   const categoryFilter = (
     <>
@@ -148,8 +144,8 @@ export default function Catalog() {
         <button
           type="button"
           className="catalog-chip"
-          aria-pressed={activeCategoryIds.length === 0}
-          onClick={showAllCategories}
+          aria-pressed={query.categories.length === 0}
+          onClick={() => change({ categories: [], subcategories: [] })}
         >
           Усі товари
         </button>
@@ -158,7 +154,7 @@ export default function Catalog() {
             key={cat.id}
             type="button"
             className="catalog-chip"
-            aria-pressed={activeCategoryIds.includes(cat.id)}
+            aria-pressed={query.categories.includes(cat.id)}
             onClick={() => toggleCategory(cat)}
           >
             {cat.name}
@@ -172,8 +168,8 @@ export default function Catalog() {
               key={sub.id}
               type="button"
               className="catalog-chip catalog-chip--sub"
-              aria-pressed={activeSubcategoryIds.includes(sub.id)}
-              onClick={() => toggleSubcategory(sub.id)}
+              aria-pressed={query.subcategories.includes(sub.id)}
+              onClick={() => change({ subcategories: toggled(query.subcategories, sub.id) })}
             >
               {sub.name}
             </button>
@@ -183,9 +179,9 @@ export default function Catalog() {
     </>
   )
 
-  const colorFilter = (
-    <div className="catalog-colors" role="group" aria-label="Колір стрічки">
-      <span className="catalog-colors__label" aria-hidden="true">Колір стрічки</span>
+  const colorFilter = (colors.length > 0 || hasNew) && (
+    <div className="catalog-colors" role="group" aria-label="Колір">
+      {colors.length > 0 && <span className="catalog-colors__label" aria-hidden="true">Колір</span>}
       {colors.map(color => (
         <button
           key={color}
@@ -193,14 +189,14 @@ export default function Catalog() {
           className="catalog-color"
           title={COLOR_LABELS[color]}
           aria-label={COLOR_LABELS[color]}
-          aria-pressed={activeColors.includes(color)}
-          onClick={() => toggleColor(color)}
+          aria-pressed={query.colors.includes(color)}
+          onClick={() => change({ colors: toggled(query.colors, color) })}
         >
           <span style={{ background: fabricSample(color) }} />
         </button>
       ))}
       {hasNew && (
-        <button type="button" className="catalog-chip" aria-pressed={onlyNew} onClick={() => setOnlyNew(v => !v)}>
+        <button type="button" className="catalog-chip" aria-pressed={query.onlyNew} onClick={() => change({ onlyNew: !query.onlyNew })}>
           Тільки новинки
         </button>
       )}
@@ -221,8 +217,8 @@ export default function Catalog() {
             {filterCount > 0 ? `Фільтри, ${filterCount}` : 'Фільтри'}
           </button>
           <Select
-            value={sort}
-            onChange={setSort}
+            value={query.sort}
+            onChange={(sort: SortOption) => change({ sort })}
             options={SORT_OPTIONS}
             className="catalog-toolbar__sort"
             aria-label="Порядок товарів"
@@ -231,22 +227,29 @@ export default function Catalog() {
           <div className="catalog-toolbar__filters">{colorFilter}</div>
           <p className="catalog-toolbar__count" aria-live="polite">
             {hasFilters && <button type="button" className="catalog-clear" onClick={clearFilters}>Скинути фільтри</button>}
-            {loading ? 'Завантаження...' : foundLabel}
+            {shown || failed ? foundLabel : 'Завантаження...'}
           </p>
         </div>
 
-        {!loading && filtered.length === 0 ? (
-          <div className="catalog-empty">
-            <p>Таких товарів немає. Приберіть частину фільтрів.</p>
-            <Button type="primary" className="main-btn" onClick={clearFilters}>Показати всі товари</Button>
-          </div>
-        ) : (
-          <div className="catalog-blocks">
-            {catalogBlocks(filtered, isRibbon).map((block, i) => block.kind === 'wide'
-              ? <RibbonRack key={i}>{block.items.map(p => <RibbonCard key={p.id} product={p} />)}</RibbonRack>
-              : <ProductTiles key={i} rows={block.rows} />)}
-          </div>
-        )}
+        <div ref={listRef} className="catalog-list" aria-busy={!list && !failed}>
+          {failed && <p className="catalog-empty">Не вдалося завантажити товари. Оновіть сторінку.</p>}
+          {shown?.total === 0 && (
+            <div className="catalog-empty">
+              <p>Таких товарів немає. Приберіть частину фільтрів.</p>
+              <Button type="primary" className="main-btn" onClick={clearFilters}>Показати всі товари</Button>
+            </div>
+          )}
+          {shown && shown.total > 0 && (
+            <>
+              <div className="catalog-blocks">
+                {catalogBlocks(shown.items, isDrawnRibbon).map((block, i) => block.kind === 'wide'
+                  ? <RibbonRack key={i}>{block.items.map(p => <RibbonCard key={p.id} product={p} />)}</RibbonRack>
+                  : <ProductTiles key={i} rows={block.rows} />)}
+              </div>
+              <Pages page={query.page} count={pageCount(shown.total)} linkTo={page => catalogLink({ ...query, page })} />
+            </>
+          )}
+        </div>
       </div>
 
       {/* Filters on a phone */}

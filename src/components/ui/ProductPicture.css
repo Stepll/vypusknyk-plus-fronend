@@ -4,9 +4,12 @@
   overflow: hidden;
 }
 
-.product-picture--photo {
-  background-size: cover;
-  background-position: center;
+/* Photos of ribbons are of any proportions. A cut one would lose the inscription */
+.product-picture--photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
 .product-picture svg {

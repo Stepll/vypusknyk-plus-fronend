@@ -165,12 +165,9 @@ function Drawing({ product }: { product: Pictured }) {
 export default function ProductPicture({ product }: { product: Pictured }) {
   if (product.imageUrl) {
     return (
-      <div
-        className="product-picture product-picture--photo"
-        role="img"
-        aria-label={product.name}
-        style={{ backgroundImage: `url(${product.imageUrl})` }}
-      />
+      <div className="product-picture product-picture--photo mat">
+        <img src={product.imageUrl} alt={product.name} loading="lazy" />
+      </div>
     )
   }
   return (

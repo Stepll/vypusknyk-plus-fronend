@@ -14,7 +14,6 @@ import { useRootStore } from '../../stores/RootStore'
 import { parseCartLink } from '../../utils/cartLink'
 import { countNames, type NamesData } from '../../utils/names'
 import { plural } from '../../utils/plural'
-import { productColor } from '../../utils/productColor'
 import '../Cart/Cart.css'
 import './CartLink.css'
 
@@ -73,18 +72,18 @@ const CartLinkContent = observer(function CartLinkContent({ search }: { search: 
     const minimum = Math.max(1, product.minOrder)
     if (asked !== undefined && asked < minimum) raised.push(product)
     const names = mine.names ?? NO_NAMES
-    const isRibbon = product.categoryName === 'Стрічки'
     const qty = Math.max(mine.qty ?? asked ?? minimum, minimum, countNames(names.groups))
     const item: CartItem = {
       id: String(id),
       productId: id,
       productName: product.name,
       productCategory: product.categoryName,
-      productColor: productColor(product),
+      productColor: product.color,
+      imageUrl: product.imageUrl,
       basePrice: product.price,
-      tiers: isRibbon ? readyRibbonTiers(settings, product.name, product.price) : undefined,
+      tiers: product.takesNames ? readyRibbonTiers(settings, product.name, product.price) : undefined,
       qty,
-      namesData: isRibbon && countNames(names.groups) > 0 ? names : null,
+      namesData: product.takesNames && countNames(names.groups) > 0 ? names : null,
     }
     return [{ product, minimum, names, item }]
   })
@@ -146,7 +145,6 @@ const CartLinkContent = observer(function CartLinkContent({ search }: { search: 
               <CartLine
                 key={product.id}
                 item={item}
-                imageUrl={product.imageUrl ?? undefined}
                 to={`/catalog/${product.id}`}
                 minQty={Math.max(minimum, named)}
                 onQty={qty => change(product.id, { qty })}

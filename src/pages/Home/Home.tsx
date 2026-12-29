@@ -11,16 +11,14 @@ import RibbonEditorPreview, { type RibbonEditorPreviewProps } from '../../compon
 import Stats from '../../components/ui/Stats'
 import Steps from '../../components/ui/Steps'
 import { getPageContent, pageContentPath } from '../../api/page-content'
-import { getProducts, productsPath } from '../../api/products'
+import { bestProductsPath, getProducts } from '../../api/products'
 import type { PagedResponse, ProductResponse } from '../../api/types'
 import { CLASS_LOOKS } from '../../constants/classLooks'
 import { fabricHex } from '../../constants/fabric'
 import { designedRibbonTiers, tierFor } from '../../constants/ribbonPrice'
 import { initialData, rememberData } from '../../ssr/initialData'
 import { useRootStore } from '../../stores/RootStore'
-import type { Product } from '../../types/product'
 import { plural } from '../../utils/plural'
-import { toProducts } from '../../utils/productColor'
 import { freeDeliveryFrom, isDeliveryFree } from '../../utils/shopTerms'
 import './Home.css'
 
@@ -136,15 +134,8 @@ const ClassOrder = observer(function ClassOrder() {
 
 // ─── Prices ───────────────────────────────────────────────────────────────────
 
-/** The most popular product of every category */
-function onePerCategory(products: Product[]): Product[] {
-  const best = new Map<number, Product>()
-  for (const p of products) {
-    const found = best.get(p.categoryId)
-    if (!found || (p.popular && !found.popular)) best.set(p.categoryId, p)
-  }
-  return [...best.values()].sort((a, b) => a.categoryId - b.categoryId)
-}
+const byCategory = (res?: PagedResponse<ProductResponse>) =>
+  [...res?.items ?? []].sort((a, b) => a.categoryId - b.categoryId)
 
 // ─── Gallery ──────────────────────────────────────────────────────────────────
 
@@ -164,11 +155,11 @@ const GALLERY_LOOKS: RibbonLook[] = [
 export default function Home() {
   const [content, setContent] = useState(() => initialData<HomeContent>(pageContentPath('home')) ?? DEFAULT)
 
-  const [products, setProducts] = useState(() => toProducts(initialData<PagedResponse<ProductResponse>>(productsPath)))
+  const [products, setProducts] = useState(() => byCategory(initialData(bestProductsPath)))
 
   useEffect(() => {
     getPageContent<HomeContent>('home').then(setContent).catch(() => {})
-    getProducts().then(res => { rememberData(productsPath, res); setProducts(toProducts(res)) }).catch(() => {})
+    getProducts(bestProductsPath).then(res => { rememberData(bestProductsPath, res); setProducts(byCategory(res)) }).catch(() => {})
   }, [])
 
   const { hero, stats, howItWorks, gallery, banner, testimonials } = content
@@ -189,7 +180,7 @@ export default function Home() {
       <section className="home-prices container">
         <h2 className="page-title">Ціни</h2>
         <ul>
-          {onePerCategory(products).map(p => (
+          {products.map(p => (
             <li key={p.id}>
               <Link to={`/catalog/${p.id}`} className="home-price">
                 <span className="home-price__picture"><ProductPicture product={p} /></span>

@@ -1,7 +1,17 @@
+import type { RibbonColor } from '../types/product'
 /** One characteristic, for example «Ширина»: «10 см» */
 export interface ProductAttribute {
   name: string
   value: string
+}
+
+/** How many products of one kind there are */
+export interface ProductFacet {
+  categoryId: number
+  subcategoryId?: number
+  color?: RibbonColor
+  isNew: boolean
+  count: number
 }
 
 export interface ProductResponse {
@@ -9,9 +19,9 @@ export interface ProductResponse {
   name: string
   categoryId: number
   categoryName: string
-  subcategoryId: number | null
-  subcategoryName: string | null
-  color?: string
+  subcategoryId?: number
+  subcategoryName?: string
+  color?: RibbonColor
   price: number
   minOrder: number
   popular: boolean
@@ -20,6 +30,10 @@ export interface ProductResponse {
   tags: string[]
   attributes: ProductAttribute[]
   imageUrl?: string
+  /** All photos, the main one first. Lists do not have them */
+  images?: string[]
+  /** Whether names can be printed on it */
+  takesNames: boolean
 }
 
 export interface ProductCategoryResponse {

@@ -59,8 +59,8 @@ const antdTheme = {
 
 function AppInner() {
   const { settings } = useRootStore()
-  const { pathname } = useLocation()
-  useRouteMeta(pathname)
+  const { pathname, search } = useLocation()
+  useRouteMeta(pathname, search)
   useScrollToTop(pathname)
 
   useEffect(() => { settings.load() }, [])

@@ -121,6 +121,15 @@
 
 /* ── Cards ───────────────────────────────────────────────────────────────── */
 
+.catalog-list {
+  scroll-margin-top: calc(var(--nav-height) + 20px);
+}
+
+/* The old list until the new one has loaded */
+.catalog-list[aria-busy='true'] {
+  opacity: 0.55;
+}
+
 .catalog-blocks {
   display: flex;
   flex-direction: column;

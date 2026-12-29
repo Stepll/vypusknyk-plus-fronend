@@ -13,8 +13,8 @@ import PriceBreakdown from './PriceBreakdown'
 import './CartLine.css'
 
 /** The thing as it will be made. A ribbon lies on the mat along the whole card */
-function Picture({ item, imageUrl }: { item: CartItem; imageUrl?: string }) {
-  const { ribbonCustomization: design, namesData } = item
+function Picture({ item }: { item: CartItem }) {
+  const { ribbonCustomization: design, namesData, imageUrl } = item
   const text = {
     names: namesData?.groups.flatMap(g => splitNames(g.names)),
     className: namesData?.groups[0]?.className || undefined,
@@ -56,7 +56,6 @@ function Names({ data }: { data: NamesData }) {
 interface CartLineProps {
   item: CartItem
   minQty?: number
-  imageUrl?: string
   /** Page of the product */
   to?: string
   onQty: (qty: number) => void
@@ -65,11 +64,11 @@ interface CartLineProps {
 }
 
 /** One thing in the cart, with its picture, price and quantity */
-export default function CartLine({ item, minQty, imageUrl, to, onQty, onRemove, children }: CartLineProps) {
+export default function CartLine({ item, minQty, to, onQty, onRemove, children }: CartLineProps) {
   const facts = itemFacts(item)
   return (
     <li className="cart-item">
-      <Picture item={item} imageUrl={imageUrl} />
+      <Picture item={item} />
       <div className="cart-item__text">
         <h2>{to ? <Link to={to}>{item.productName}</Link> : item.productName}</h2>
         <PriceBreakdown item={item} className="cart-item__price" />

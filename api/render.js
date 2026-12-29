@@ -19,8 +19,11 @@ export async function GET(request) {
   // vercel.json passes the address of the page here
   const query = new URL(request.url).searchParams
   const path = query.get('path') ?? '/'
-  // Only /order depends on its parameters
-  const search = path === '/order' ? `?${new URLSearchParams({ items: query.getAll('items').join(',') })}` : ''
+  query.delete('path')
+  // Only these two pages depend on their parameters
+  const search = path === '/order' ? `?${new URLSearchParams({ items: query.getAll('items').join(',') })}`
+    : path === '/catalog' ? `?${query}`
+    : ''
   try {
     const { render } = await import('../dist-ssr/entry-server.js')
     const { html, status } = await render(path, template, search)

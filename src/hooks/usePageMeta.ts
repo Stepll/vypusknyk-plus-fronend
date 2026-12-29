@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect } from 'react'
 import { PAGE_META, fullMeta, type PageMeta } from '../constants/pageMeta'
+import { catalogHead } from '../utils/catalogQuery'
 
 function setContent(selector: string, value: string) {
   document.querySelector(`meta[${selector}]`)?.setAttribute('content', value)
@@ -14,22 +15,26 @@ function apply(meta: PageMeta) {
 }
 
 /** Sets the title of the current route. The layout effect runs before usePageMeta of the page. */
-export function useRouteMeta(pathname: string) {
+export function useRouteMeta(pathname: string, search: string) {
+  const path = pathname.replace(/\/+$/, '') || '/'
+  // Parameters of the other pages do not change their title
+  const list = path === '/catalog' ? search : ''
+
   useLayoutEffect(() => {
-    const path = pathname.replace(/\/+$/, '') || '/'
+    const head = path === '/catalog' ? catalogHead(list) : undefined
     const dynamic = path.startsWith('/catalog/') ? { title: 'Товар' }
       : path.startsWith('/orders/') ? { title: 'Замовлення' }
       : path.startsWith('/draft/') ? { title: 'Перевірка замовлення' }
       : { title: 'Сторінку не знайдено' }
-    apply(PAGE_META[path] ?? dynamic)
+    apply(head?.meta ?? PAGE_META[path] ?? dynamic)
 
     // Only pages rendered on the server have it
     const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]')
     if (canonical) {
-      canonical.href = new URL(path, canonical.href).href
+      canonical.href = new URL(head?.path ?? path, canonical.href).href
       setContent('property="og:url"', canonical.href)
     }
-  }, [pathname])
+  }, [path, list])
 }
 
 /** Overrides the title once the data of the page has loaded. */

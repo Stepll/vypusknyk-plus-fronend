@@ -50,7 +50,7 @@ export function productSchema(siteUrl: string, product: ProductResponse): Schema
     url,
     sku: String(product.id),
     category: product.categoryName,
-    image: product.imageUrl ? [product.imageUrl] : undefined,
+    image: product.images?.length ? product.images : undefined,
     brand: { '@type': 'Brand', name: SITE_NAME },
     ...Object.fromEntries(product.attributes.flatMap(a => (KNOWN_ATTRIBUTES[a.name] ? [[KNOWN_ATTRIBUTES[a.name], a.value]] : []))),
     additionalProperty: product.attributes.length > 0

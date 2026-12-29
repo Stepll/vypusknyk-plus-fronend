@@ -67,6 +67,7 @@ export interface CartItem {
   productName: string
   productCategory: string
   productColor?: string
+  imageUrl?: string
   basePrice: number
   tiers?: PriceTier[]           // ribbons: prices by quantity, instead of basePrice
   qty: number

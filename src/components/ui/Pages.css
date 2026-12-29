@@ -1,0 +1,68 @@
+.pages {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 44px;
+}
+
+.pages ul {
+  display: flex;
+  gap: 6px;
+  list-style: none;
+}
+
+.pages a,
+.pages span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 46px;
+  height: 46px;
+}
+
+.pages a {
+  border: 1.5px solid var(--line-strong);
+  background: var(--paper);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.pages a:hover {
+  border-color: var(--mat);
+  background: var(--soft);
+}
+
+.pages a[aria-current] {
+  border-color: var(--mat);
+  background: var(--mat);
+  color: #ffffff;
+}
+
+.pages .pages__step {
+  padding: 0 17px;
+}
+
+@media (max-width: 600px) {
+  .pages {
+    margin-top: 32px;
+  }
+
+  /* The numbers need the whole row, the steps go under them */
+  .pages ul {
+    flex: 1 0 100%;
+    order: -1;
+    justify-content: center;
+    gap: 4px;
+  }
+
+  .pages a,
+  .pages span {
+    min-width: 42px;
+  }
+
+  .pages .pages__step {
+    flex: 1;
+  }
+}

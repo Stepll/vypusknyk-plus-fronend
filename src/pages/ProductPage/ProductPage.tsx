@@ -3,21 +3,20 @@ import { useParams, useNavigate, Link } from 'react-router-dom'
 import PeakSeasonBanner from '../../components/ui/PeakSeasonBanner'
 import { Button } from 'antd'
 import { observer } from 'mobx-react-lite'
-import { Product } from '../../types/product'
-import { getProduct, getProducts, productPath, productsPath } from '../../api/products'
-import type { PagedResponse, ProductResponse } from '../../api/types'
+import type { Product } from '../../types/product'
+import { getProduct, getRelated, productPath, relatedPath } from '../../api/products'
 import { initialData } from '../../ssr/initialData'
 import Breadcrumbs from '../../components/ui/Breadcrumbs'
 import BuyBar from '../../components/ui/BuyBar'
 import CuttingMat from '../../components/ui/CuttingMat'
+import Gallery from '../../components/ui/Gallery'
 import MeasuringTape from '../../components/ui/MeasuringTape'
 import NamesDrawer from '../../components/ui/NamesDrawer'
-import { ProductBadges, ProductRibbon, ProductTiles, RibbonCard, RibbonRack } from '../../components/ui/ProductCards'
+import { isDrawnRibbon, ProductBadges, ProductRibbon, ProductTiles, RibbonCard, RibbonRack } from '../../components/ui/ProductCards'
 import QtyStepper from '../../components/ui/QtyStepper'
 import { countNames, splitNames, type NamesData } from '../../utils/names'
 import { useRootStore } from '../../stores/RootStore'
 import { freeDeliveryFrom, isDeliveryFree, productionDays } from '../../utils/shopTerms'
-import { toProduct } from '../../utils/productColor'
 import ProductPicture from '../../components/ui/ProductPicture'
 import { plural } from '../../utils/plural'
 import { usePageMeta } from '../../hooks/usePageMeta'
@@ -49,27 +48,18 @@ const EMPTY_NAMES_DATA: NamesData = {
   groups: [{ className: '', names: '' }],
 }
 
-function relatedTo(p: ProductResponse, all?: PagedResponse<ProductResponse>): Product[] {
-  return (all?.items ?? [])
-    .filter(r => r.categoryId === p.categoryId && r.id !== p.id)
-    .slice(0, 4)
-    .map(toProduct)
-}
-
 /** What the server has already loaded for the first page */
-function knownProduct(id: string | undefined) {
-  const p = initialData<ProductResponse>(productPath(Number(id)))
-  return p && { product: toProduct(p), related: relatedTo(p, initialData(productsPath)) }
-}
+const knownProduct = (id: string | undefined) => initialData<Product>(productPath(Number(id)))
+const knownRelated = (id: string | undefined) => initialData<Product[]>(relatedPath(Number(id))) ?? []
 
 const ProductPage = observer(function ProductPage() {
   const { id } = useParams()
   const navigate = useNavigate()
   const { cart, toast, settings } = useRootStore()
 
-  const [product, setProduct] = useState(() => knownProduct(id)?.product ?? null)
+  const [product, setProduct] = useState(() => knownProduct(id) ?? null)
   usePageMeta(product?.name, product?.description)
-  const [related, setRelated] = useState(() => knownProduct(id)?.related ?? [])
+  const [related, setRelated] = useState(() => knownRelated(id))
   const [loading, setLoading] = useState(!product)
 
   const [chosenQty, setQty] = useState(product?.minOrder ?? 1)
@@ -80,24 +70,24 @@ const ProductPage = observer(function ProductPage() {
   useEffect(() => {
     const known = knownProduct(id)
     setLoading(!known)
-    setProduct(known?.product ?? null)
-    setRelated(known?.related ?? [])
-    if (known) setQty(known.product.minOrder)
+    setProduct(known ?? null)
+    setRelated(knownRelated(id))
+    if (known) setQty(known.minOrder)
     setNamesDrawerOpen(false)
     setNamesData(EMPTY_NAMES_DATA)
 
+    let left = false
     getProduct(Number(id))
       .then(p => {
-        const prod = toProduct(p)
-        setProduct(prod)
+        if (left) return
+        setProduct(p)
         // The page is already in use when it came from the server
-        if (!known) setQty(prod.minOrder)
-        getProducts()
-          .then(res => setRelated(relatedTo(p, res)))
-          .catch(() => {})
+        if (!known) setQty(p.minOrder)
       })
-      .catch(() => navigate('/catalog', { replace: true }))
-      .finally(() => setLoading(false))
+      .catch(() => { if (!left) navigate('/catalog', { replace: true }) })
+      .finally(() => { if (!left) setLoading(false) })
+    getRelated(Number(id)).then(list => { if (!left) setRelated(list) }).catch(() => {})
+    return () => { left = true }
   }, [id, navigate])
 
   const minOrder = product?.minOrder ?? 1
@@ -106,11 +96,13 @@ const ProductPage = observer(function ProductPage() {
   if (loading || !product) return null
 
   const isRibbon = product.categoryName === 'Стрічки'
+  // Ribbons without an inscription are sold as they are
+  const { takesNames } = product
   // Every name needs a ribbon
   const minQty = Math.max(minOrder, namedCount)
   const qty = Math.max(chosenQty, minQty)
   const unnamed = qty - namedCount
-  const tiers = isRibbon ? readyRibbonTiers(settings, product.name, product.price) : undefined
+  const tiers = takesNames ? readyRibbonTiers(settings, product.name, product.price) : undefined
   const price = tiers ? tierFor(tiers, qty) : { plain: product.price, named: product.price }
   const total = namedCount * price.named + unnamed * price.plain
   const hint = tiers ? nextTierHint(tiers, qty, 'named') : ''
@@ -123,10 +115,11 @@ const ProductPage = observer(function ProductPage() {
       productName: shown.name,
       productCategory: shown.categoryName,
       productColor: shown.color,
+      imageUrl: shown.imageUrl,
       basePrice: shown.price,
       tiers,
       qty,
-      namesData: isRibbon && namedCount > 0 ? namesData : null,
+      namesData: takesNames && namedCount > 0 ? namesData : null,
     })
     toast.show(`${qty} ${plural(qty, ['товар', 'товари', 'товарів'])} додано до кошика`)
   }
@@ -138,8 +131,9 @@ const ProductPage = observer(function ProductPage() {
     { label: 'Код товару', value: String(product.id) },
   ]
 
+  const images = product.images ?? []
   // A ribbon without a photo is drawn to scale across the whole page
-  const onMat = isRibbon && !product.imageUrl
+  const onMat = isDrawnRibbon(product)
 
   const heading = (
     <>
@@ -156,14 +150,14 @@ const ProductPage = observer(function ProductPage() {
         <p className="product-buy__sum" aria-live="polite">{total} грн</p>
         <p>
           {namedCount > 0 && `З іменем: ${namedCount} по ${price.named} грн. `}
-          {unnamed > 0 && `${isRibbon ? 'Без імені' : 'Кількість'}: ${unnamed} по ${price.plain} грн. `}
+          {unnamed > 0 && `${takesNames ? 'Без імені' : 'Кількість'}: ${unnamed} по ${price.plain} грн. `}
           {isDeliveryFree(total, settings) && 'Доставка безкоштовна.'}
         </p>
-        {isRibbon && namedCount === 0 && <p>З іменем по {price.named} грн{hint && `. ${hint}`}</p>}
+        {takesNames && namedCount === 0 && <p>З іменем по {price.named} грн{hint && `. ${hint}`}</p>}
         {minOrder > 1 && <p>Мінімальне замовлення: {minOrder} шт</p>}
       </div>
       <div className="product-buy__buttons">
-        {isRibbon && (
+        {takesNames && (
           <Button className="main-btn" onClick={() => setNamesDrawerOpen(true)}>
             {namedCount > 0 ? `Імена: ${namedCount}` : 'Додати імена'}
           </Button>
@@ -197,7 +191,9 @@ const ProductPage = observer(function ProductPage() {
         </>
       ) : (
         <div className="container product-top">
-          <div className="product-top__picture"><ProductPicture product={product} /></div>
+          {images.length > 0
+            ? <Gallery key={product.id} name={product.name} images={images} />
+            : <div className="product-top__picture"><ProductPicture product={product} /></div>}
           <div className="product-top__text">
             {heading}
             {buy}
@@ -225,7 +221,7 @@ const ProductPage = observer(function ProductPage() {
       {related.length > 0 && (
         <section className="container product-related">
           <h2 className="page-title">Схожі товари</h2>
-          {isRibbon
+          {related.every(isDrawnRibbon)
             ? <RibbonRack>{related.map(p => <RibbonCard key={p.id} product={p} heading="h3" />)}</RibbonRack>
             : <ProductTiles rows={[related]} heading="h3" />}
         </section>
@@ -233,7 +229,7 @@ const ProductPage = observer(function ProductPage() {
 
       <BuyBar button={orderBtnRef} sum={total} note={`${qty} шт`} onBuy={handleAddToCart} />
 
-      {isRibbon && (
+      {takesNames && (
         <NamesDrawer
           open={namesDrawerOpen}
           onClose={() => setNamesDrawerOpen(false)}

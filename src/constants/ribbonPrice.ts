@@ -52,9 +52,18 @@ export function designedRibbonTiers(
   return buildTiers(settings, plain, false, modifiers)
 }
 
-/** A ready ribbon from the catalogue */
+/**
+ * A ready ribbon from the catalogue: its own price without a name, the common one with a name, but never less than its own.
+ * A ribbon that costs exactly as a common one with a name is that ribbon, so the whole price list is for it
+ */
 export function readyRibbonTiers(settings: SettingsStore, name: string, price: number): PriceTier[] {
-  return buildTiers(settings, price, /сатин/i.test(name))
+  const satin = /сатин/i.test(name)
+  const key = satin ? 'price_satin_named' : 'price_ribbon_named'
+  const tiers = buildTiers(settings, price, satin)
+  if (price === settings.getNumber(key, RIBBON_PRICE_DEFAULTS[key])) return tiers
+  return tiers
+    .map(t => ({ from: t.from, plain: price, named: Math.max(price, t.named) }))
+    .filter((t, i, all) => i === 0 || t.named !== all[i - 1].named)
 }
 
 export function tierFor(tiers: PriceTier[], qty: number): PriceTier {

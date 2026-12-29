@@ -28,10 +28,14 @@ function productList(products) {
 }
 
 function ribbonPrices(settings) {
-  const { price_ribbon_named: named, price_ribbon_named_bulk: bulk, price_ribbon_named_bulk_from: from } = settings
-  if (!named) return ''
-  return `\n\nЦіна стрічки вказана без імені. З іменем учня: ${named} грн/шт`
-    + (bulk && from ? `, від ${from} шт ${bulk} грн/шт` : '') + '.'
+  const kinds = [['атласна', 'price_ribbon_named'], ['сатинова', 'price_satin_named']].filter(([, key]) => settings[key])
+  if (!kinds.length) return ''
+  const named = kinds.map(([kind, key]) => {
+    const { [key]: price, [`${key}_bulk`]: bulk, [`${key}_bulk_from`]: from } = settings
+    return `${kind} ${price} грн/шт` + (bulk && from ? `, від ${from} шт ${bulk} грн/шт` : '')
+  })
+  return `\n\nЦіна стрічки вказана без імені. З іменем учня: ${named.join('; ')}.`
+    + ' Якщо стрічка без імені дорожча, то з іменем вона коштує стільки ж, скільки без нього. На стрічках «без напису» імена не друкуємо.'
 }
 
 function llmsTxt(products, settings) {
