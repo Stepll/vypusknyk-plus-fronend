@@ -1,8 +1,9 @@
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { Button, Input } from 'antd'
-import { api } from '../../api/client'
+import { api, humanHeader } from '../../api/client'
 import Field from '../../components/form/Field'
+import { useHumanCheck } from '../../components/form/useHumanCheck'
 import AuthLayout from '../Auth/AuthLayout'
 
 export default function ForgotPassword() {
@@ -10,6 +11,7 @@ export default function ForgotPassword() {
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const [sent, setSent] = useState(false)
+  const { box, getToken } = useHumanCheck()
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
@@ -17,7 +19,7 @@ export default function ForgotPassword() {
     setLoading(true)
     setError('')
     try {
-      await api.post('/api/v1/auth/forgot-password', { email: email.trim() })
+      await api.post('/api/v1/auth/forgot-password', { email: email.trim() }, humanHeader(await getToken()))
       setSent(true)
     } catch {
       setError('Не вдалося надіслати лист. Спробуйте пізніше')
@@ -43,6 +45,7 @@ export default function ForgotPassword() {
               status={error ? 'error' : undefined}
             />
           </Field>
+          {box}
           <Button type="primary" htmlType="submit" className="main-btn" loading={loading}>Надіслати посилання</Button>
         </form>
       )}

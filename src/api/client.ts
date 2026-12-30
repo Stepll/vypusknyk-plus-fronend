@@ -40,8 +40,8 @@ function errorMessage(body: { message?: string; errors?: Record<string, string[]
   return body?.message ?? Object.values(body?.errors ?? {})[0]?.[0] ?? `Request failed: ${res.status} ${res.statusText}`
 }
 
-async function request<T>(path: string, options?: RequestInit): Promise<T> {
-  const headers: Record<string, string> = { 'Content-Type': 'application/json' }
+async function request<T>(path: string, options?: RequestInit, extraHeaders?: Record<string, string>): Promise<T> {
+  const headers: Record<string, string> = { 'Content-Type': 'application/json', ...extraHeaders }
 
   const token = getToken()
   if (token) headers['Authorization'] = `Bearer ${token}`
@@ -81,10 +81,13 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
   return res.json() as Promise<T>
 }
 
+/** For the endpoints that need a token of `useHumanCheck` */
+export const humanHeader = (token: string): Record<string, string> => token ? { 'X-Human-Check': token } : {}
+
 export const api = {
   get: <T>(path: string) => request<T>(path),
-  post: <T>(path: string, body: unknown) =>
-    request<T>(path, { method: 'POST', body: JSON.stringify(body) }),
+  post: <T>(path: string, body: unknown, headers?: Record<string, string>) =>
+    request<T>(path, { method: 'POST', body: JSON.stringify(body) }, headers),
   put: <T>(path: string, body: unknown) =>
     request<T>(path, { method: 'PUT', body: JSON.stringify(body) }),
   patch: <T>(path: string, body: unknown) =>

@@ -1,5 +1,5 @@
 import { makeAutoObservable, runInAction } from 'mobx'
-import { api, setToken, setRefreshToken } from '../api/client'
+import { api, humanHeader, setToken, setRefreshToken } from '../api/client'
 import { getGuestToken, claimGuestOrders } from '../api/guest'
 import { RibbonState } from '../constants/ribbonRules'
 import {
@@ -188,11 +188,11 @@ class AuthStore {
     } catch { /* ignore */ }
   }
 
-  async login(email: string, password: string): Promise<void> {
+  async login(email: string, password: string, human: string): Promise<void> {
     this.loading = true
     this.error = null
     try {
-      const dto = await api.post<AuthResponseDto>('/api/v1/auth/login', { email, password })
+      const dto = await api.post<AuthResponseDto>('/api/v1/auth/login', { email, password }, humanHeader(human))
       const user = this.toAuthUser(dto)
       runInAction(() => {
         this.user = user
@@ -236,7 +236,7 @@ class AuthStore {
     }
   }
 
-  async register(email: string, password: string): Promise<void> {
+  async register(email: string, password: string, human: string): Promise<void> {
     this.loading = true
     this.error = null
     try {
@@ -245,7 +245,7 @@ class AuthStore {
         password,
         fullName: '',
         phone: null,
-      })
+      }, humanHeader(human))
       const user = this.toAuthUser(dto)
       runInAction(() => {
         this.user = user

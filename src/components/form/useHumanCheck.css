@@ -1,0 +1,4 @@
+/* Empty while Cloudflare asks nothing */
+.human-check:has(iframe) {
+  margin-bottom: 16px;
+}

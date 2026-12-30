@@ -4,6 +4,7 @@ import { Input, Button } from 'antd'
 import { observer } from 'mobx-react-lite'
 import { useGoogleLogin } from '@react-oauth/google'
 import Field from '../../components/form/Field'
+import { useHumanCheck } from '../../components/form/useHumanCheck'
 import Tabs from '../../components/ui/Tabs'
 import { useRootStore } from '../../stores/RootStore'
 import AuthLayout from './AuthLayout'
@@ -71,6 +72,8 @@ const Auth = observer(function Auth() {
   const [mode, setMode] = useState<Mode>('login')
   const [form, setForm] = useState<FormState>({ email: '', password: '' })
   const [errors, setErrors] = useState<FormErrors>({})
+  const [sending, setSending] = useState(false)
+  const { box, getToken } = useHumanCheck()
 
   function set(key: keyof FormState, value: string) {
     setForm(prev => ({ ...prev, [key]: value }))
@@ -94,20 +97,25 @@ const Auth = observer(function Auth() {
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
+    if (sending) return
     const e = validate()
     if (Object.keys(e).length > 0) { setErrors(e); return }
+    setSending(true)
     try {
+      const human = await getToken()
       if (mode === 'login') {
-        await auth.login(form.email, form.password)
+        await auth.login(form.email, form.password, human)
         toast.show('Ви увійшли до акаунту')
       } else {
-        await auth.register(form.email, form.password)
+        await auth.register(form.email, form.password, human)
         toast.show('Акаунт створено')
       }
       navigate('/')
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Щось пішло не так'
       toast.show(msg)
+    } finally {
+      setSending(false)
     }
   }
 
@@ -145,7 +153,8 @@ const Auth = observer(function Auth() {
         </Field>
         {mode === 'login' && <Link to="/forgot-password" className="main-link auth__forgot">Забули пароль?</Link>}
 
-        <Button type="primary" htmlType="submit" className="main-btn" loading={auth.loading}>
+        {box}
+        <Button type="primary" htmlType="submit" className="main-btn" loading={sending || auth.loading}>
           {mode === 'login' ? 'Увійти' : 'Створити акаунт'}
         </Button>
       </form>
