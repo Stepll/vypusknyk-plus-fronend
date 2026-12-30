@@ -65,10 +65,12 @@ const CartLinkContent = observer(function CartLinkContent({ search }: { search: 
   const loaded = wanted.every(w => found[w.id] !== undefined)
   const missing = wanted.filter(w => found[w.id] === null)
   const raised: ProductResponse[] = []
+  const ended: ProductResponse[] = []
   const lines = wanted.flatMap(({ id, qty: asked }) => {
     const product = found[id]
     const mine = changes[id] ?? {}
     if (!product || mine.removed) return []
+    if (product.availability === 'out_of_stock') { ended.push(product); return [] }
     const minimum = Math.max(1, product.minOrder)
     if (asked !== undefined && asked < minimum) raised.push(product)
     const names = mine.names ?? NO_NAMES
@@ -102,6 +104,7 @@ const CartLinkContent = observer(function CartLinkContent({ search }: { search: 
   const notes = [
     ...unread.map(part => `Не вдалося прочитати частину посилання: «${part}»`),
     ...missing.map(w => `Товару з кодом ${w.id} немає в каталозі, його пропущено`),
+    ...ended.map(p => `«${p.name}» зараз немає в наявності, товар пропущено`),
     ...raised.map(p => `«${p.name}» продаємо від ${p.minOrder} шт, кількість збільшено`),
   ]
   const notesList = notes.length > 0 && <ul className="cart-link__notes">{notes.map(n => <li key={n}>{n}</li>)}</ul>

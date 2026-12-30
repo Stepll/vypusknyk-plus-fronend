@@ -42,13 +42,14 @@ const KNOWN_ATTRIBUTES: Record<string, string> = {
 
 export function productSchema(siteUrl: string, product: ProductResponse): Schema {
   const url = `${siteUrl}/catalog/${product.id}`
+  const out = product.availability === 'out_of_stock'
   return {
     '@type': 'Product',
     '@id': `${url}#product`,
     name: product.name,
     description: product.description,
     url,
-    sku: String(product.id),
+    sku: product.sku ?? String(product.id),
     category: product.categoryName,
     image: product.images?.length ? product.images : undefined,
     brand: { '@type': 'Brand', name: SITE_NAME },
@@ -61,9 +62,9 @@ export function productSchema(siteUrl: string, product: ProductResponse): Schema
       url,
       price: product.price.toFixed(2),
       priceCurrency: 'UAH',
-      checkoutPageURLTemplate: `${siteUrl}/order?items=${product.id}:{quantity}`,
-      // Everything is made to order, so any product in the catalog can be bought
-      availability: 'https://schema.org/InStock',
+      checkoutPageURLTemplate: out ? undefined : `${siteUrl}/order?items=${product.id}:{quantity}`,
+      // What is made to order can be bought at once, so it counts as in stock
+      availability: `https://schema.org/${out ? 'OutOfStock' : 'InStock'}`,
       itemCondition: 'https://schema.org/NewCondition',
       eligibleQuantity: { '@type': 'QuantitativeValue', minValue: product.minOrder, unitCode: 'H87' },
       seller: { '@type': 'Organization', name: SITE_NAME, url: `${siteUrl}/` },

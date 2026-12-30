@@ -8,9 +8,11 @@ import RibbonEditorPreview from './RibbonEditorPreview'
 import './ProductCards.css'
 
 export function ProductBadges({ product }: { product: Product }) {
-  if (!product.popular && !product.isNew) return null
+  const out = product.availability === 'out_of_stock'
+  if (!product.popular && !product.isNew && !out) return null
   return (
     <span className="product-badges">
+      {out && <span className="product-badges__out">Немає в наявності</span>}
       {product.popular && <span>Популярне</span>}
       {product.isNew && <span>Нове</span>}
     </span>
@@ -76,7 +78,7 @@ export function RibbonCard({ product, heading: Heading = 'h2' }: { product: Prod
           </span>
           <span className="ribbon-card__buy">
             <span className="product-price">від {product.price} грн</span>
-            <span className="product-choose">Обрати</span>
+            <span className="product-choose">{product.availability === 'out_of_stock' ? 'Дивитися' : 'Обрати'}</span>
           </span>
         </span>
       </Link>
@@ -100,7 +102,7 @@ export function ProductTiles({ rows, heading: Heading = 'h2' }: { rows: Product[
               <span className="product-tile__desc">{product.description}</span>
               <span className="product-tile__buy">
                 <span className="product-price">від {product.price} грн</span>
-                <span className="product-choose">Обрати</span>
+                <span className="product-choose">{product.availability === 'out_of_stock' ? 'Дивитися' : 'Обрати'}</span>
               </span>
             </span>
           </Link>

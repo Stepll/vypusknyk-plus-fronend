@@ -18,6 +18,11 @@
   line-height: 1.3;
 }
 
+.product-badges .product-badges__out {
+  background: var(--text);
+  color: #ffffff;
+}
+
 .ribbon-card h2,
 .ribbon-card h3,
 .product-tile h2,

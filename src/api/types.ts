@@ -22,6 +22,19 @@ export interface ProductFacet {
   count: number
 }
 
+/** «out_of_stock» keeps the page of the product, but it can't be ordered */
+export type ProductAvailability = 'in_stock' | 'made_to_order' | 'out_of_stock'
+
+/** A separate product that a buyer can switch to, for example the same ribbon in another colour */
+export interface ProductVariant {
+  id: number
+  name: string
+  color?: RibbonColor
+  availability: ProductAvailability
+  /** Only the characteristics that differ, for example «Напис» and «Колір» */
+  values: Record<string, string>
+}
+
 export interface ProductResponse {
   id: number
   name: string
@@ -44,6 +57,12 @@ export interface ProductResponse {
   previewCrop?: PreviewCrop
   /** All photos, the main one first. Lists do not have them */
   images?: string[]
+  /** The shop's own code */
+  sku?: string
+  /** An older server does not send it */
+  availability?: ProductAvailability
+  /** What to switch to, with this product among them. Lists do not have them */
+  variants?: ProductVariant[]
   /** Whether names can be printed on it */
   takesNames: boolean
 }

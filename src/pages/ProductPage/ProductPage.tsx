@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo, useRef } from 'react'
-import { useParams, useNavigate, Link } from 'react-router-dom'
+import { useLocation, useParams, useNavigate, Link } from 'react-router-dom'
 import PeakSeasonBanner from '../../components/ui/PeakSeasonBanner'
 import { Button } from 'antd'
 import { observer } from 'mobx-react-lite'
@@ -17,15 +17,16 @@ import QtyStepper from '../../components/ui/QtyStepper'
 import { countNames, splitNames, type NamesData } from '../../utils/names'
 import { useRootStore } from '../../stores/RootStore'
 import { freeDeliveryFrom, isDeliveryFree, productionDays } from '../../utils/shopTerms'
+import VariantPicker from '../../components/ui/VariantPicker'
 import ProductPicture from '../../components/ui/ProductPicture'
 import { plural } from '../../utils/plural'
 import { usePageMeta } from '../../hooks/usePageMeta'
 import { nextTierHint, readyRibbonTiers, tierFor } from '../../constants/ribbonPrice'
 import './ProductPage.css'
 
-const deliveryRows = (production: string, freeFrom: number) => [
-  { label: 'Виготовлення', value: production },
-  { label: 'Нова Пошта / Укрпошта', value: '1–3 дні після виготовлення' },
+const deliveryRows = (production: string | undefined, ready: boolean, freeFrom: number) => [
+  ...(production ? [{ label: 'Виготовлення', value: production }] : []),
+  { label: 'Нова Пошта / Укрпошта', value: ready ? '1–3 дні' : '1–3 дні після виготовлення' },
   ...(freeFrom > 0 ? [{ label: 'Безкоштовна доставка', value: `від ${freeFrom} грн` }] : []),
   { label: 'Оплата', value: 'На рахунок 100% або 50%, решта при отриманні' },
 ]
@@ -61,12 +62,13 @@ const knownRelated = (id: string | undefined) => initialData<Product[]>(relatedP
 const ProductPage = observer(function ProductPage() {
   const { id } = useParams()
   const navigate = useNavigate()
+  // The same thing in another colour: the page stays in place, with the names and the quantity
+  const isSwitch = !!useLocation().state?.variant
   const { cart, toast, settings } = useRootStore()
 
   const [product, setProduct] = useState(() => knownProduct(id) ?? null)
   usePageMeta(product?.name, product?.description)
   const [related, setRelated] = useState(() => knownRelated(id))
-  const [loading, setLoading] = useState(!product)
 
   const [chosenQty, setQty] = useState(product?.minOrder ?? 1)
   const [namesDrawerOpen, setNamesDrawerOpen] = useState(false)
@@ -75,12 +77,13 @@ const ProductPage = observer(function ProductPage() {
 
   useEffect(() => {
     const known = knownProduct(id)
-    setLoading(!known)
-    setProduct(known ?? null)
-    setRelated(knownRelated(id))
-    if (known) setQty(known.minOrder)
+    setProduct(shown => known ?? (isSwitch ? shown : null))
     setNamesDrawerOpen(false)
-    setNamesData(EMPTY_NAMES_DATA)
+    if (!isSwitch) {
+      setRelated(knownRelated(id))
+      if (known) setQty(known.minOrder)
+      setNamesData(EMPTY_NAMES_DATA)
+    }
 
     let left = false
     getProduct(Number(id))
@@ -88,18 +91,18 @@ const ProductPage = observer(function ProductPage() {
         if (left) return
         setProduct(p)
         // The page is already in use when it came from the server
-        if (!known) setQty(p.minOrder)
+        if (!known && !isSwitch) setQty(p.minOrder)
+        if (!p.takesNames) setNamesData(EMPTY_NAMES_DATA)
       })
       .catch(() => { if (!left) navigate('/catalog', { replace: true }) })
-      .finally(() => { if (!left) setLoading(false) })
     getRelated(Number(id)).then(list => { if (!left) setRelated(list) }).catch(() => {})
     return () => { left = true }
-  }, [id, navigate])
+  }, [id, navigate, isSwitch])
 
   const minOrder = product?.minOrder ?? 1
   const namedCount = useMemo(() => countNames(namesData.groups), [namesData])
 
-  if (loading || !product) return null
+  if (!product) return null
 
   const constructor = CONSTRUCTORS[product.categoryName]
   // Ribbons without an inscription are sold as they are
@@ -130,11 +133,14 @@ const ProductPage = observer(function ProductPage() {
     toast.show(`${qty} ${plural(qty, ['товар', 'товари', 'товарів'])} додано до кошика`)
   }
 
-  const production = `${productionDays(settings)} робочих днів`
+  const out = product.availability === 'out_of_stock'
+  const days = `${productionDays(settings)} робочих днів`
+  const production = product.availability !== 'in_stock' ? days
+    : takesNames ? `Готовий товар. З іменами: ${days}` : 'Не потрібне, товар готовий'
   const specs = [
     ...product.attributes.map(a => ({ label: a.name, value: a.value })),
-    { label: 'Термін виготовлення', value: production },
-    { label: 'Код товару', value: String(product.id) },
+    ...(out ? [] : [{ label: 'Термін виготовлення', value: production }]),
+    product.sku ? { label: 'Артикул', value: product.sku } : { label: 'Код товару', value: String(product.id) },
   ]
 
   const images = product.images ?? []
@@ -148,8 +154,17 @@ const ProductPage = observer(function ProductPage() {
       <ProductBadges product={product} />
     </>
   )
+  const picker = product.variants && <VariantPicker id={product.id} variants={product.variants} />
 
-  const buy = (
+  const buy = out ? (
+    <div className="product-buy">
+      <p className="product-buy__out">Немає в наявності</p>
+      <p>
+        Зараз цей товар замовити не можна. <Link to="/catalog">Подивіться інші в каталозі</Link>
+        {constructor && <> або <Link to={constructor}>створіть свій у конструкторі</Link></>}.
+      </p>
+    </div>
+  ) : (
     <div className={onMat ? 'product-buy product-buy--row' : 'product-buy'}>
       <QtyStepper value={qty} min={minQty} onChange={setQty} />
       <div className="product-buy__text">
@@ -160,6 +175,7 @@ const ProductPage = observer(function ProductPage() {
           {isDeliveryFree(total, settings) && 'Доставка безкоштовна.'}
         </p>
         {takesNames && namedCount === 0 && <p>З іменем по {price.named} грн{hint && `. ${hint}`}</p>}
+        {product.availability === 'in_stock' && <p>В наявності</p>}
         {minOrder > 1 && <p>Мінімальне замовлення: {minOrder} шт</p>}
       </div>
       <div className="product-buy__buttons">
@@ -192,8 +208,8 @@ const ProductPage = observer(function ProductPage() {
               school={namesData.school || undefined}
             />
           </CuttingMat>
-          {tiers && <MeasuringTape value={qty} onChange={setQty} tiers={tiers} kind={namedCount > 0 ? 'named' : 'plain'} />}
-          <div className="container">{buy}</div>
+          {tiers && !out && <MeasuringTape value={qty} onChange={setQty} tiers={tiers} kind={namedCount > 0 ? 'named' : 'plain'} />}
+          <div className="container">{picker}{buy}</div>
         </>
       ) : (
         <div className="container product-top">
@@ -202,6 +218,7 @@ const ProductPage = observer(function ProductPage() {
             : <div className="product-top__picture"><ProductPicture product={product} /></div>}
           <div className="product-top__text">
             {heading}
+            {picker}
             {buy}
           </div>
         </div>
@@ -220,7 +237,7 @@ const ProductPage = observer(function ProductPage() {
         </section>
         <section>
           <h2>Доставка й оплата</h2>
-          <Rows rows={deliveryRows(production, freeDeliveryFrom(settings))} />
+          <Rows rows={deliveryRows(out ? undefined : production, product.availability === 'in_stock' && !takesNames, freeDeliveryFrom(settings))} />
         </section>
       </div>
 
@@ -233,9 +250,9 @@ const ProductPage = observer(function ProductPage() {
         </section>
       )}
 
-      <BuyBar button={orderBtnRef} sum={total} note={`${qty} шт`} onBuy={handleAddToCart} />
+      {!out && <BuyBar button={orderBtnRef} sum={total} note={`${qty} шт`} onBuy={handleAddToCart} />}
 
-      {takesNames && (
+      {takesNames && !out && (
         <NamesDrawer
           open={namesDrawerOpen}
           onClose={() => setNamesDrawerOpen(false)}
