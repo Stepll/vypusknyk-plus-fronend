@@ -30,6 +30,7 @@ export interface ProductVariant {
   id: number
   name: string
   color?: RibbonColor
+  imageUrl?: string
   availability: ProductAvailability
   /** Only the characteristics that differ, for example «Напис» and «Колір» */
   values: Record<string, string>
@@ -63,6 +64,9 @@ export interface ProductResponse {
   availability?: ProductAvailability
   /** What to switch to, with this product among them. Lists do not have them */
   variants?: ProductVariant[]
+  /** In lists one product stands for all its variants: how many there are, with this one */
+  variantCount?: number
+  variantColors?: RibbonColor[]
   /** Whether names can be printed on it */
   takesNames: boolean
 }

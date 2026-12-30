@@ -62,6 +62,7 @@ export const catalogPath = (q: CatalogQuery): string => '/api/v1/products?' + to
   color: q.colors.join(),
   isNew: q.onlyNew && 'true',
   sort: q.sort,
+  onePerGroup: 'true',
   page: String(q.page),
   pageSize: String(PAGE_SIZE),
 })

@@ -50,3 +50,28 @@
   height: 22px;
   box-shadow: 0 0 0 1px var(--line-strong);
 }
+
+.variants .variants__photos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+}
+
+.variants__photos .variants__choice {
+  height: 56px;
+  padding: 0;
+  overflow: hidden;
+}
+
+.variants__photos .variants__choice[aria-current] {
+  outline: 3px solid var(--mat);
+}
+
+.variants__photos .variants__choice--out {
+  opacity: 0.5;
+}
+
+.variants__photos img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}

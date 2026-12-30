@@ -44,6 +44,27 @@
   line-height: 1.4;
 }
 
+.card-variants {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin-top: 2px;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.card-variants__colors {
+  display: flex;
+  gap: 4px;
+}
+
+.card-variants__colors i {
+  width: 16px;
+  height: 16px;
+  box-shadow: 0 0 0 1px var(--line-strong);
+}
+
 /* ── Wide cards: ribbons on a shelf ──────────────────────────────────────── */
 
 .ribbon-rack {

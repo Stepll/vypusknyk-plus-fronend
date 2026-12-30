@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import type { Product } from '../../types/product'
-import { fabricHex, productInscription } from '../../constants/fabric'
+import { fabricHex, fabricSample, productInscription } from '../../constants/fabric'
+import { plural } from '../../utils/plural'
 import { MatRuler } from './CuttingMat'
 import ProductPicture, { CroppedPhoto, inscriptionOf } from './ProductPicture'
 import RibbonEditorPreview from './RibbonEditorPreview'
@@ -15,6 +16,23 @@ export function ProductBadges({ product }: { product: Product }) {
       {out && <span className="product-badges__out">Немає в наявності</span>}
       {product.popular && <span>Популярне</span>}
       {product.isNew && <span>Нове</span>}
+    </span>
+  )
+}
+
+const SAMPLES = 8
+
+/** The card stands for all variants of the product, they are chosen on its page */
+function CardVariants({ product: { variantCount, variantColors = [] } }: { product: Product }) {
+  if (!variantCount) return null
+  return (
+    <span className="card-variants">
+      {variantColors.length > 1 && (
+        <span className="card-variants__colors" aria-hidden="true">
+          {variantColors.slice(0, SAMPLES).map(color => <i key={color} style={{ background: fabricSample(color) }} />)}
+        </span>
+      )}
+      {variantCount} {plural(variantCount, ['варіант', 'варіанти', 'варіантів'])}
     </span>
   )
 }
@@ -75,6 +93,7 @@ export function RibbonCard({ product, heading: Heading = 'h2' }: { product: Prod
             <ProductBadges product={product} />
             <Heading>{product.name}</Heading>
             <span className="ribbon-card__desc">{product.description}</span>
+            <CardVariants product={product} />
           </span>
           <span className="ribbon-card__buy">
             <span className="product-price">від {product.price} грн</span>
@@ -100,6 +119,7 @@ export function ProductTiles({ rows, heading: Heading = 'h2' }: { rows: Product[
             <span className="product-tile__body">
               <Heading>{product.name}</Heading>
               <span className="product-tile__desc">{product.description}</span>
+              <CardVariants product={product} />
               <span className="product-tile__buy">
                 <span className="product-price">від {product.price} грн</span>
                 <span className="product-choose">{product.availability === 'out_of_stock' ? 'Дивитися' : 'Обрати'}</span>
