@@ -92,6 +92,16 @@
     var(--mat);
 }
 
+/* A long name makes the card higher than the photo, the mat fills the rest */
+.ribbon-card__photo {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  background: var(--mat);
+  width: 64cqw;
+  border-top: 1px solid var(--line);
+}
+
 .ribbon-card__ribbon {
   display: block;
   width: 60cqw;
@@ -99,7 +109,7 @@
   transition: transform 0.25s ease;
 }
 
-.ribbon-card:first-child .ribbon-card__mat {
+.ribbon-rack--ruler .ribbon-card:first-child .ribbon-card__mat {
   box-sizing: content-box;
   padding-top: 34px;
 }
@@ -258,8 +268,13 @@
     height: auto;
   }
 
-  .ribbon-card .ribbon-card__mat {
+  .ribbon-rack .ribbon-card .ribbon-card__mat {
     padding: 14px 0;
+  }
+
+  .ribbon-card__photo {
+    width: 100%;
+    border-top: none;
   }
 
   .ribbon-card__ribbon {

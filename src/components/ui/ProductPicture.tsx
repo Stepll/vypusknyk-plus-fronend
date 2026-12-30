@@ -1,4 +1,5 @@
-import { useId } from 'react'
+import { useId, type CSSProperties } from 'react'
+import type { PreviewCrop } from '../../api/types'
 import type { Product, RibbonColor } from '../../types/product'
 import { fabricHex, FLAG_YELLOW, productInscription } from '../../constants/fabric'
 import { GRADUATION_YEAR } from '../../constants/graduation'
@@ -147,7 +148,7 @@ function Kit() {
   )
 }
 
-type Pictured = Pick<Product, 'name' | 'categoryName' | 'color' | 'imageUrl'>
+type Pictured = Pick<Product, 'name' | 'categoryName' | 'color' | 'imageUrl' | 'previewWide' | 'previewCrop'>
 
 function Drawing({ product }: { product: Pictured }) {
   const { name, categoryName, color } = product
@@ -161,8 +162,38 @@ function Drawing({ product }: { product: Pictured }) {
   return <Pendant />
 }
 
+const percent = (share: number) => `${share * 100}%`
+
+/** Moves and enlarges the photo so that the chosen part fills the frame around it */
+const cropStyle = ({ x, y, width, height }: PreviewCrop): CSSProperties => ({
+  left: percent(-x / width),
+  top: percent(-y / height),
+  width: percent(1 / width),
+  height: percent(1 / height),
+})
+
+/**
+ * The part of the photo chosen in the admin panel. The panel cuts it in the proportions of the frame,
+ * 5:1 for a wide card and 3:2 for a tile: change them in both places (previewShape.ts there).
+ */
+export function CroppedPhoto({ src, alt, crop, wide }: { src: string; alt: string; crop?: PreviewCrop; wide?: boolean }) {
+  return (
+    <span className={`photo-crop photo-crop--${wide ? 'wide' : 'tile'}`}>
+      <img src={src} alt={alt} loading="lazy" className={crop && 'photo-crop__part'} style={crop && cropStyle(crop)} />
+    </span>
+  )
+}
+
 /** Product photo, or a drawing of the product while there is no photo */
 export default function ProductPicture({ product }: { product: Pictured }) {
+  // The part cut for a wide card would be a thin line here
+  if (product.imageUrl && product.previewCrop && !product.previewWide) {
+    return (
+      <div className="product-picture product-picture--cropped mat">
+        <CroppedPhoto src={product.imageUrl} alt={product.name} crop={product.previewCrop} />
+      </div>
+    )
+  }
   if (product.imageUrl) {
     return (
       <div className="product-picture product-picture--photo mat">

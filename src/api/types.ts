@@ -5,6 +5,14 @@ export interface ProductAttribute {
   value: string
 }
 
+/** A part of a photo. All numbers are shares of the photo, from 0 to 1 */
+export interface PreviewCrop {
+  x: number
+  y: number
+  width: number
+  height: number
+}
+
 /** How many products of one kind there are */
 export interface ProductFacet {
   categoryId: number
@@ -30,6 +38,10 @@ export interface ProductResponse {
   tags: string[]
   attributes: ProductAttribute[]
   imageUrl?: string
+  /** A card for the whole row of the catalog instead of a usual tile */
+  previewWide?: boolean
+  /** The part of the main photo to show in lists. Without it the whole photo */
+  previewCrop?: PreviewCrop
   /** All photos, the main one first. Lists do not have them */
   images?: string[]
   /** Whether names can be printed on it */

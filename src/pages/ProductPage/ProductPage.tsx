@@ -12,7 +12,7 @@ import CuttingMat from '../../components/ui/CuttingMat'
 import Gallery from '../../components/ui/Gallery'
 import MeasuringTape from '../../components/ui/MeasuringTape'
 import NamesDrawer from '../../components/ui/NamesDrawer'
-import { isDrawnRibbon, ProductBadges, ProductRibbon, ProductTiles, RibbonCard, RibbonRack } from '../../components/ui/ProductCards'
+import { isDrawnRibbon, isWideCard, ProductBadges, ProductRibbon, ProductTiles, RibbonCard, RibbonRack } from '../../components/ui/ProductCards'
 import QtyStepper from '../../components/ui/QtyStepper'
 import { countNames, splitNames, type NamesData } from '../../utils/names'
 import { useRootStore } from '../../stores/RootStore'
@@ -227,8 +227,8 @@ const ProductPage = observer(function ProductPage() {
       {related.length > 0 && (
         <section className="container product-related">
           <h2 className="page-title">Схожі товари</h2>
-          {related.every(isDrawnRibbon)
-            ? <RibbonRack>{related.map(p => <RibbonCard key={p.id} product={p} heading="h3" />)}</RibbonRack>
+          {related.every(isWideCard)
+            ? <RibbonRack ruler={related.every(isDrawnRibbon)}>{related.map(p => <RibbonCard key={p.id} product={p} heading="h3" />)}</RibbonRack>
             : <ProductTiles rows={[related]} heading="h3" />}
         </section>
       )}

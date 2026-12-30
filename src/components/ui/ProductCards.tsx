@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import type { Product } from '../../types/product'
 import { fabricHex, productInscription } from '../../constants/fabric'
 import { MatRuler } from './CuttingMat'
-import ProductPicture, { inscriptionOf } from './ProductPicture'
+import ProductPicture, { CroppedPhoto, inscriptionOf } from './ProductPicture'
 import RibbonEditorPreview from './RibbonEditorPreview'
 import './ProductCards.css'
 
@@ -41,24 +41,33 @@ export function ProductRibbon({ product, ...text }: {
 /** A ribbon without a photo is drawn to scale */
 export const isDrawnRibbon = (p: Product) => p.categoryName === 'Стрічки' && !p.imageUrl
 
-/** Shelf of wide cards: the drawn ribbons lie on one cutting mat, under one ruler */
-export function RibbonRack({ children }: { children: ReactNode }) {
+/** Wide cards are for drawn ribbons and for the photos that got this shape in the admin panel */
+export const isWideCard = (p: Product) => isDrawnRibbon(p) || (!!p.previewWide && !!p.imageUrl)
+
+/** Shelf of wide cards. Drawn ribbons lie on one cutting mat under a ruler, photos are not to scale */
+export function RibbonRack({ ruler, children }: { ruler: boolean; children: ReactNode }) {
   return (
-    <div className="ribbon-rack">
-      <div className="ribbon-rack__ruler mat"><MatRuler to={100} /></div>
+    <div className={`ribbon-rack${ruler ? ' ribbon-rack--ruler' : ''}`}>
+      {ruler && <div className="ribbon-rack__ruler mat"><MatRuler to={100} /></div>}
       <ul>{children}</ul>
     </div>
   )
 }
 
-/** Wide card for the whole row. The ribbon always takes 60% of its length */
+/** Wide card for the whole row. A drawn ribbon always takes 60% of its length */
 export function RibbonCard({ product, heading: Heading = 'h2' }: { product: Product; heading?: 'h2' | 'h3' }) {
   return (
     <li className="ribbon-card">
       <Link to={`/catalog/${product.id}`}>
-        <span className="ribbon-card__mat">
-          <span className="ribbon-card__ribbon"><ProductRibbon product={product} /></span>
-        </span>
+        {product.imageUrl ? (
+          <span className="ribbon-card__photo">
+            <CroppedPhoto src={product.imageUrl} alt="" crop={product.previewCrop} wide />
+          </span>
+        ) : (
+          <span className="ribbon-card__mat">
+            <span className="ribbon-card__ribbon"><ProductRibbon product={product} /></span>
+          </span>
+        )}
         <span className="ribbon-card__info">
           <span className="ribbon-card__text">
             <ProductBadges product={product} />
