@@ -377,7 +377,7 @@ src/
 ## Деплой
 
 - **Фронт**: Vercel, `https://vypusk.com.ua`, автодеплой при push до main. `www` і стара адреса `vypusknyk-plus-fronend.vercel.app` перенаправляють сюди (`vercel.json`)
-- **Бек**: Contabo VPS `75.119.152.4`, Docker Compose, HTTPS через Nginx, `https://api.vypusk.com.ua`. Стара адреса `75.119.152.4.sslip.io` теж працює: на неї ведуть старі посилання на картинки в базі, тому вона лишається в CSP
+- **Бек**: Contabo VPS `75.119.152.4`, Docker Compose, HTTPS через Nginx, `https://api.vypusk.com.ua`. Стара адреса API `75.119.152.4.sslip.io` вимкнена 30.12.2026 (відповідь 410), nginx лише перенаправляє з неї `/storage/` на новий домен, для старих посилань на картинки. Тому вона лишається в `img-src` CSP: у кошиках покупців можуть бути старі посилання
 - **Репо фронту**: `https://github.com/Stepll/vypusknyk-plus-fronend`
 - **Репо беку**: `https://github.com/Stepll/vypusknyk-plus-backend`
 - **Адмінка**: `https://github.com/Stepll/vypusknyk-plus-admin` (окремий Vercel проект)
