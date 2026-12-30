@@ -23,6 +23,7 @@ export function useRouteMeta(pathname: string, search: string) {
   useLayoutEffect(() => {
     const head = path === '/catalog' ? catalogHead(list) : undefined
     const dynamic = path.startsWith('/catalog/') ? { title: 'Товар' }
+      : /^\/orders\/\d+\/repeat$/.test(path) ? { title: 'Замовити ще раз' }
       : path.startsWith('/orders/') ? { title: 'Замовлення' }
       : path.startsWith('/draft/') ? { title: 'Перевірка замовлення' }
       : { title: 'Сторінку не знайдено' }

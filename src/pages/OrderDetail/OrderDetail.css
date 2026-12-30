@@ -10,6 +10,16 @@
   margin-top: 40px;
 }
 
+.order-page__items {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 44px;
+}
+
+.order-page__items .ordered-note .ant-btn {
+  margin-top: 10px;
+}
+
 .pay-req + .section {
   margin-top: 32px;
 }

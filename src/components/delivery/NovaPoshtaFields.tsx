@@ -2,6 +2,9 @@ import { useEffect, useRef, useState } from 'react'
 import { Input, Select } from 'antd'
 import { searchCities, searchWarehouses } from '../../api/nova-poshta'
 
+/** Stands for the code of a town known only by its name */
+const BY_NAME = 'by-name'
+
 export interface NovaPoshtaPoint {
   city: string
   settlementRef?: string
@@ -115,7 +118,7 @@ export default function NovaPoshtaField({ id, field, point, manual, hasError, on
         id={id}
         search={searchCities}
         minLength={2}
-        selected={point.settlementRef ? { ref: point.settlementRef, name: point.city } : undefined}
+        selected={point.city ? { ref: point.settlementRef ?? BY_NAME, name: point.city } : undefined}
         placeholder="Почніть вводити назву міста"
         hasError={hasError}
         onSelect={c => onChange({ city: c.name, settlementRef: c.ref, warehouse: '' })}

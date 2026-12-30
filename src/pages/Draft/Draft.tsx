@@ -7,6 +7,7 @@ import type { CreateOrderPayload } from '../../api/orders'
 import { getOrderStatuses } from '../../api/order-statuses'
 import { getRibbonEmblems } from '../../api/ribbon-emblems'
 import type { OrderStatusResponse, RibbonEmblemResponse } from '../../api/types'
+import OrderedItem from '../../components/order/OrderedItem'
 import OrderTotal from '../../components/order/OrderTotal'
 import Facts from '../../components/ui/Facts'
 import PaymentRequisites from '../../components/ui/PaymentRequisites'
@@ -19,7 +20,6 @@ import { isFinalStatus } from '../../utils/orderStatus'
 import { formatPhone } from '../../utils/phone'
 import { paymentNote, productionDays } from '../../utils/shopTerms'
 import DraftEdit from './DraftEdit'
-import DraftItem from './DraftItem'
 import '../../components/form/Field.css'
 import './Draft.css'
 
@@ -129,7 +129,7 @@ const Draft = observer(function Draft() {
         <div className="draft-parts">
           {!isDraft && !isFinalStatus(statuses, order.status) && <PaymentRequisites order={order} />}
 
-          {content.items.map((item, i) => <DraftItem key={i} item={item} />)}
+          {content.items.map((item, i) => <OrderedItem key={i} item={item} />)}
 
           <Section title="Отримувач і доставка">
             <Facts rows={[

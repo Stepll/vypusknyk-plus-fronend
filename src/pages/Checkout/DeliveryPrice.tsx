@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { getDeliveryPrice, type NovaPoshtaPrice } from '../../api/nova-poshta'
-import type { NovaPoshtaPoint } from './NovaPoshtaFields'
+import type { NovaPoshtaPoint } from '../../components/delivery/NovaPoshtaFields'
 
 interface Props {
   point: NovaPoshtaPoint

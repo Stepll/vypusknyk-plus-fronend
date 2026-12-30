@@ -4,6 +4,8 @@ import { observer } from 'mobx-react-lite'
 import Field from '../../components/form/Field'
 import { useRootStore } from '../../stores/RootStore'
 import { formatPhone, phoneDigits } from '../../utils/phone'
+import DeliveryForm from './DeliveryForm'
+import PasswordForm from './PasswordForm'
 import './Profile.css'
 
 const Profile = observer(function Profile() {
@@ -11,9 +13,6 @@ const Profile = observer(function Profile() {
   const [fullName, setFullName] = useState(auth.user?.fullName ?? '')
   const [phone, setPhone] = useState(auth.user?.phone ? formatPhone(auth.user.phone) : '')
   const [errors, setErrors] = useState<{ fullName?: string; phone?: string }>({})
-  const [password, setPassword] = useState('')
-  const [repeat, setRepeat] = useState('')
-  const [passwordErrors, setPasswordErrors] = useState<{ password?: string; repeat?: string }>({})
 
   async function saveProfile(event: FormEvent) {
     event.preventDefault()
@@ -30,23 +29,6 @@ const Profile = observer(function Profile() {
       toast.show('Профіль оновлено')
     } catch (err) {
       toast.show(err instanceof Error ? err.message : 'Не вдалося зберегти профіль')
-    }
-  }
-
-  async function changePassword(event: FormEvent) {
-    event.preventDefault()
-    const e: typeof passwordErrors = {}
-    if (password.length < 8) e.password = 'Пароль має бути від 8 символів'
-    if (repeat !== password) e.repeat = 'Паролі не збігаються'
-    setPasswordErrors(e)
-    if (Object.keys(e).length > 0) return
-    try {
-      await auth.updatePassword(password)
-      setPassword('')
-      setRepeat('')
-      toast.show('Пароль змінено')
-    } catch (err) {
-      toast.show(err instanceof Error ? err.message : 'Не вдалося змінити пароль')
     }
   }
 
@@ -80,30 +62,8 @@ const Profile = observer(function Profile() {
         <Button type="primary" htmlType="submit" className="main-btn" loading={auth.loading}>Зберегти зміни</Button>
       </form>
 
-      <form onSubmit={changePassword} noValidate>
-        <h2>Зміна пароля</h2>
-        <Field htmlFor="profile-password" label="Новий пароль" error={passwordErrors.password} note="Від 8 символів">
-          <Input.Password
-            id="profile-password"
-            autoComplete="new-password"
-            value={password}
-            onChange={e => { setPassword(e.target.value); setPasswordErrors({}) }}
-            size="large"
-            status={passwordErrors.password ? 'error' : undefined}
-          />
-        </Field>
-        <Field htmlFor="profile-repeat" label="Повторіть пароль" error={passwordErrors.repeat}>
-          <Input.Password
-            id="profile-repeat"
-            autoComplete="new-password"
-            value={repeat}
-            onChange={e => { setRepeat(e.target.value); setPasswordErrors({}) }}
-            size="large"
-            status={passwordErrors.repeat ? 'error' : undefined}
-          />
-        </Field>
-        <Button htmlType="submit" className="main-btn" loading={auth.loading}>Змінити пароль</Button>
-      </form>
+      <PasswordForm />
+      <DeliveryForm />
     </div>
   )
 })

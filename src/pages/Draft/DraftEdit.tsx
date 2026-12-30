@@ -14,7 +14,7 @@ import { itemNamesCount, quantityFor, readyTexts, tidyItem } from '../../utils/d
 import { deliveryAddress } from '../../utils/delivery'
 import { splitNames } from '../../utils/names'
 import { formatPhone, phoneDigits } from '../../utils/phone'
-import NovaPoshtaField, { type NovaPoshtaPoint } from '../Checkout/NovaPoshtaFields'
+import NovaPoshtaField, { type NovaPoshtaPoint } from '../../components/delivery/NovaPoshtaFields'
 
 interface Props {
   content: CreateOrderPayload

@@ -1,0 +1,39 @@
+.account-overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 52px;
+  margin-top: 36px;
+}
+
+.account-overview__title {
+  margin-bottom: 8px;
+  font-size: 27px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.account-overview .order-cards {
+  margin-top: 20px;
+}
+
+.account-overview__empty {
+  display: grid;
+  gap: 18px;
+  font-size: 17px;
+}
+
+.account-overview__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.account-overview__more {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px 32px;
+  padding-top: 18px;
+  border-top: 1.5px solid var(--line);
+  list-style: none;
+}

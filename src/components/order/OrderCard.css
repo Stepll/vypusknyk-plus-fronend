@@ -49,6 +49,8 @@
   font-weight: 700;
 }
 
-.order-card .main-link {
-  justify-self: start;
+.order-card__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
 }

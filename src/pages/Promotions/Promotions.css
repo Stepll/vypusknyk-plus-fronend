@@ -12,98 +12,6 @@
   margin-top: 18px;
 }
 
-.coupons {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 32px 20px;
-  margin-top: 24px;
-  list-style: none;
-}
-
-.coupon h3 {
-  margin: 14px 0 4px;
-  font-size: 20px;
-  font-weight: 700;
-  line-height: 1.3;
-}
-
-.coupon p {
-  line-height: 1.5;
-}
-
-/* A piece of the tape: the metal tip on the left, the marks on top */
-.coupon .coupon__discount {
-  padding: 34px 16px 14px 20px;
-  border-left: 10px solid #aeb5b0;
-  background:
-    repeating-linear-gradient(90deg, var(--tape-ink) 0 1.5px, transparent 1.5px 60px) 10px 0 / 100% 22px no-repeat,
-    repeating-linear-gradient(90deg, var(--tape-ink) 0 1.5px, transparent 1.5px 12px) 10px 0 / 100% 11px no-repeat,
-    var(--tape);
-  color: var(--tape-ink);
-  font-size: 42px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  line-height: 1.1;
-}
-
-.coupon .coupon__terms {
-  margin-top: 6px;
-  color: var(--muted);
-}
-
-.coupon__terms::first-letter {
-  text-transform: uppercase;
-}
-
-.coupon__done {
-  color: var(--mat);
-  font-weight: 700;
-}
-
-.coupon__progress {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-top: 8px;
-}
-
-.coupon__progress progress {
-  flex: 1;
-  height: 10px;
-  appearance: none;
-  border: none;
-  background: var(--line);
-}
-
-.coupon__progress progress::-webkit-progress-bar {
-  background: var(--line);
-}
-
-.coupon__progress progress::-webkit-progress-value {
-  background: var(--mat);
-}
-
-.coupon__progress progress::-moz-progress-bar {
-  background: var(--mat);
-}
-
-.promo-code {
-  display: grid;
-  grid-template-columns: minmax(0, 320px) auto;
-  gap: 6px 10px;
-  justify-content: start;
-  margin: 20px 0 14px;
-}
-
-.promo-code label {
-  grid-column: 1 / -1;
-  font-weight: 700;
-}
-
-.promo-code input {
-  letter-spacing: 0.06em;
-}
-
 @media (max-width: 760px) {
   .promo-section {
     margin-top: 40px;
@@ -111,10 +19,5 @@
 
   .promo-section > p {
     font-size: 16px;
-  }
-
-  .coupons {
-    gap: 26px;
-    margin-top: 16px;
   }
 }

@@ -1,4 +1,6 @@
 import type { RibbonColor } from '../types/product'
+import type { OrderItemPayload } from './orders'
+
 /** One characteristic, for example «Ширина»: «10 см» */
 export interface ProductAttribute {
   name: string
@@ -131,6 +133,8 @@ export interface OrderResponse {
   paidAmount: number
   freeDelivery: boolean
   comment?: string
+  /** The items as they will be made, with all names. Only in the answer about one order of an account */
+  contents?: OrderItemPayload[]
 }
 
 export interface DeliveryCheckoutField {

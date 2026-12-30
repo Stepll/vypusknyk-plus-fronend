@@ -40,7 +40,12 @@ export default function OrderCard({ order, statuses, to, children }: OrderCardPr
         )}
       </p>
       {children}
-      {to && <Link to={to} className="main-link">Відкрити замовлення</Link>}
+      {to && (
+        <p className="order-card__links">
+          <Link to={to} className="main-link">Відкрити замовлення</Link>
+          <Link to={`${to}/repeat`} className="main-link">Замовити ще раз</Link>
+        </p>
+      )}
     </li>
   )
 }

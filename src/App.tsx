@@ -15,6 +15,7 @@ import About from './pages/About/About'
 import Contacts from './pages/Contacts/Contacts'
 import ProductPage from './pages/ProductPage/ProductPage'
 import Cart from './pages/Cart/Cart'
+import RepeatOrder from './pages/RepeatOrder/RepeatOrder'
 import CartLink from './pages/CartLink/CartLink'
 import CartToast from './components/ui/CartToast'
 import ChatWidget from './components/chat/ChatWidget'
@@ -99,6 +100,7 @@ function AppInner() {
           <Route path="/auth" element={<Auth />} />
           <Route path="/account" element={<Account />} />
           <Route path="/orders/:id" element={<OrderDetail />} />
+          <Route path="/orders/:id/repeat" element={<RepeatOrder />} />
           <Route path="/orders/guest" element={<GuestOrders />} />
           <Route path="/draft/:token" element={<Draft />} />
           <Route path="/verify-email" element={<VerifyEmail />} />

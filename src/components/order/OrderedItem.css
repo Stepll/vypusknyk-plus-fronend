@@ -1,0 +1,54 @@
+.ordered-class {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+.ordered-class__title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.ordered-class__title span {
+  color: var(--muted);
+  font-size: 16px;
+  font-weight: 400;
+}
+
+/* Large and one under another: this list is read name by name */
+.ordered-names {
+  columns: 2;
+  column-gap: 40px;
+  padding-left: 2em;
+  list-style: decimal;
+  font-size: 20px;
+  line-height: 1.75;
+}
+
+.ordered-names li {
+  padding-left: 6px;
+  break-inside: avoid;
+  overflow-wrap: anywhere;
+}
+
+.ordered-names li::marker {
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.ordered-note {
+  padding: 12px 18px;
+  background: var(--tape);
+  color: var(--tape-ink);
+  line-height: 1.5;
+}
+
+@media (max-width: 540px) {
+  .ordered-names {
+    columns: 1;
+  }
+}

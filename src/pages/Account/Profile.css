@@ -6,7 +6,8 @@
   margin-top: 36px;
 }
 
-.profile form {
+.profile form,
+.profile section {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 22px;
@@ -19,8 +20,21 @@
   line-height: 1.1;
 }
 
-.profile .main-btn {
+.profile .main-btn,
+.profile .main-link {
   justify-self: start;
+}
+
+.profile button.main-link {
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+
+.profile__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
 }
 
 @media (max-width: 760px) {

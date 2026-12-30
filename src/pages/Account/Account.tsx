@@ -6,15 +6,19 @@ import { api } from '../../api/client'
 import Breadcrumbs from '../../components/ui/Breadcrumbs'
 import Tabs from '../../components/ui/Tabs'
 import { useRootStore } from '../../stores/RootStore'
+import Discounts from './Discounts'
 import MyOrders from './MyOrders'
+import Overview from './Overview'
 import Profile from './Profile'
 import SavedDesigns from './SavedDesigns'
 import './Account.css'
 
 const TABS = [
-  { key: 'profile', label: 'Профіль' },
+  { key: 'overview', label: 'Огляд' },
   { key: 'orders', label: 'Замовлення' },
   { key: 'designs', label: 'Дизайни' },
+  { key: 'discounts', label: 'Знижки' },
+  { key: 'profile', label: 'Профіль' },
 ] as const
 
 type Tab = typeof TABS[number]['key']
@@ -25,7 +29,7 @@ const Account = observer(function Account() {
   const [searchParams, setSearchParams] = useSearchParams()
   const [sending, setSending] = useState(false)
 
-  const tab: Tab = TABS.find(t => t.key === searchParams.get('tab'))?.key ?? 'profile'
+  const tab: Tab = TABS.find(t => t.key === searchParams.get('tab'))?.key ?? 'overview'
 
   if (!auth.user) return <Navigate to="/auth" replace />
   const { fullName, name, email, isEmailVerified } = auth.user
@@ -70,13 +74,15 @@ const Account = observer(function Account() {
           label="Розділ кабінету"
           tabs={[...TABS]}
           current={tab}
-          onChange={key => setSearchParams(key === 'profile' ? {} : { tab: key }, { replace: true })}
+          onChange={key => setSearchParams(key === 'overview' ? {} : { tab: key }, { replace: true })}
         />
       </div>
 
-      {tab === 'profile' && <Profile />}
+      {tab === 'overview' && <Overview />}
       {tab === 'orders' && <MyOrders />}
       {tab === 'designs' && <SavedDesigns />}
+      {tab === 'discounts' && <Discounts />}
+      {tab === 'profile' && <Profile />}
     </div>
   )
 })

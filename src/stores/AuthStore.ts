@@ -31,6 +31,7 @@ interface AuthResponseDto {
   isEmailVerified: boolean
   fullName: string
   phone: string | null
+  hasPassword?: boolean
   token: string
   refreshToken: string
 }
@@ -42,6 +43,8 @@ export interface AuthUser {
   name: string
   fullName: string
   phone: string
+  /** False for an account made with Google. Unknown for a session started before the shop asked for it */
+  hasPassword?: boolean
 }
 
 export interface SavedDesign {
@@ -127,6 +130,7 @@ class AuthStore {
       name: dto.fullName || dto.email.split('@')[0],
       fullName: dto.fullName,
       phone: dto.phone ?? '',
+      hasPassword: dto.hasPassword,
     }
   }
 
@@ -277,13 +281,17 @@ class AuthStore {
     }
   }
 
-  async updatePassword(newPassword: string, currentPassword: string = ''): Promise<void> {
+  async updatePassword(currentPassword: string, newPassword: string): Promise<void> {
     this.loading = true
     try {
-      await api.put('/api/v1/auth/password', { currentPassword, newPassword })
+      // The other sessions are over, this one goes on with new tokens
+      const dto = await api.put<AuthResponseDto>('/api/v1/auth/password', { currentPassword, newPassword })
+      const user = this.toAuthUser(dto)
       runInAction(() => {
+        this.user = user
         this.loading = false
       })
+      this.saveSession(user, dto)
     } catch (e) {
       runInAction(() => {
         this.loading = false
