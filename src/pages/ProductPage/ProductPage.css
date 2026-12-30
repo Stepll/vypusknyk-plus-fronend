@@ -29,7 +29,19 @@
   grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
   gap: 12px 52px;
   align-items: start;
+  /* The last row takes the height of the text on the right, so the description stays right under the photo */
+  grid-template-rows: auto auto 1fr;
   padding-top: 16px;
+}
+
+.product-top__text {
+  grid-column: 2;
+  grid-row: 2 / span 2;
+}
+
+.product-top .product-description {
+  padding-top: 16px;
+  border-top: none;
 }
 
 .product-top .breadcrumbs {
@@ -98,12 +110,12 @@
   margin-top: 56px;
 }
 
-.product-info section {
+.product-section {
   padding-top: 20px;
   border-top: 1.5px solid var(--line);
 }
 
-.product-info h2 {
+.product-section h2 {
   margin-bottom: 12px;
   font-size: 23px;
   font-weight: 800;
@@ -111,20 +123,20 @@
   line-height: 1.15;
 }
 
-.product-info p {
+.product-section p {
   margin-bottom: 12px;
   font-size: 17px;
   line-height: 1.55;
 }
 
-.product-info a {
+.product-section a {
   color: var(--mat);
   font-weight: 700;
   text-decoration: underline;
   text-underline-offset: 4px;
 }
 
-.product-info .product-info__note {
+.product-section .product-section__note {
   color: var(--muted);
   font-size: 15px;
 }
@@ -145,6 +157,21 @@
   color: var(--muted);
 }
 
+/* The description is under the photo, its place goes to the characteristics */
+.product-info--wide .product-specs {
+  grid-column: span 2;
+}
+
+.product-info--wide .product-specs .product-rows {
+  columns: 2;
+  column-gap: 48px;
+}
+
+.product-info--wide .product-rows div {
+  border-top: 1px solid var(--line);
+  break-inside: avoid;
+}
+
 /* ── Other products ──────────────────────────────────────────────────────── */
 
 .product-related {
@@ -162,7 +189,11 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .product-info section:first-child {
+  .product-info > :first-child {
+    grid-column: 1 / -1;
+  }
+
+  .product-info--wide > section {
     grid-column: 1 / -1;
   }
 
@@ -182,8 +213,23 @@
 
   .product-top {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
     gap: 18px;
     padding: 0;
+  }
+
+  .product-top__text {
+    grid-area: auto;
+  }
+
+  .product-top .product-description {
+    margin: 16px var(--page-pad) 0;
+    padding-top: 20px;
+    border-top: 1.5px solid var(--line);
+  }
+
+  .product-info--wide .product-specs .product-rows {
+    columns: 1;
   }
 
   .product-top .breadcrumbs {
@@ -230,7 +276,7 @@
     margin-top: 34px;
   }
 
-  .product-info p {
+  .product-section p {
     font-size: 16px;
   }
 

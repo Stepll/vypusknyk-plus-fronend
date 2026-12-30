@@ -154,6 +154,14 @@ const ProductPage = observer(function ProductPage() {
       <ProductBadges product={product} />
     </>
   )
+  const description = (
+    <section className="product-section product-description">
+      <h2>Опис</h2>
+      <p>{product.description}</p>
+      {constructor && <p><Link to={constructor}>Створити свій дизайн у конструкторі</Link></p>}
+      {!product.imageUrl && <p className="product-section__note">На сторінці малюнок, справжній виріб може трохи відрізнятися.</p>}
+    </section>
+  )
   const picker = product.variants && <VariantPicker id={product.id} variants={product.variants} />
 
   const buy = out ? (
@@ -222,21 +230,17 @@ const ProductPage = observer(function ProductPage() {
             {picker}
             {buy}
           </div>
+          {description}
         </div>
       )}
 
-      <div className="container product-info">
-        <section>
-          <h2>Опис</h2>
-          <p>{product.description}</p>
-          {constructor && <p><Link to={constructor}>Створити свій дизайн у конструкторі</Link></p>}
-          {!product.imageUrl && <p className="product-info__note">На сторінці малюнок, справжній виріб може трохи відрізнятися.</p>}
-        </section>
-        <section>
+      <div className={`container product-info${onMat ? '' : ' product-info--wide'}`}>
+        {onMat && description}
+        <section className="product-section product-specs">
           <h2>Характеристики</h2>
           <Rows rows={specs} />
         </section>
-        <section>
+        <section className="product-section">
           <h2>Доставка й оплата</h2>
           <Rows rows={deliveryRows(out ? undefined : production, product.availability === 'in_stock' && !takesNames, freeDeliveryFrom(settings))} />
         </section>
