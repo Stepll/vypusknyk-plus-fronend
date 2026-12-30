@@ -147,9 +147,9 @@ const ProductPage = observer(function ProductPage() {
   // A ribbon without a photo is drawn to scale across the whole page
   const onMat = isDrawnRibbon(product)
 
+  const breadcrumbs = <Breadcrumbs path={[{ label: 'Головна', to: '/' }, { label: 'Каталог', to: '/catalog' }]} current={product.name} />
   const heading = (
     <>
-      <Breadcrumbs path={[{ label: 'Головна', to: '/' }, { label: 'Каталог', to: '/catalog' }]} current={product.name} />
       <h1 className="page-title">{product.name}</h1>
       <ProductBadges product={product} />
     </>
@@ -198,7 +198,7 @@ const ProductPage = observer(function ProductPage() {
       {onMat ? (
         <>
           <div className="product-head">
-            <div className="container">{heading}</div>
+            <div className="container">{breadcrumbs}{heading}</div>
           </div>
           <CuttingMat showHeight>
             <ProductRibbon
@@ -213,6 +213,7 @@ const ProductPage = observer(function ProductPage() {
         </>
       ) : (
         <div className="container product-top">
+          {breadcrumbs}
           {images.length > 0
             ? <Gallery key={product.id} name={product.name} images={images} />
             : <div className="product-top__picture"><ProductPicture product={product} /></div>}

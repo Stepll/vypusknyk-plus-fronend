@@ -27,9 +27,14 @@
 .product-top {
   display: grid;
   grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-  gap: 52px;
+  gap: 12px 52px;
   align-items: start;
-  padding-top: 32px;
+  padding-top: 16px;
+}
+
+.product-top .breadcrumbs {
+  grid-column: 1 / -1;
+  margin-bottom: 0;
 }
 
 .product-top__picture {
@@ -179,6 +184,11 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 18px;
     padding: 0;
+  }
+
+  .product-top .breadcrumbs {
+    margin: 8px 0 -10px;
+    padding: 0 var(--page-pad);
   }
 
   .product-top__text {
