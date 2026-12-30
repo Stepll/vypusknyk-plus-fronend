@@ -96,7 +96,7 @@ export function RibbonCard({ product, heading: Heading = 'h2' }: { product: Prod
             <CardVariants product={product} />
           </span>
           <span className="ribbon-card__buy">
-            <span className="product-price">від {product.price} грн</span>
+            <span className="product-price">від {product.variantPriceFrom ?? product.price} грн</span>
             <span className="product-choose">{product.availability === 'out_of_stock' ? 'Дивитися' : 'Обрати'}</span>
           </span>
         </span>
@@ -121,7 +121,7 @@ export function ProductTiles({ rows, heading: Heading = 'h2' }: { rows: Product[
               <span className="product-tile__desc">{product.description}</span>
               <CardVariants product={product} />
               <span className="product-tile__buy">
-                <span className="product-price">від {product.price} грн</span>
+                <span className="product-price">від {product.variantPriceFrom ?? product.price} грн</span>
                 <span className="product-choose">{product.availability === 'out_of_stock' ? 'Дивитися' : 'Обрати'}</span>
               </span>
             </span>

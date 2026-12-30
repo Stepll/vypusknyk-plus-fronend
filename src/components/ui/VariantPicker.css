@@ -62,6 +62,20 @@
   overflow: hidden;
 }
 
+/* A round badge: the whole of it, with the bow below cut off rather than the badge itself */
+.variants .variants__photos--square {
+  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+}
+
+.variants__photos--square .variants__choice {
+  height: auto;
+  aspect-ratio: 1;
+}
+
+.variants__photos--square img {
+  object-position: 50% 30%;
+}
+
 .variants__photos .variants__choice[aria-current] {
   outline: 3px solid var(--mat);
 }

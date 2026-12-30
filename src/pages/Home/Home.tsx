@@ -188,7 +188,7 @@ export default function Home() {
                   <strong>{p.name}</strong>
                   <span>{p.description}</span>
                 </span>
-                <span className="product-price">від {p.price} грн</span>
+                <span className="product-price">від {p.variantPriceFrom ?? p.price} грн</span>
                 <span className="product-choose">Обрати</span>
               </Link>
             </li>

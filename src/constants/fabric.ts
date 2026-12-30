@@ -32,6 +32,23 @@ export const fabricSample = (slug: string, hex?: string, secondaryHex?: string |
     ? `linear-gradient(${fabricHex(slug, hex)} 50%, ${slug === 'blue-yellow' ? FLAG_YELLOW : secondaryHex} 50%)`
     : fabricHex(slug, hex)
 
+/** Shades that a buyer chooses but the filter does not know: how their name begins and the tone, if there is one to show */
+const SHADES: [name: string, tone: string | null][] = [
+  ['Жовт', FLAG_YELLOW],
+  ['Помаранч', '#d4793a'],
+  ['Темно-син', '#22304f'],
+  ['Салатов', '#a9c455'],
+  ['Смарагд', '#1f6b4d'],
+  ['Прозор', null],
+  ['На вибір', null],
+]
+
+/** The sample next to the name of a colour. «Orange, golden» is in the filter as gold, but its sample is orange */
+export function shadeSample(name: string, slug?: string): string | null {
+  const shade = SHADES.find(([start]) => name.startsWith(start))
+  return shade ? shade[1] : slug ? fabricSample(slug) : null
+}
+
 const LIGHT: ProductColor[] = ['white', 'ivory', 'gold', 'silver', 'beige', 'pink', 'light-blue']
 
 /** Inscription of the ready ribbons from the catalogue */

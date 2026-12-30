@@ -66,7 +66,10 @@ export interface ProductResponse {
   variants?: ProductVariant[]
   /** In lists one product stands for all its variants: how many there are, with this one */
   variantCount?: number
+  /** Empty when a buyer chooses not the colour but a picture */
   variantColors?: RibbonColor[]
+  /** The lowest price among them */
+  variantPriceFrom?: number
   /** Whether names can be printed on it */
   takesNames: boolean
 }
