@@ -41,7 +41,7 @@ const COLOR_LABELS: Record<RibbonColor, string> = {
 }
 
 const SORT_OPTIONS: { value: SortOption; label: string }[] = [
-  { value: 'popular',    label: 'Популярні спочатку' },
+  { value: 'popular',    label: 'Рекомендовані' },
   { value: 'price-asc',  label: 'Ціна: від низької' },
   { value: 'price-desc', label: 'Ціна: від високої' },
   { value: 'name-asc',   label: 'За назвою А-Я' },
