@@ -43,6 +43,12 @@ function Rows({ rows }: { rows: { label: string; value: string }[] }) {
   )
 }
 
+/** Where a buyer can make their own product of this category */
+const CONSTRUCTORS: Record<string, string | undefined> = {
+  'Стрічки': '/constructor/ribbon',
+  'Значки': '/constructor/badge',
+}
+
 const EMPTY_NAMES_DATA: NamesData = {
   school: '',
   groups: [{ className: '', names: '' }],
@@ -95,7 +101,7 @@ const ProductPage = observer(function ProductPage() {
 
   if (loading || !product) return null
 
-  const isRibbon = product.categoryName === 'Стрічки'
+  const constructor = CONSTRUCTORS[product.categoryName]
   // Ribbons without an inscription are sold as they are
   const { takesNames } = product
   // Every name needs a ribbon
@@ -205,7 +211,7 @@ const ProductPage = observer(function ProductPage() {
         <section>
           <h2>Опис</h2>
           <p>{product.description}</p>
-          {isRibbon && <p><Link to="/constructor/ribbon">Створити свій дизайн у конструкторі</Link></p>}
+          {constructor && <p><Link to={constructor}>Створити свій дизайн у конструкторі</Link></p>}
           {!product.imageUrl && <p className="product-info__note">На сторінці малюнок, справжній виріб може трохи відрізнятися.</p>}
         </section>
         <section>
