@@ -6,6 +6,7 @@ import { useRootStore } from '../../stores/RootStore'
 import { formatPhone, phoneDigits } from '../../utils/phone'
 import DeliveryForm from './DeliveryForm'
 import PasswordForm from './PasswordForm'
+import TelegramForm from './TelegramForm'
 import './Profile.css'
 
 const Profile = observer(function Profile() {
@@ -64,6 +65,7 @@ const Profile = observer(function Profile() {
 
       <PasswordForm />
       <DeliveryForm />
+      <TelegramForm />
     </div>
   )
 })
