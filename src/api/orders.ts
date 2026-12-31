@@ -37,6 +37,8 @@ export interface CreateOrderPayload {
   expectedTotal?: number
   /** What brought the buyer to the shop, for statistics */
   channel?: string
+  /** The click on a Google ad within 30 days */
+  adClick?: string
 }
 
 export function createOrder(payload: CreateOrderPayload): Promise<OrderResponse> {
