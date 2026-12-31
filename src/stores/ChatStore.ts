@@ -89,6 +89,12 @@ class ChatStore {
     await this.connection.invoke('SendMessage', this.conversationId, text)
   }
 
+  /** With the text of the message, if there is any. The message itself comes back through the hub too */
+  async sendFile(file: File, text: string) {
+    const message = await api.sendMyFile(file, text)
+    this.addMessages([message])
+  }
+
   open() {
     this.isOpen = true
     void this.markRead()
