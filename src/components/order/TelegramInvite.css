@@ -1,0 +1,19 @@
+.tg-invite {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 24px;
+  padding: 18px 24px;
+  background: var(--soft);
+  line-height: 1.5;
+}
+
+.tg-invite p {
+  flex: 1 1 280px;
+}
+
+/* Pages move their own buttons away from the text above */
+.tg-invite .main-btn.ant-btn {
+  margin: 0;
+}

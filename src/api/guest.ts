@@ -22,6 +22,11 @@ export function getGuestOrders(): Promise<{ items: OrderResponse[] }> {
   return api.get<{ items: OrderResponse[] }>(`/api/v1/orders/guest/${token}`)
 }
 
+/** One order made without an account, to be followed in Telegram. No url when the bot is off or the order is already followed */
+export function inviteToTelegram(guestToken: string, orderId: number): Promise<{ isConnected: boolean; url?: string }> {
+  return api.post(`/api/v1/orders/guest/${encodeURIComponent(guestToken)}/${orderId}/telegram`, {})
+}
+
 export function claimGuestOrders(guestToken: string): Promise<void> {
   return api.post<void>('/api/v1/orders/claim', { guestToken })
 }

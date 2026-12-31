@@ -9,6 +9,7 @@ import { getRibbonEmblems } from '../../api/ribbon-emblems'
 import type { OrderStatusResponse, RibbonEmblemResponse } from '../../api/types'
 import OrderedItem from '../../components/order/OrderedItem'
 import OrderTotal from '../../components/order/OrderTotal'
+import TelegramInvite from '../../components/order/TelegramInvite'
 import Facts from '../../components/ui/Facts'
 import PaymentRequisites from '../../components/ui/PaymentRequisites'
 import Section from '../../components/ui/Section'
@@ -128,6 +129,7 @@ const Draft = observer(function Draft() {
       ) : (
         <div className="draft-parts">
           {!isDraft && !isFinalStatus(statuses, order.status) && <PaymentRequisites order={order} />}
+          {!isDraft && !isFinalStatus(statuses, order.status) && <TelegramInvite orderId={order.id} token={token} />}
 
           {content.items.map((item, i) => <OrderedItem key={i} item={item} />)}
 

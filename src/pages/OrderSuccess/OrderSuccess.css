@@ -1,6 +1,8 @@
 /* The mat at the top is the same as on the page of a missing address, see NotFound.css */
 
 .order-success__payment {
+  display: grid;
+  gap: 14px;
   max-width: 620px;
   margin-top: 26px;
 }
