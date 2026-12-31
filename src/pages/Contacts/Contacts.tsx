@@ -1,7 +1,9 @@
 import { useState, useEffect } from 'react'
 import { Button, Input, Select } from 'antd'
+import { observer } from 'mobx-react-lite'
 import { getPageContent, pageContentPath } from '../../api/page-content'
 import { initialData } from '../../ssr/initialData'
+import { useRootStore } from '../../stores/RootStore'
 import './Contacts.css'
 
 // ─── CMS Types ────────────────────────────────────────────────────────────────
@@ -34,7 +36,8 @@ const TOPICS = ['Замовлення', 'Власний дизайн', 'Опто
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
-export default function Contacts() {
+export default observer(function Contacts() {
+  const { settings } = useRootStore()
   const [cms, setCms] = useState(() => initialData<ContactsContent>(pageContentPath('contacts')) ?? DEFAULT_CONTENT)
   const [topic, setTopic] = useState(TOPICS[0])
   const [text, setText] = useState('')
@@ -45,6 +48,7 @@ export default function Contacts() {
 
   const { hero, contactInfo, wholesale } = cms
 
+  const bot = settings.get('telegram_bot')
   const phoneNumber = contactInfo.phoneHref.replace('tel:', '')
 
   /** The shop has no address on the server for messages, so the letter goes from the mail of the buyer */
@@ -70,6 +74,12 @@ export default function Contacts() {
                 <a href={`https://t.me/${phoneNumber}`} target="_blank" rel="noopener noreferrer">Telegram</a>
               </p>
             </li>
+            {bot && (
+              <li>
+                <a href={`https://t.me/${bot}`} target="_blank" rel="noopener noreferrer">@{bot}</a>
+                <p>Бот у Telegram: каталог, замовлення й чат з менеджером</p>
+              </li>
+            )}
             <li>
               <a href={`mailto:${contactInfo.email}`}>{contactInfo.email}</a>
               <p>Відповідаємо протягом дня</p>
@@ -124,4 +134,4 @@ export default function Contacts() {
 
     </div>
   )
-}
+})

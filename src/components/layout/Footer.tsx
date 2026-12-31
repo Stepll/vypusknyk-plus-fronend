@@ -22,6 +22,7 @@ export default observer(function Footer() {
   const hours = settings.get('working_hours', 'Пн–Пт, 9:00–18:00')
   const viber = settings.get('social_viber', '+380676714510')
   const telegram = settings.get('social_telegram', '+380676714510')
+  const bot = settings.get('telegram_bot')
   const instagram = settings.get('social_instagram', 'https://www.instagram.com/vypusk_org/')
 
   return (
@@ -59,6 +60,7 @@ export default observer(function Footer() {
             <a href={`mailto:${email}`}>{email}</a>
             <a href={toViberHref(viber)}>Viber</a>
             <a href={toTelegramHref(telegram)} target="_blank" rel="noreferrer">Telegram</a>
+            {bot && <a href={`https://t.me/${bot}`} target="_blank" rel="noreferrer">Бот у Telegram</a>}
             <a href={instagram} target="_blank" rel="noreferrer">Instagram</a>
           </div>
         </div>

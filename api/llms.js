@@ -92,7 +92,7 @@ ${catalogue}## Замовлення через MCP-сервер
 - [Конструктор грамот](${siteUrl}/constructor/certificate)
 - [Доставка та оплата](${siteUrl}/delivery)
 - [Питання та відповіді](${siteUrl}/faq): ціни, терміни виготовлення
-- [Контакти](${siteUrl}/contacts)
+- [Контакти](${siteUrl}/contacts)${settings.telegram_bot ? `\n- [Бот у Telegram](https://t.me/${settings.telegram_bot}): каталог, замовлення й чат з менеджером` : ''}
 `
 }
 
