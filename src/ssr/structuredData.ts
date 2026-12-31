@@ -15,6 +15,7 @@ export function shopSchema(siteUrl: string, settings: SettingsStore): Schema[] {
       ...shop,
       name: SITE_NAME,
       url: `${siteUrl}/`,
+      logo: `${siteUrl}/logo.png`,
       image: `${siteUrl}/og-image.png`,
       telephone: settings.get('contact_phone') || undefined,
       email: settings.get('contact_email') || undefined,

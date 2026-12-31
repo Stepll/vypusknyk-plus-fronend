@@ -1,5 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" fill="#2f5649"/>
-  <path d="M7 18H64V32H16Z" fill="#2f5a96"/>
-  <path d="M16 32H64V46H7Z" fill="#e5c44f"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- In a 16 px tab the outline of the letter turns to a blur, so the letter is solid there -->
+  <style>@media (max-width: 24px) { .inside { display: none } }</style>
+  <circle cx="512" cy="512" r="512" fill="#0050cb"/>
+  <path d="M131 269H334L512 580 690 269H893L512 936Z" fill="#fff"/>
+  <path class="inside" d="M213 317 512 840 811 317H718L512 675 306 317Z" fill="#0050cb"/>
+  <path d="M512 140c20 94 34 108 128 128-94 20-108 34-128 128-20-94-34-108-128-128 94-20 108-34 128-128Z" fill="#f9a819"/>
 </svg>
