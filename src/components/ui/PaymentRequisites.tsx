@@ -22,7 +22,7 @@ const PaymentRequisites = observer(function PaymentRequisites({ order }: Props) 
     ['IBAN', iban],
     ['ЄДРПОУ / ІПН', settings.get('payment_tax_id')],
     ['Банк', settings.get('payment_bank')],
-    ['Призначення', `Оплата замовлення ${order.orderNumber}`],
+    ['Призначення', `Оплата за товар, замовлення ${order.orderNumber}`],
   ].filter(([, value]) => value.trim())
 
   return (

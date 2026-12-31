@@ -44,7 +44,7 @@ export const STATUS_STEPS: OrderStatus[] = ['accepted', 'production', 'shipped',
 
 export const MOCK_ORDERS: MockOrder[] = [
   {
-    id: 'VIP-A3K9F',
+    id: '4827-1593',
     date: '07 квітня 2026',
     status: 'production',
     items: [
@@ -57,7 +57,7 @@ export const MOCK_ORDERS: MockOrder[] = [
     payment: 'cod',
   },
   {
-    id: 'VIP-TZ2WQ',
+    id: '3051-7264',
     date: '01 квітня 2026',
     status: 'shipped',
     items: [
@@ -70,7 +70,7 @@ export const MOCK_ORDERS: MockOrder[] = [
     comment: 'Саша, Женя — жіночого роду',
   },
   {
-    id: 'VIP-BM7YR',
+    id: '6918-0437',
     date: '14 березня 2026',
     status: 'delivered',
     items: [
