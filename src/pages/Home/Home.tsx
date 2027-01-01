@@ -4,6 +4,7 @@ import { Button } from 'antd'
 import { observer } from 'mobx-react-lite'
 import ChangingRibbon, { LookPicker, useChangingLook } from '../../components/ui/ChangingRibbon'
 import CuttingMat from '../../components/ui/CuttingMat'
+import LandingLinks from '../../components/ui/LandingLinks'
 import MeasuringTape from '../../components/ui/MeasuringTape'
 import ProductPicture from '../../components/ui/ProductPicture'
 import QtyStepper from '../../components/ui/QtyStepper'
@@ -198,6 +199,7 @@ export default function Home() {
           <Link to="/catalog" className="main-link">{hero.button1Text}</Link>
           <Link to="/constructor" className="main-link">{hero.button2Text}</Link>
         </p>
+        <LandingLinks />
       </section>
 
       <Steps title={howItWorks.sectionTitle} steps={howItWorks.steps} />

@@ -1,0 +1,36 @@
+.landing-links {
+  margin-top: 72px;
+}
+
+.landing-links ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  column-gap: 32px;
+  margin-top: 20px;
+  list-style: none;
+}
+
+.landing-links a {
+  display: block;
+  padding: 13px 0;
+  border-bottom: 1.5px solid var(--line);
+  color: var(--text);
+  font-size: 17px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.landing-links a:hover {
+  border-color: var(--mat);
+  color: var(--mat);
+}
+
+@media (max-width: 640px) {
+  .landing-links {
+    margin-top: 48px;
+  }
+
+  .landing-links a {
+    font-size: 16px;
+  }
+}

@@ -1,4 +1,4 @@
-import { apiUrl, loadJson, loadProducts, siteUrl } from './_shop.js'
+import { apiUrl, LANDINGS, loadJson, loadProducts, siteUrl } from './_shop.js'
 
 // Vercel Function behind /llms.txt: what the shop is and how an AI assistant can help a buyer.
 // Chats often open only the page the person named and cannot walk through the catalogue,
@@ -87,6 +87,7 @@ ${catalogue}## Замовлення через MCP-сервер
 ## Сторінки
 
 - [Каталог](${siteUrl}/catalog): готові товари й ціни
+${LANDINGS.map(([path, name]) => `- [${name}](${siteUrl}${path})`).join('\n')}
 - [Конструктор стрічок](${siteUrl}/constructor/ribbon): власний напис, імена за класами
 - [Конструктор значків](${siteUrl}/constructor/badge)
 - [Конструктор грамот](${siteUrl}/constructor/certificate)

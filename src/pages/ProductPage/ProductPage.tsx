@@ -19,6 +19,7 @@ import { useRootStore } from '../../stores/RootStore'
 import { freeDeliveryFrom, isDeliveryFree, productionDays } from '../../utils/shopTerms'
 import VariantPicker from '../../components/ui/VariantPicker'
 import ProductPicture from '../../components/ui/ProductPicture'
+import { landingOf, landingPath } from '../../constants/landings'
 import { plural } from '../../utils/plural'
 import { countStep } from '../../utils/channel'
 import { usePageMeta } from '../../hooks/usePageMeta'
@@ -149,7 +150,17 @@ const ProductPage = observer(function ProductPage() {
   // A ribbon without a photo is drawn to scale across the whole page
   const onMat = isDrawnRibbon(product)
 
-  const breadcrumbs = <Breadcrumbs path={[{ label: 'Головна', to: '/' }, { label: 'Каталог', to: '/catalog' }]} current={product.name} />
+  const landing = landingOf(product)
+  const breadcrumbs = (
+    <Breadcrumbs
+      path={[
+        { label: 'Головна', to: '/' },
+        { label: 'Каталог', to: '/catalog' },
+        ...(landing ? [{ label: landing.name, to: landingPath(landing) }] : []),
+      ]}
+      current={product.name}
+    />
+  )
   const heading = (
     <>
       <h1 className="page-title">{product.name}</h1>

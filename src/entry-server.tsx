@@ -7,14 +7,16 @@ import { productPath } from './api/products'
 import type { PagedResponse, ProductResponse } from './api/types'
 import { infoPagePath, type InfoPageData } from './api/info-pages'
 import { pageContentPath } from './api/page-content'
+import { findLanding, landingOf, landingPath, landingProductsPath } from './constants/landings'
 import { PAGE_META, fullMeta, type PageMeta } from './constants/pageMeta'
 import { INITIAL_DATA_ID, setInitialData } from './ssr/initialData'
 import { pageData } from './ssr/pageData'
-import { breadcrumbSchema, faqItems, faqSchema, productSchema, schemaScript, shopSchema } from './ssr/structuredData'
+import { breadcrumbSchema, faqItems, faqSchema, productListSchema, productSchema, schemaScript, shopSchema } from './ssr/structuredData'
 import { settingsPath } from './stores/SettingsStore'
 import rootStore from './stores/RootStore'
 import type { AboutContent } from './pages/About/About'
 import { catalogHead } from './utils/catalogQuery'
+import { fillLanding } from './utils/landingText'
 
 const API_URL = import.meta.env.VITE_API_URL ?? ''
 
@@ -67,10 +69,21 @@ function withHead(template: string, path: string, meta: PageMeta, imageUrl?: str
 function schemaTag(siteUrl: string, path: string, title: string, answers: Record<string, unknown>): string {
   const { settings } = rootStore
   if (path === '/') return schemaScript(shopSchema(siteUrl, settings))
-  if (path.startsWith('/catalog/')) {
+  const landing = findLanding(path)
+  if (landing) {
+    const { items } = answers[landingProductsPath(landing)] as PagedResponse<ProductResponse>
     return schemaScript([
-      productSchema(siteUrl, answers[productPath(Number(path.split('/')[2]))] as ProductResponse),
-      breadcrumbSchema(siteUrl, [['Каталог', '/catalog'], [title, path]]),
+      productListSchema(siteUrl, path, landing.heading, items),
+      breadcrumbSchema(siteUrl, [['Каталог', '/catalog'], [landing.name, path]]),
+      faqSchema(faqItems(fillLanding(landing.text, items, settings)), settings),
+    ])
+  }
+  if (path.startsWith('/catalog/')) {
+    const product = answers[productPath(Number(path.split('/')[2]))] as ProductResponse
+    const group = landingOf(product)
+    return schemaScript([
+      productSchema(siteUrl, product),
+      breadcrumbSchema(siteUrl, [['Каталог', '/catalog'], ...(group ? [[group.name, landingPath(group)] as [string, string]] : []), [title, path]]),
     ])
   }
   const items = [breadcrumbSchema(siteUrl, [[title, path]])]
@@ -113,6 +126,7 @@ export async function render(path: string, template: string, search = ''): Promi
   let meta = PAGE_META[path]
   let imageUrl: string | undefined
   if (isCatalog) ({ path: canonical, meta } = catalogHead(search))
+  else if (findLanding(path)) imageUrl = (main as PagedResponse<ProductResponse>).items[0]?.imageUrl
   else if (path.startsWith('/catalog/')) {
     const product = main as ProductResponse
     meta = { title: product.name, description: product.description }

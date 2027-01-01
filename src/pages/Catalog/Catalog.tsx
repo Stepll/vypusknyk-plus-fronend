@@ -10,10 +10,10 @@ import type { PagedResponse, ProductCategoryResponse, ProductFacet, ProductRespo
 import { getPageContent, pageContentPath } from '../../api/page-content'
 import { initialData, rememberData } from '../../ssr/initialData'
 import Pages from '../../components/ui/Pages'
-import { isDrawnRibbon, isWideCard, ProductTiles, RibbonCard, RibbonRack } from '../../components/ui/ProductCards'
+import LandingLinks from '../../components/ui/LandingLinks'
+import ProductBlocks from '../../components/ui/ProductBlocks'
 import RibbonEditorPreview from '../../components/ui/RibbonEditorPreview'
 import { fabricSample } from '../../constants/fabric'
-import { catalogBlocks } from '../../utils/catalogBlocks'
 import { catalogLink, catalogPath, pageCount, parseCatalog, WHOLE_CATALOG, type CatalogQuery } from '../../utils/catalogQuery'
 import { plural } from '../../utils/plural'
 import './Catalog.css'
@@ -241,15 +241,12 @@ export default function Catalog() {
           )}
           {shown && shown.total > 0 && (
             <>
-              <div className="catalog-blocks">
-                {catalogBlocks(shown.items, isWideCard).map((block, i) => block.kind === 'wide'
-                  ? <RibbonRack key={i} ruler={block.items.every(isDrawnRibbon)}>{block.items.map(p => <RibbonCard key={p.id} product={p} />)}</RibbonRack>
-                  : <ProductTiles key={i} rows={block.rows} />)}
-              </div>
+              <ProductBlocks products={shown.items} />
               <Pages page={query.page} count={pageCount(shown.total)} linkTo={page => catalogLink({ ...query, page })} />
             </>
           )}
         </div>
+        <LandingLinks />
       </div>
 
       {/* Filters on a phone */}

@@ -5,6 +5,22 @@ import process from 'node:process'
 export const siteUrl = `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL || 'vypusk.com.ua'}`
 export const apiUrl = process.env.VITE_API_URL || 'https://api.vypusk.com.ua'
 
+/** Groups of the catalogue with their own pages: address and name. The same as in src/constants/landings.ts */
+export const LANDINGS = [
+  ['/catalog/strichky-vypusknyk', 'Стрічки для випускників'],
+  ['/catalog/strichky-9-klas', 'Стрічки для 9 класу'],
+  ['/catalog/strichky-pochatkova-shkola', 'Стрічки для 4 класу'],
+  ['/catalog/strichky-dytiachyi-sadok', 'Стрічки для дитячого садка'],
+  ['/catalog/strichky-pershoklasnyk', 'Стрічки для першокласників'],
+  ['/catalog/strichky-klasnyi-kerivnyk', 'Стрічки «Класний керівник»'],
+  ['/catalog/strichky-pershyi-vchytel', 'Стрічки «Перший вчитель»'],
+  ['/catalog/strichky-dlia-vchyteliv', 'Стрічки для вчителів'],
+  ['/catalog/strichky-nahorodzhennia', 'Стрічки для нагородження'],
+  ['/catalog/dzvonyky', 'Дзвоники на свято'],
+  ['/catalog/znachky', 'Значки'],
+  ['/catalog/butonierky', 'Бутоньєрки та брошки'],
+]
+
 const PAGE_SIZE = 200 // the most the API returns at once
 
 export async function loadJson(path) {

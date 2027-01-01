@@ -1,0 +1,11 @@
+.catalog-blocks {
+  display: flex;
+  flex-direction: column;
+  gap: 44px;
+}
+
+@media (max-width: 640px) {
+  .catalog-blocks {
+    gap: 32px;
+  }
+}

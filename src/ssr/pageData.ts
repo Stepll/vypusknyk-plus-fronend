@@ -3,6 +3,7 @@ import { infoPagePath } from '../api/info-pages'
 import { pageContentPath } from '../api/page-content'
 import { bestProductsPath, facetsPath, productPath, relatedPath } from '../api/products'
 import { promotionsPath } from '../api/promotions'
+import { findLanding, landingProductsPath } from '../constants/landings'
 import { parseCartLink } from '../utils/cartLink'
 import { catalogPath, parseCatalog } from '../utils/catalogQuery'
 import { settingsPath } from '../stores/SettingsStore'
@@ -32,6 +33,8 @@ export function pageData(path: string, search = ''): PageData | undefined {
   if (path === '/order') {
     return { other: [settingsPath, ...parseCartLink(search).wanted.map(w => productPath(w.id))] }
   }
+  const landing = findLanding(path)
+  if (landing) return { main: landingProductsPath(landing), other: [settingsPath] }
   const productId = Number(path.match(/^\/catalog\/(\d+)$/)?.[1])
   const page = productId
     ? { main: productPath(productId), other: [relatedPath(productId)] }

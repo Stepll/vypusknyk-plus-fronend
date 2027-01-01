@@ -27,7 +27,7 @@
       "source": "/:page(catalog|constructor|order|events|promotions|about|contacts|delivery|faq|privacy|terms|returns)",
       "destination": "/api/render?path=/:page"
     },
-    { "source": "/catalog/:id(\\d+)", "destination": "/api/render?path=/catalog/:id" },
+    { "source": "/catalog/:id([\\w-]+)", "destination": "/api/render?path=/catalog/:id" },
     {
       "source": "/constructor/:kind(ribbon|badge|certificate)",
       "destination": "/api/render?path=/constructor/:kind"

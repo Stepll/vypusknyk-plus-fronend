@@ -1,3 +1,5 @@
+import { LANDINGS, landingPath } from './landings'
+
 export const SITE_NAME = 'Випускник+'
 
 export interface PageMeta {
@@ -79,4 +81,5 @@ export const PAGE_META: Record<string, PageMeta> = {
   '/verify-email': { title: 'Підтвердження пошти' },
   '/forgot-password': { title: 'Відновлення пароля' },
   '/reset-password': { title: 'Новий пароль' },
+  ...Object.fromEntries(LANDINGS.map(l => [landingPath(l), { title: l.title, description: l.description }])),
 }

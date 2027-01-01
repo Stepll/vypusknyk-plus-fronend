@@ -1,4 +1,4 @@
-import { loadProducts, siteUrl } from './_shop.js'
+import { LANDINGS, loadProducts, siteUrl } from './_shop.js'
 
 // Vercel Function behind /sitemap.xml. It asks the API for products on request,
 // so products added in the admin panel appear without a new build
@@ -34,7 +34,7 @@ export async function GET() {
     })
   }
 
-  const paths = [...PAGES, ...products.map(({ id }) => `/catalog/${id}`)]
+  const paths = [...PAGES, ...LANDINGS.map(([path]) => path), ...products.map(({ id }) => `/catalog/${id}`)]
   const xml = [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',

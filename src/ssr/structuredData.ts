@@ -73,6 +73,22 @@ export function productSchema(siteUrl: string, product: ProductResponse): Schema
   }
 }
 
+/** A page with a group of products */
+export function productListSchema(siteUrl: string, path: string, name: string, products: ProductResponse[]): Schema {
+  return {
+    '@type': 'CollectionPage',
+    '@id': `${siteUrl}${path}#page`,
+    name,
+    url: siteUrl + path,
+    inLanguage: 'uk',
+    mainEntity: {
+      '@type': 'ItemList',
+      numberOfItems: products.length,
+      itemListElement: products.map((p, i) => ({ '@type': 'ListItem', position: i + 1, name: p.name, url: `${siteUrl}/catalog/${p.id}` })),
+    },
+  }
+}
+
 /** Steps after the home page: [name, path] */
 export function breadcrumbSchema(siteUrl: string, steps: [string, string][]): Schema {
   return {

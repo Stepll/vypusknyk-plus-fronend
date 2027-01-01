@@ -1,0 +1,30 @@
+.landing__lead {
+  max-width: 62ch;
+  margin-top: 14px;
+  color: var(--muted);
+  font-size: 19px;
+  line-height: 1.5;
+}
+
+.landing__products {
+  min-height: 300px;
+  margin-top: 36px;
+}
+
+.landing__text {
+  margin-top: 72px;
+}
+
+@media (max-width: 640px) {
+  .landing__lead {
+    font-size: 17px;
+  }
+
+  .landing__products {
+    margin-top: 24px;
+  }
+
+  .landing__text {
+    margin-top: 48px;
+  }
+}

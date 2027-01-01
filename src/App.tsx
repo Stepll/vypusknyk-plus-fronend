@@ -14,6 +14,8 @@ import Events from './pages/Events/Events'
 import About from './pages/About/About'
 import Contacts from './pages/Contacts/Contacts'
 import ProductPage from './pages/ProductPage/ProductPage'
+import Landing from './pages/Landing/Landing'
+import { LANDINGS, landingPath } from './constants/landings'
 import Cart from './pages/Cart/Cart'
 import RepeatOrder from './pages/RepeatOrder/RepeatOrder'
 import CartLink from './pages/CartLink/CartLink'
@@ -85,6 +87,7 @@ function AppInner() {
           <Route path="/" element={<Home />} />
           <Route path="/catalog" element={<Catalog />} />
           <Route path="/catalog/:id" element={<ProductPage />} />
+          {LANDINGS.map(l => <Route key={l.slug} path={landingPath(l)} element={<Landing key={l.slug} landing={l} />} />)}
           <Route path="/cart" element={<Cart />} />
           <Route path="/order" element={<CartLink />} />
           <Route path="/events" element={<Events />} />
