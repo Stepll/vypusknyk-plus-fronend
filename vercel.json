@@ -20,6 +20,8 @@
   "rewrites": [
     { "source": "/sitemap.xml", "destination": "/api/sitemap" },
     { "source": "/llms.txt", "destination": "/api/llms" },
+    { "source": "/google-products.xml", "destination": "/api/googleProducts" },
+    { "source": "/photo/:id(\\d+)/:file([\\w-]+).jpg", "destination": "/api/photo?id=:id&file=:file" },
     { "source": "/", "destination": "/api/render?path=/" },
     {
       "source": "/:page(catalog|constructor|order|events|promotions|about|contacts|delivery|faq|privacy|terms)",
