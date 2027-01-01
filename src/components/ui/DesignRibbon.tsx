@@ -16,7 +16,7 @@ interface Parts {
 /** One request for all ribbons of the site */
 let loading: Promise<Parts> | undefined
 
-const loadParts = () => loading ??= Promise.all([getRibbonColors(), getRibbonEmblems(), getRibbonFonts()])
+const loadParts = () => loading ??= Promise.all([getRibbonColors(), getRibbonEmblems(true), getRibbonFonts()])
   .then(([colors, emblems, fonts]) => {
     loadFonts(fonts)
     return { colors, emblems, fonts }

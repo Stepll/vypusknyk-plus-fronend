@@ -44,6 +44,8 @@ function parseSvgViewBox(text: string): { vbW: number; vbH: number } {
 
 interface EmblemFromUrlProps { url: string; color: string; opacity?: number }
 
+const EMBLEM_OUTLINE = 4 / EMBLEM_SCALE
+
 function EmblemFromUrl({ url, color, opacity = 0.92 }: EmblemFromUrlProps) {
   const innerRef = useRef<SVGGElement>(null)
 
@@ -57,6 +59,8 @@ function EmblemFromUrl({ url, color, opacity = 0.92 }: EmblemFromUrlProps) {
       const tx = (EMB_NATIVE_W - vbW * scale) / 2
       const ty = (EMB_NATIVE_H - vbH * scale) / 2
       el.setAttribute('transform', `translate(${tx},${ty}) scale(${scale})`)
+      // Seen only where the parent sets a stroke. Files have fields of their own size, the outline is the same for all
+      el.setAttribute('stroke-width', String(EMBLEM_OUTLINE / scale))
       el.innerHTML = inner
     }
 
@@ -111,7 +115,8 @@ export function EmblemShape({ k, color, opacity = 0.92 }: { k: number; color: st
       </g>
     )
     case 5: return <path d="M24 3 L28 15H41L31 23L35 36L24 28L13 36L17 23L7 15H20Z" {...p} />
-    default: return <path d="M24 3 L28 15H41L31 23L35 36L24 28L13 36L17 23L7 15H20Z" {...p} />
+    // Its file is still loading
+    default: return null
   }
 }
 
@@ -265,6 +270,8 @@ export default function RibbonEditorPreview({
   const outline = isBlueYellow && textColor === 'white'
     ? { stroke: FLAG_OUTLINE, strokeWidth: 7, strokeLinejoin: 'round' as const, paintOrder: 'stroke' }
     : {}
+  // Thin lines of an emblem get lost on the yellow half
+  const emblemOutline = isBlueYellow && textColor === 'white' ? { ...outline, strokeWidth: EMBLEM_OUTLINE } : {}
   const shape = whole
     ? `M0 0H${vbw}V${RIBBON_H}H0L${NOTCH} ${RIBBON_H / 2}Z`
     : `M0 0H${vbw}V${RIBBON_H}H0Z`
@@ -305,7 +312,7 @@ export default function RibbonEditorPreview({
         />
         <path d={shape} fill={`url(#${sheenId})`} />
 
-        <g transform={`translate(${contentX}, ${embY}) scale(${EMBLEM_SCALE})`}>
+        <g transform={`translate(${contentX}, ${embY}) scale(${EMBLEM_SCALE})`} {...emblemOutline}>
           {emblemSvgLeft
             ? <EmblemFromUrl url={emblemSvgLeft} color={textHex} />
             : <EmblemShape k={emblemKey} color={textHex} />}
@@ -316,6 +323,7 @@ export default function RibbonEditorPreview({
           <g
             transform={`translate(${embRightX + EMB_W}, ${embY}) scale(${-EMBLEM_SCALE}, ${EMBLEM_SCALE})`}
             opacity="0.78"
+            {...emblemOutline}
           >
             {emblemSvgRight
               ? <EmblemFromUrl url={emblemSvgRight} color={textHex} />

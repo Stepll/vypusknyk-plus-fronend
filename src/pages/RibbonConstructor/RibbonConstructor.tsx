@@ -488,7 +488,7 @@ const RibbonConstructor = observer(function RibbonConstructor() {
             </Choices>
           </Field>
 
-          <Field label="Емблема">
+          <Field label={`Емблема: ${apiEmblems.find(e => e.sortOrder === form.emblemKey)?.name.toLowerCase() ?? ''}`}>
             <Choices>
               {apiEmblems.map(e => {
                 const status = getOptionStatus('emblem', e.slug)
