@@ -10,6 +10,7 @@ import type { PagedResponse, ProductCategoryResponse, ProductFacet, ProductRespo
 import { getPageContent, pageContentPath } from '../../api/page-content'
 import { initialData, rememberData } from '../../ssr/initialData'
 import Pages from '../../components/ui/Pages'
+import CatalogSearch from './CatalogSearch'
 import LandingLinks from '../../components/ui/LandingLinks'
 import ProductBlocks from '../../components/ui/ProductBlocks'
 import RibbonEditorPreview from '../../components/ui/RibbonEditorPreview'
@@ -73,6 +74,24 @@ function useProducts(path: string) {
   return { list, previous: loaded?.list, failed: !list && failedPath === path }
 }
 
+/** What the filters can offer. The previous answer stays until the next has loaded */
+function useFacets(path: string): ProductFacet[] {
+  const [facets, setFacets] = useState(() => initialData<ProductFacet[]>(path) ?? [])
+
+  useEffect(() => {
+    let left = false
+    getFacets(path)
+      .then(res => {
+        rememberData(path, res)
+        if (!left) setFacets(res)
+      })
+      .catch(() => {})
+    return () => { left = true }
+  }, [path])
+
+  return facets
+}
+
 export default function Catalog() {
   const { search } = useLocation()
   const navigate = useNavigate()
@@ -82,13 +101,12 @@ export default function Catalog() {
   const { list, previous, failed } = useProducts(catalogPath(query))
   const shown = failed ? undefined : list ?? previous
   const [categories, setCategories] = useState(() => initialData<ProductCategoryResponse[]>(categoriesPath) ?? [])
-  const [facets, setFacets] = useState(() => initialData<ProductFacet[]>(facetsPath) ?? [])
+  const facets = useFacets(facetsPath(query.search))
   const [filtersOpen, setFiltersOpen] = useState(false)
   const [promo, setPromo] = useState(() => initialData<{ constructorPromo: CatalogPromo }>(pageContentPath('catalog'))?.constructorPromo ?? DEFAULT_PROMO)
 
   useEffect(() => {
     getProductCategories().then(res => { rememberData(categoriesPath, res); setCategories(res) }).catch(() => {})
-    getFacets().then(res => { rememberData(facetsPath, res); setFacets(res) }).catch(() => {})
     getPageContent<{ constructorPromo: CatalogPromo }>('catalog').then(d => setPromo(d.constructorPromo)).catch(() => {})
   }, [])
 
@@ -110,7 +128,9 @@ export default function Catalog() {
   // "Back" from the catalogue leaves it at once and does not undo the filters one by one
   const change = (next: Partial<CatalogQuery>) =>
     navigate(catalogLink({ ...query, page: 1, ...next }), { replace: true })
-  const clearFilters = () => change({ ...WHOLE_CATALOG, sort: query.sort })
+  const clearFilters = () => change({ ...WHOLE_CATALOG, search: query.search, sort: query.sort })
+  // Another search looks through the whole catalogue, otherwise an old filter would hide what is found
+  const find = (search: string) => change({ ...WHOLE_CATALOG, search, sort: query.sort })
 
   const toggleCategory = ({ id, subcategories }: ProductCategoryResponse) => change({
     categories: toggled(query.categories, id),
@@ -210,6 +230,8 @@ export default function Catalog() {
       <div className="container">
         <h1 className="page-title page-title--large catalog-title">Каталог</h1>
 
+        <CatalogSearch value={query.search} onSearch={find} />
+
         <div className="catalog-toolbar">
           <div className="catalog-toolbar__filters">{categoryFilter}</div>
           <button type="button" className="catalog-toolbar__open" onClick={() => setFiltersOpen(true)}>
@@ -235,8 +257,18 @@ export default function Catalog() {
           {failed && <p className="catalog-empty">Не вдалося завантажити товари. Оновіть сторінку.</p>}
           {shown?.total === 0 && (
             <div className="catalog-empty">
-              <p>Таких товарів немає. Приберіть частину фільтрів.</p>
-              <Button type="primary" className="main-btn" onClick={clearFilters}>Показати всі товари</Button>
+              {hasFilters || !query.search ? (
+                <>
+                  <p>Таких товарів немає. Приберіть частину фільтрів.</p>
+                  <Button type="primary" className="main-btn" onClick={clearFilters}>Скинути фільтри</Button>
+                </>
+              ) : (
+                <>
+                  <p>За запитом «{query.search}» нічого не знайшли. Спробуйте одне слово, наприклад «першокласник».</p>
+                  <p>Потрібен особливий напис? Складіть його в <Link to="/constructor/ribbon">конструкторі</Link> або <Link to="/contacts">напишіть нам</Link>.</p>
+                  <Button type="primary" className="main-btn" onClick={() => find('')}>Показати всі товари</Button>
+                </>
+              )}
             </div>
           )}
           {shown && shown.total > 0 && (

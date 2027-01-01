@@ -15,7 +15,7 @@ import { breadcrumbSchema, faqItems, faqSchema, productListSchema, productSchema
 import { settingsPath } from './stores/SettingsStore'
 import rootStore from './stores/RootStore'
 import type { AboutContent } from './pages/About/About'
-import { catalogHead } from './utils/catalogQuery'
+import { catalogHead, parseCatalog } from './utils/catalogQuery'
 import { fillLanding } from './utils/landingText'
 
 const API_URL = import.meta.env.VITE_API_URL ?? ''
@@ -40,7 +40,7 @@ const getSiteUrl = (template: string) =>
   template.match(/property="og:image" content="(https?:\/\/[^/"]+)/)?.[1]
 
 /** `path` is the address for search engines */
-function withHead(template: string, path: string, meta: PageMeta, imageUrl?: string): string {
+function withHead(template: string, path: string, meta: PageMeta, imageUrl?: string, hidden = false): string {
   const { title, description } = fullMeta(meta)
   const setMeta = (html: string, name: string, value: string) =>
     html.replace(new RegExp(`(<meta ${name} content=")[^"]*`), (_, start) => start + escapeHtml(value))
@@ -56,8 +56,7 @@ function withHead(template: string, path: string, meta: PageMeta, imageUrl?: str
     html = html.replace('</head>', () =>
       `  <link rel="canonical" href="${url}" />\n    <meta property="og:url" content="${url}" />\n  </head>`)
   }
-  // Every list is different, search needs none of them
-  if (path === '/order') html = html.replace('</head>', '  <meta name="robots" content="noindex" />\n  </head>')
+  if (hidden) html = html.replace('</head>', '  <meta name="robots" content="noindex" />\n  </head>')
   if (imageUrl?.startsWith('https://')) {
     html = setMeta(html, 'property="og:image"', imageUrl)
     html = setMeta(html, 'property="og:image:alt"', meta.title)
@@ -152,7 +151,9 @@ export async function render(path: string, template: string, search = ''): Promi
   const siteUrl = getSiteUrl(template)
   const schema = siteUrl && path !== '/order' ? schemaTag(siteUrl, path, meta.title, answers) : ''
 
-  const html = withHead(template, canonical, meta, imageUrl)
+  // These lists are endless, search engines need none of them
+  const hidden = path === '/order' || (isCatalog && !!parseCatalog(search).search)
+  const html = withHead(template, canonical, meta, imageUrl, hidden)
     .replace('</head>', () => `  ${schema}\n  ${styles}</head>`)
     .replace('<div id="root"></div>', () =>
       `<div id="root">${body}</div>\n    <script id="${INITIAL_DATA_ID}" type="application/json">${data}</script>`)

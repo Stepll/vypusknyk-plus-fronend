@@ -6,6 +6,28 @@
   padding: 40px 0 24px;
 }
 
+.catalog-search {
+  max-width: 560px;
+  margin-bottom: 20px;
+}
+
+/* Smaller letters make an iPhone zoom the page in */
+.catalog-search .ant-input-affix-wrapper {
+  height: 50px;
+  padding-inline: 15px;
+  border: 1.5px solid var(--line-strong);
+}
+
+.catalog-search .ant-input-affix-wrapper,
+.catalog-search input {
+  font-size: 17px;
+}
+
+.catalog-search .ant-input-prefix {
+  margin-inline-end: 10px;
+  color: var(--mat);
+}
+
 /* ── Filters ─────────────────────────────────────────────────────────────── */
 
 .catalog-toolbar {
@@ -140,6 +162,13 @@
   font-size: 18px;
 }
 
+.catalog-empty p a {
+  color: var(--mat);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
 /* ── Way to the constructor ──────────────────────────────────────────────── */
 
 .catalog-promo {
@@ -240,6 +269,10 @@
 }
 
 @media (max-width: 600px) {
+  .catalog-search {
+    margin-bottom: 12px;
+  }
+
   .catalog-title {
     padding: 22px 0 16px;
   }

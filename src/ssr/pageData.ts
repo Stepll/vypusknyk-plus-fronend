@@ -39,7 +39,7 @@ export function pageData(path: string, search = ''): PageData | undefined {
   const page = productId
     ? { main: productPath(productId), other: [relatedPath(productId)] }
     : path === '/catalog'
-      ? { main: catalogPath(parseCatalog(search)), other: [categoriesPath, facetsPath, pageContentPath('catalog')] }
+      ? { main: catalogPath(parseCatalog(search)), other: [categoriesPath, facetsPath(parseCatalog(search).search), pageContentPath('catalog')] }
       : PAGES[path]
   return page && { ...page, other: [settingsPath, ...page.other] }
 }

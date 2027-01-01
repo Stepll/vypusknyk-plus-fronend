@@ -18,7 +18,7 @@ export interface Landing {
   category: number
   /** Without it the whole category */
   subcategory?: number
-  /** What the name of a product must contain */
+  /** What the products are found by, as in the search of the catalogue */
   search?: string
   /** Every variant gets a card. For groups that would otherwise have two or three cards */
   allVariants?: boolean
@@ -254,7 +254,7 @@ export const LANDINGS: Landing[] = [
 
 ### Чи можна написати «Перша вчителька»?
 
-Так, готова стрічка «Перша вчителька» є серед [стрічок для вчителів](/catalog/strichky-dlia-vchyteliv). Інший напис можна скласти в [конструкторі](/constructor/ribbon).
+Так, на цій сторінці є готова стрічка «Перша вчителька». Інший напис можна скласти в [конструкторі](/constructor/ribbon).
 
 ### Чи можна додати ім'я?
 

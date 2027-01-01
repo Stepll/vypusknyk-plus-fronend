@@ -3,7 +3,8 @@ import type { PagedResponse, ProductFacet, ProductResponse } from './types'
 
 export const productPath = (id: number) => `/api/v1/products/${id}`
 export const relatedPath = (id: number) => `/api/v1/products/${id}/related`
-export const facetsPath = '/api/v1/products/facets'
+/** With words of a customer: only the products found by them */
+export const facetsPath = (search: string) => '/api/v1/products/facets' + (search && `?${new URLSearchParams({ search })}`)
 /** The most popular product of every category */
 export const bestProductsPath = '/api/v1/products?onePerCategory=true'
 
@@ -22,6 +23,6 @@ export function getRelated(id: number): Promise<ProductResponse[]> {
 }
 
 /** How many products there are of every kind, for the filters */
-export function getFacets(): Promise<ProductFacet[]> {
-  return api.get<ProductFacet[]>(facetsPath)
+export function getFacets(path: string): Promise<ProductFacet[]> {
+  return api.get<ProductFacet[]>(path)
 }
