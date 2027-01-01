@@ -15,7 +15,7 @@ import PaymentRequisites from '../../components/ui/PaymentRequisites'
 import Section from '../../components/ui/Section'
 import { useRootStore } from '../../stores/RootStore'
 import { usePageMeta } from '../../hooks/usePageMeta'
-import { deliveryAddress, trackingUrl } from '../../utils/delivery'
+import { deliveryAddress, deliveryName, PICKUP, statusName, trackingUrl } from '../../utils/delivery'
 import { itemNamesCount } from '../../utils/draft'
 import { isFinalStatus } from '../../utils/orderStatus'
 import { formatPhone } from '../../utils/phone'
@@ -120,7 +120,7 @@ const Draft = observer(function Draft() {
         <p className="page-lead">
           {isDraft
             ? `Його зібрав AI-помічник, а він міг помилитися.${named ? " Прочитайте кожне ім'я: саме так ми його й надрукуємо." : ''} Поки ви не підтвердите, ми нічого не виготовляємо.`
-            : `Стан: ${order.status}. Збережіть це посилання, за ним видно ваше замовлення.`}
+            : `Стан: ${statusName(order.status, delivery.method)}. Збережіть це посилання, за ним видно ваше замовлення.`}
         </p>
       )}
 
@@ -138,7 +138,7 @@ const Draft = observer(function Draft() {
               ['ПІБ', order.recipient.fullName],
               ['Телефон', formatPhone(order.recipient.phone)],
               ['Email', content.email || 'не вказано, листів про замовлення не буде'],
-              [delivery.method === 'nova-poshta' ? 'Нова Пошта' : 'Укрпошта', deliveryAddress(delivery)],
+              [deliveryName(delivery.method), deliveryAddress(delivery)],
               ['Посилка', delivery.trackingNumber && (
                 <a href={trackingUrl(delivery.method, delivery.trackingNumber)} target="_blank" rel="noreferrer">{delivery.trackingNumber}</a>
               )],
@@ -149,14 +149,14 @@ const Draft = observer(function Draft() {
           <Section title="Сума">
             <Facts rows={[
               ['Знижка', discount > 0 && `−${discount} грн`],
-              ['Доставка', order.freeDelivery ? 'безкоштовно' : 'за тарифом пошти, при отриманні'],
+              ['Доставка', delivery.method !== PICKUP && (order.freeDelivery ? 'безкоштовно' : 'за тарифом пошти, при отриманні')],
               ['Оплата', order.paymentName],
               ['Сплачено', order.paidAmount > 0 && `${order.paidAmount} грн`],
             ]} />
             <OrderTotal sum={order.total} />
             {isDraft && settings.loaded && (
               <p className="form-note">
-                {paymentNote(order.payment, order.total, settings)} Орієнтовний термін виготовлення: {productionDays(settings)} робочих днів.
+                {paymentNote(order.payment, order.total, settings, delivery.method)} Орієнтовний термін виготовлення: {productionDays(settings)} робочих днів.
               </p>
             )}
           </Section>

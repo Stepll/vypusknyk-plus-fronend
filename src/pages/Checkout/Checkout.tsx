@@ -21,6 +21,7 @@ import { getMyPromoCards, calculateDiscount } from '../../api/promotions'
 import type { PromoCodeCardResponse, CalculateDiscountResponse } from '../../api/promotions'
 import type { DeliveryMethodResponse, PaymentMethodResponse } from '../../api/types'
 import DeliveryPrice from './DeliveryPrice'
+import { paymentLabel, PICKUP } from '../../utils/delivery'
 import { afterpayment, isDeliveryFree, paymentNote, productionDays } from '../../utils/shopTerms'
 import PriceBreakdown from '../../components/cart/PriceBreakdown'
 import { itemFacts } from '../../utils/itemFacts'
@@ -140,8 +141,8 @@ const Checkout = observer(function Checkout() {
   }
 
   const finalTotal = discountInfo ? discountInfo.finalTotal : cart.totalPrice
-  const freeDelivery = isDeliveryFree(finalTotal, settings)
-
+  const isPickup = delivery.method === PICKUP
+  const freeDelivery = !isPickup && isDeliveryFree(finalTotal, settings)
   const isNovaPoshta = delivery.method === 'nova-poshta'
 
   function set<K extends keyof CheckoutForm>(key: K, value: CheckoutForm[K]) {
@@ -199,7 +200,7 @@ const Checkout = observer(function Checkout() {
     }
   }
 
-  const note = paymentNote(form.payment, finalTotal, settings)
+  const note = paymentNote(form.payment, finalTotal, settings, delivery.method)
   const soon = paymentMethods.filter(m => !m.isEnabled).map(m => m.name).join(', ')
   const minAmount = settings.getNumber('min_order_amount', 0)
   const belowMin = minAmount > 0 && finalTotal < minAmount
@@ -239,7 +240,7 @@ const Checkout = observer(function Checkout() {
               </Field>
               <Field
                 htmlFor="checkout-email" label="Email, якщо є" half error={errors.email}
-                note="Надішлемо реквізити, підтвердження оплати й номер посилки"
+                note={`Надішлемо реквізити, підтвердження оплати й ${isPickup ? 'лист, коли замовлення буде готове' : 'номер посилки'}`}
               >
                 <Input
                   id="checkout-email"
@@ -266,7 +267,7 @@ const Checkout = observer(function Checkout() {
               <Field label="Спосіб оплати" note={note}>
                 <Choices>
                   {paymentMethods.filter(m => m.isEnabled).map(m => (
-                    <Choice key={m.slug} kind="chip" active={form.payment === m.slug} onClick={() => set('payment', m.slug)}>{m.name}</Choice>
+                    <Choice key={m.slug} kind="chip" active={form.payment === m.slug} onClick={() => set('payment', m.slug)}>{paymentLabel(m, delivery.method)}</Choice>
                   ))}
                 </Choices>
               </Field>
@@ -333,6 +334,7 @@ const Checkout = observer(function Checkout() {
               <p>До сплати</p>
               <p className="cart-summary__sum">{finalTotal} грн</p>
               {freeDelivery && <p>Доставка безкоштовна.</p>}
+              {isPickup && <p>Самовивіз у Вінниці, безкоштовно.</p>}
               {isNovaPoshta && (
                 <DeliveryPrice
                   point={delivery.point}

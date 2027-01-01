@@ -1,5 +1,6 @@
 import { RIBBON_PRICE_DEFAULTS } from '../constants/ribbonPrice'
 import type SettingsStore from '../stores/SettingsStore'
+import { PICKUP } from './delivery'
 
 /** Working days to make an order, «1–5» or «5» in the peak season. The same rule as CustomerNotifier.ProductionDays on the server */
 export function productionDays(settings: SettingsStore): string {
@@ -22,6 +23,9 @@ export function isDeliveryFree(total: number, settings: SettingsStore): boolean 
 /** UA00 is never a real account, it marks the requisites in the settings as a test */
 export const isTestAccount = (iban: string) => /^UA00/i.test(iban.replace(/\s/g, ''))
 
+/** How the rest is paid on receipt */
+export const restNote = (method: string) => `${method === PICKUP ? '' : 'накладним платежем '}при отриманні`
+
 /** What is paid at the branch. The same rule as OrderPayment.Required on the server. */
 export function afterpayment(slug: string, total: number): number {
   if (slug === 'cod') return total
@@ -29,12 +33,12 @@ export function afterpayment(slug: string, total: number): number {
 }
 
 /** Shown under the payment methods in the checkout, or '' when there is nothing to say */
-export function paymentNote(slug: string, total: number, settings: SettingsStore): string {
-  if (slug === 'cod') return `Без передоплати, ${total} грн накладним платежем при отриманні.`
+export function paymentNote(slug: string, total: number, settings: SettingsStore, method: string): string {
+  if (slug === 'cod') return `Без передоплати, ${total} грн ${restNote(method)}.`
   if (!slug.startsWith('prepay-')) return ''
   const later = afterpayment(slug, total)
   return [
-    `На рахунок ${total - later} грн${later > 0 ? `, решта ${later} грн накладним платежем при отриманні` : ''}.`,
+    `На рахунок ${total - later} грн${later > 0 ? `, решта ${later} грн ${restNote(method)}` : ''}.`,
     settings.get('payment_iban')
       ? 'Реквізити покажемо одразу після оформлення.'
       : 'Реквізити надішле менеджер, коли підтвердить замовлення.',

@@ -2,11 +2,11 @@ import { Typography } from 'antd'
 import { observer } from 'mobx-react-lite'
 import type { OrderResponse } from '../../api/types'
 import { useRootStore } from '../../stores/RootStore'
-import { isTestAccount } from '../../utils/shopTerms'
+import { isTestAccount, restNote } from '../../utils/shopTerms'
 import './PaymentRequisites.css'
 
 type Props = {
-  order: Pick<OrderResponse, 'orderNumber' | 'total' | 'requiredPrepayment' | 'paidAmount'>
+  order: Pick<OrderResponse, 'orderNumber' | 'total' | 'requiredPrepayment' | 'paidAmount' | 'delivery'>
 }
 
 /** Where to send the prepayment. Shows nothing once it is paid. */
@@ -28,7 +28,7 @@ const PaymentRequisites = observer(function PaymentRequisites({ order }: Props) 
   return (
     <div className="pay-req">
       <p className="pay-req__sum">До сплати на рахунок: <strong>{now} грн</strong></p>
-      {later > 0 && <p className="pay-req__note">Решта {later} грн накладним платежем при отриманні.</p>}
+      {later > 0 && <p className="pay-req__note">Решта {later} грн {restNote(order.delivery.method)}.</p>}
       {iban ? (
         <>
           {isTestAccount(iban) && (

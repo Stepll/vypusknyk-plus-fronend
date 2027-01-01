@@ -11,7 +11,7 @@ import Breadcrumbs from '../../components/ui/Breadcrumbs'
 import Facts from '../../components/ui/Facts'
 import PaymentRequisites from '../../components/ui/PaymentRequisites'
 import Section from '../../components/ui/Section'
-import { deliveryAddress, trackingUrl } from '../../utils/delivery'
+import { deliveryAddress, deliveryName, statusName, trackingUrl } from '../../utils/delivery'
 import { formatDate } from '../../utils/formatDate'
 import { isFinalStatus, statusSteps } from '../../utils/orderStatus'
 import { formatPhone } from '../../utils/phone'
@@ -44,11 +44,11 @@ export default function OrderDetail() {
     <div className="page container">
       <Breadcrumbs path={[{ label: 'Кабінет', to: '/account' }, { label: 'Замовлення', to: '/account?tab=orders' }]} current={order.orderNumber} />
       <h1 className="page-title page-title--large">Замовлення {order.orderNumber}</h1>
-      <p className="page-lead">{formatDate(order.date)}. Стан: {order.status}.</p>
+      <p className="page-lead">{formatDate(order.date)}. Стан: {statusName(order.status, delivery.method)}.</p>
 
       <Link to={`/orders/${order.id}/repeat`} className="main-link">Замовити ще раз</Link>
 
-      <div className="order-page__tape"><OrderTape status={order.status} statuses={statuses} /></div>
+      <div className="order-page__tape"><OrderTape status={order.status} statuses={statuses} delivery={delivery.method} /></div>
 
       <div className="order-page__layout">
         <div className="order-page__items">
@@ -80,7 +80,7 @@ export default function OrderDetail() {
             <Facts rows={[
               ['Отримувач', recipient.fullName],
               ['Телефон', formatPhone(recipient.phone)],
-              [delivery.method === 'nova-poshta' ? 'Нова Пошта' : 'Укрпошта', deliveryAddress(delivery)],
+              [deliveryName(delivery.method), deliveryAddress(delivery)],
               ['Посилка', delivery.trackingNumber && (
                 <>
                   <a href={trackingUrl(delivery.method, delivery.trackingNumber)} target="_blank" rel="noreferrer">{delivery.trackingNumber}</a>

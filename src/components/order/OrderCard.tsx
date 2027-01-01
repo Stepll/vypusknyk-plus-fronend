@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import type { OrderResponse, OrderStatusResponse } from '../../api/types'
-import { trackingUrl } from '../../utils/delivery'
+import { deliveryAddress, PICKUP, trackingUrl } from '../../utils/delivery'
 import { formatDate } from '../../utils/formatDate'
 import OrderTape from './OrderTape'
 import './OrderCard.css'
@@ -24,13 +24,14 @@ export default function OrderCard({ order, statuses, to, children }: OrderCardPr
         <p>{formatDate(order.date)}</p>
         <p className="order-card__sum">{order.total} грн</p>
       </div>
-      {statuses.some(s => s.name === order.status) ? <OrderTape status={order.status} statuses={statuses} /> : <p>{order.status}</p>}
+      {statuses.some(s => s.name === order.status) ? <OrderTape status={order.status} statuses={statuses} delivery={delivery.method} /> : <p>{order.status}</p>}
       <ul className="order-card__items">
         {order.items.map((item, i) => <li key={i}>{item.name}, {item.qty} шт</li>)}
       </ul>
       <p className="order-card__note">
         {order.paymentName}
         {order.freeDelivery && ', доставка безкоштовна'}
+        {delivery.method === PICKUP && `, самовивіз: ${deliveryAddress(delivery)}`}
         {order.paidAmount > 0 && `, сплачено ${order.paidAmount} грн`}
         {delivery.trackingNumber && (
           <>

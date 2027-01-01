@@ -4,6 +4,7 @@ import type { DeliveryMethodResponse } from '../../api/types'
 import { useRootStore } from '../../stores/RootStore'
 import Choice, { Choices } from '../form/Choice'
 import Field from '../form/Field'
+import { PICKUP } from '../../utils/delivery'
 import { activeFields, emptyDelivery, type DeliveryValue } from './deliveryValue'
 import NovaPoshtaField from './NovaPoshtaFields'
 
@@ -29,7 +30,10 @@ export default function DeliveryFields({ id, methods, value, errors, onChange }:
 
   return (
     <>
-      <Field label="Служба доставки">
+      <Field
+        label="Спосіб доставки"
+        note={value.method === PICKUP ? 'За доставку платити не потрібно. Адресу й години покажемо в замовленні, а коли воно буде готове, повідомимо вас.' : undefined}
+      >
         <Choices>
           {methods.map(m => (
             <Choice key={m.slug} kind="chip" active={value.method === m.slug} onClick={() => { if (m.slug !== value.method) onChange(emptyDelivery(m.slug)) }}>

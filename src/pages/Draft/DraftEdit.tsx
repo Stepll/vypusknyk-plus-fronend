@@ -11,7 +11,7 @@ import Section from '../../components/ui/Section'
 import NamesTextarea from '../../components/ui/NamesTextarea'
 import NamesFields from '../../components/ui/NamesFields'
 import { itemNamesCount, quantityFor, readyTexts, tidyItem } from '../../utils/draft'
-import { deliveryAddress } from '../../utils/delivery'
+import { deliveryAddress, paymentLabel, PICKUP } from '../../utils/delivery'
 import { splitNames } from '../../utils/names'
 import { formatPhone, phoneDigits } from '../../utils/phone'
 import NovaPoshtaField, { type NovaPoshtaPoint } from '../../components/delivery/NovaPoshtaFields'
@@ -128,6 +128,7 @@ const DraftEdit = observer(function DraftEdit({ content, emblems, saving, error,
   const named = form.items.some(i => itemNamesCount(i) > 0)
   const payments = paymentMethods.filter(m => m.isEnabled && !(named && m.slug === 'cod'))
   const isNovaPoshta = form.delivery.method === 'nova-poshta'
+  const isPickup = form.delivery.method === PICKUP
   const { delivery, recipient } = form
 
   const patch = (next: Partial<CreateOrderPayload>) => setForm(prev => ({ ...prev, ...next }))
@@ -149,9 +150,9 @@ const DraftEdit = observer(function DraftEdit({ content, emblems, saving, error,
     if (!recipient.fullName.trim()) e.fullName = 'Вкажіть ПІБ'
     if (phoneDigits(recipient.phone).length < 12) e.phone = 'Вкажіть повний номер телефону'
     if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) e.email = 'Перевірте адресу пошти'
-    if (!delivery.city?.trim()) e.city = 'Вкажіть місто'
+    if (!isPickup && !delivery.city?.trim()) e.city = 'Вкажіть місто'
     if (isNovaPoshta && !delivery.warehouse?.trim()) e.warehouse = 'Вкажіть відділення або поштомат'
-    if (!isNovaPoshta && !/^\d{5}$/.test(delivery.postalCode?.trim() ?? '')) e.postalCode = 'Індекс має 5 цифр'
+    if (!isNovaPoshta && !isPickup && !/^\d{5}$/.test(delivery.postalCode?.trim() ?? '')) e.postalCode = 'Індекс має 5 цифр'
     if (paymentMethods.length && !payments.some(m => m.slug === form.payment)) e.payment = 'Оберіть спосіб оплати'
     setErrors(e)
     if (Object.keys(e).length > 0) return
@@ -191,7 +192,7 @@ const DraftEdit = observer(function DraftEdit({ content, emblems, saving, error,
       </Section>
 
       <Section title="Доставка й оплата">
-        <Field htmlFor="draft-delivery" label="Служба доставки">
+        <Field htmlFor="draft-delivery" label="Спосіб доставки">
           <Select id="draft-delivery" size="large" value={delivery.method} onChange={changeMethod}
             options={deliveryMethods.map(m => ({ value: m.slug, label: m.name }))} />
         </Field>
@@ -208,7 +209,7 @@ const DraftEdit = observer(function DraftEdit({ content, emblems, saving, error,
               onChange={changePoint} onUnavailable={() => setManual(true)} />
           </Field>
         ))}
-        {!isNovaPoshta && (
+        {!isNovaPoshta && !isPickup && (
           <>
             <Field htmlFor="draft-city" half label="Місто" error={errors.city}>
               <Input id="draft-city" size="large" value={delivery.city} onChange={e => patch({ delivery: { ...delivery, city: e.target.value } })} />
@@ -221,7 +222,7 @@ const DraftEdit = observer(function DraftEdit({ content, emblems, saving, error,
 
         <Field htmlFor="draft-payment" label="Оплата" error={errors.payment}>
           <Select id="draft-payment" size="large" value={form.payment} onChange={payment => patch({ payment })}
-            options={payments.map(m => ({ value: m.slug, label: m.name }))} />
+            options={payments.map(m => ({ value: m.slug, label: paymentLabel(m, delivery.method) }))} />
         </Field>
         <Field htmlFor="draft-comment" label="Коментар">
           <Input.TextArea id="draft-comment" value={form.comment} maxLength={1000} autoSize={{ minRows: 3, maxRows: 8 }}
