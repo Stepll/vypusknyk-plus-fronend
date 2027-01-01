@@ -18,6 +18,7 @@ const PAGES = [
   '/faq',
   '/privacy',
   '/terms',
+  '/returns',
 ]
 
 export async function GET() {

@@ -48,6 +48,7 @@ export default observer(function Footer() {
             <h2>Інформація</h2>
             <Link to="/faq">Питання та відповіді</Link>
             <Link to="/delivery">Доставка та оплата</Link>
+            <Link to="/returns">Повернення та обмін</Link>
             <Link to="/terms">Умови використання</Link>
             <Link to="/privacy">Політика конфіденційності</Link>
             <a href="/llms.txt">Для AI-помічників</a>

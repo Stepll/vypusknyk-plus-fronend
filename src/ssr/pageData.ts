@@ -24,6 +24,7 @@ const PAGES: Record<string, PageData> = {
   '/faq': { main: infoPagePath('faq'), other: [] },
   '/privacy': { main: infoPagePath('privacy'), other: [] },
   '/terms': { main: infoPagePath('terms'), other: [] },
+  '/returns': { main: infoPagePath('returns'), other: [] },
 }
 
 /** API paths the page is built from. undefined = the page is not rendered on the server. */

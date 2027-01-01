@@ -24,7 +24,7 @@
     { "source": "/photo/:id(\\d+)/:file([\\w-]+).jpg", "destination": "/api/photo?id=:id&file=:file" },
     { "source": "/", "destination": "/api/render?path=/" },
     {
-      "source": "/:page(catalog|constructor|order|events|promotions|about|contacts|delivery|faq|privacy|terms)",
+      "source": "/:page(catalog|constructor|order|events|promotions|about|contacts|delivery|faq|privacy|terms|returns)",
       "destination": "/api/render?path=/:page"
     },
     { "source": "/catalog/:id(\\d+)", "destination": "/api/render?path=/catalog/:id" },
