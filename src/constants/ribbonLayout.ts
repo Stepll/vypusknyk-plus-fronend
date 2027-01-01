@@ -12,6 +12,8 @@ export const SUB_FONT = 24
 export const EMBLEM_SCALE = 1.7
 export const EMBLEM_GAP = 14
 export const EMBLEM_FIELD = { w: 48, h: 52 }
+/** Number of the bell with flowers: ribbons drawn without a design of their own have it, and the constructor begins with it */
+export const DEFAULT_EMBLEM = 6
 /** Number of the only emblem that 3D print has: rhombuses and a bell before the inscription, embroidery after it. Both are wider than other emblems */
 export const EMBLEM_3D = 5
 export const EMBLEM_3D_LEFT = { w: 94, h: 62 }

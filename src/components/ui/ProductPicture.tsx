@@ -6,7 +6,8 @@ import { GRADUATION_YEAR } from '../../constants/graduation'
 import {
   RIBBON_H, MAIN_FONT, EMBLEM_SCALE, EMBLEM_GAP, MAIN_Y,
 } from '../../constants/ribbonLayout'
-import { EmblemShape } from './RibbonEditorPreview'
+import { useDefaultEmblem } from '../../hooks/useDefaultEmblem'
+import { EmblemFromUrl } from './RibbonEditorPreview'
 import './ProductPicture.css'
 
 const GOLD = '#c9a84c'
@@ -25,6 +26,7 @@ const STAR = 'M0 -30 L8.8 -9.3 L28.5 -9.3 L12.6 3.6 L17.6 24.3 L0 12 L-17.6 24.3
 /** The drawings use a 400x260 field. The ribbon goes past its sides so it reaches the card edges */
 function Ribbon({ name, color = 'blue-yellow' }: { name: string; color?: RibbonColor }) {
   const sheen = `sheen-${useId().replace(/:/g, '')}`
+  const emblem = useDefaultEmblem()
   const fill = fabricHex(color)
   const text = INSCRIPTION[productInscription(color)]
   const inscription = inscriptionOf(name)
@@ -55,7 +57,7 @@ function Ribbon({ name, color = 'blue-yellow' }: { name: string; color?: RibbonC
         {...outline}
         strokeWidth={4}
       >
-        <EmblemShape k={0} color={text} opacity={1} />
+        {emblem && <EmblemFromUrl url={emblem} color={text} opacity={1} />}
       </g>
       <text
         x={left + emblemW + EMBLEM_GAP} y={MAIN_Y}

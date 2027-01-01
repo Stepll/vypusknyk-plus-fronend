@@ -3,6 +3,8 @@
   aspect-ratio: var(--ribbon-full);
   overflow: hidden;
   filter: drop-shadow(0 5px 6px rgba(10, 25, 20, 0.36));
+  /* A font without bold or slanting letters is printed as it is */
+  font-synthesis: none;
 }
 
 .ribbon-editor-wrap--tight {

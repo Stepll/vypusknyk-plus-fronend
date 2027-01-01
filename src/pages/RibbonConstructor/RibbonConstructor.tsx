@@ -515,7 +515,7 @@ const RibbonConstructor = observer(function RibbonConstructor() {
                     kind="chip"
                     status={status}
                     active={form.font === f.slug}
-                    style={{ fontFamily: f.fontFamily, fontStyle: 'italic' }}
+                    style={{ fontFamily: f.fontFamily, fontStyle: 'italic', fontSynthesis: 'none' }}
                     onClick={() => status.disabled ? forceSelect('font', f.slug) : update({ font: f.slug as RibbonState['font'] })}
                   >
                     {f.name}

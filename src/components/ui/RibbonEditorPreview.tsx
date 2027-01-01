@@ -14,6 +14,7 @@ import { GRADUATION_YEAR } from '../../constants/graduation'
 import { fabricHex, FLAG_YELLOW } from '../../constants/fabric'
 import './RibbonEditorPreview.css'
 import { cleanSvg } from '../../utils/cleanSvg'
+import { useDefaultEmblem } from '../../hooks/useDefaultEmblem'
 
 // ─── Lookups ──────────────────────────────────────────────────────────────────
 
@@ -43,7 +44,7 @@ interface EmblemFromUrlProps { url: string; color: string; opacity?: number; fie
 
 const EMBLEM_OUTLINE = 4 / EMBLEM_SCALE
 
-function EmblemFromUrl({ url, color, opacity = 0.92, field = EMBLEM_FIELD }: EmblemFromUrlProps) {
+export function EmblemFromUrl({ url, color, opacity = 0.92, field = EMBLEM_FIELD }: EmblemFromUrlProps) {
   const innerRef = useRef<SVGGElement>(null)
 
   useEffect(() => {
@@ -83,7 +84,7 @@ function EmblemFromUrl({ url, color, opacity = 0.92, field = EMBLEM_FIELD }: Emb
 }
 
 // ─── Emblem shapes (native viewBox 0 0 48 52) ────────────────────────────────
-// 1-4 can no longer be chosen, ribbons made earlier have them
+// They can no longer be chosen, ribbons made earlier have them
 
 export function EmblemShape({ k, color, opacity = 0.92 }: { k: number; color: string; opacity?: number }) {
   const p = { fill: color, fillOpacity: opacity }
@@ -155,6 +156,7 @@ export interface RibbonEditorPreviewProps {
   extraTextColor?: ExtraTextColor
   font?:           Font
   fontFamily?:     string
+  /** The bell with flowers when not given */
   emblemKey?:      number
   emblems?:        EmblemEntry[]
   /** Crop the empty ends so the inscription is as large as the place allows. Always so on phones */
@@ -174,7 +176,7 @@ export default function RibbonEditorPreview({
   extraTextColor = 'white',
   font           = 'classic',
   fontFamily:    fontFamilyProp,
-  emblemKey      = 0,
+  emblemKey,
   emblems,
   tight          = false,
   whole          = false,
@@ -219,11 +221,13 @@ export default function RibbonEditorPreview({
   useEffect(() => {
     measure()
     // A web font may arrive after the first draw
-    document.fonts?.ready.then(measure)
+    document.fonts?.addEventListener('loadingdone', measure)
+    return () => document.fonts?.removeEventListener('loadingdone', measure)
   }, [mainText, fontFamily, measure])
 
   const emblemEntry    = emblems?.find(e => e.sortOrder === emblemKey)
-  const emblemSvgLeft  = emblemEntry?.svgUrlLeft  ?? null
+  const defaultEmblem  = useDefaultEmblem(emblemKey === undefined)
+  const emblemSvgLeft  = emblemEntry?.svgUrlLeft ?? defaultEmblem
   const emblemSvgRight = emblemEntry?.svgUrlRight ?? null
 
   const is3D           = emblemKey === EMBLEM_3D
@@ -321,7 +325,7 @@ export default function RibbonEditorPreview({
           <g transform={`translate(${contentX}, ${leftY}) scale(${EMBLEM_SCALE})`} {...emblemOutline}>
             {emblemSvgLeft
               ? <EmblemFromUrl url={emblemSvgLeft} color={textHex} field={leftField} opacity={is3D ? 1 : undefined} />
-              : <EmblemShape k={emblemKey} color={textHex} />}
+              : emblemKey !== undefined && <EmblemShape k={emblemKey} color={textHex} />}
           </g>
 
           {/* Right emblem is a mirror of the left one, only 3D print has another picture there */}

@@ -317,6 +317,8 @@ src/
 - `EmblemFromUrl` — компонент що завантажує SVG через `fetch`, кешує в `_svgCache`, інжектує через `ref.current.innerHTML` (обхід обмеження React на `dangerouslySetInnerHTML` в SVG)
 - Auto-scaling: парсить `viewBox` → `scale = min(48/vbW, 52/vbH)` → центрує через `translate(tx, ty) scale(scale)`
 - Права емблема є, якщо має файл. Звичайна віддзеркалюється. Емблема 3Д-друку (`EMBLEM_3D`, номер 5) має дві різні картинки, ширші за інші (`EMBLEM_3D_LEFT`, `EMBLEM_3D_RIGHT` у `ribbonLayout.ts`), свої кольори й тінь, а напис білий край. Ті самі числа в адмінці, боті й Corel
+- Стрічка без `emblemKey` (каталог, «Про нас», 404 та інші) має «Дзвоник із квітами» (`DEFAULT_EMBLEM`, номер 6), файл дає `useDefaultEmblem`. Малюнки в `EmblemShape` лише для старих замовлень
+- `font-synthesis: none` у стрічки: шрифт без жирних чи похилих літер малюється таким, яким його надрукують
 
 ---
 
