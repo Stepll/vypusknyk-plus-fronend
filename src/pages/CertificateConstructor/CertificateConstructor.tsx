@@ -29,9 +29,11 @@ import type {
 import { GRADUATION_YEAR } from '../../constants/graduation'
 import { splitNames } from '../../utils/names'
 import { plural } from '../../utils/plural'
+import { countStep } from '../../utils/channel'
 import './CertificateConstructor.css'
 
 const CertificateConstructor = observer(function CertificateConstructor() {
+  useEffect(() => countStep('product'), [])
   const { cart, toast, auth, settings } = useRootStore()
 
   const [designName, setDesignName]   = useState('Моя грамота')

@@ -14,6 +14,7 @@ import PeakSeasonBanner from '../../components/ui/PeakSeasonBanner'
 import NamesFields from '../../components/ui/NamesFields'
 import { countNames, splitNames, type NamesData } from '../../utils/names'
 import { plural } from '../../utils/plural'
+import { countStep } from '../../utils/channel'
 import { isDeliveryFree } from '../../utils/shopTerms'
 import { fabricHex, fabricSample } from '../../constants/fabric'
 import { designedRibbonTiers, nextTierHint, tierFor } from '../../constants/ribbonPrice'
@@ -88,6 +89,7 @@ import './RibbonConstructor.css'
 const EMPTY_NAMES: NamesData = { school: '', groups: [{ className: '', names: '' }] }
 
 const RibbonConstructor = observer(function RibbonConstructor() {
+  useEffect(() => countStep('product'), [])
   const { cart, toast, auth, settings } = useRootStore()
 
   const [designName, setDesignName]   = useState('Мій дизайн стрічки')

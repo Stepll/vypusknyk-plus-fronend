@@ -13,7 +13,7 @@ import { useRootStore } from '../../stores/RootStore'
 import { cartItemTotal, hasNames, toOrderItem } from '../../stores/CartStore'
 import { getSavedDelivery } from '../../api/account'
 import { createOrder } from '../../api/orders'
-import { orderAdClick, orderChannel } from '../../utils/channel'
+import { countStep, orderAdClick, orderChannel } from '../../utils/channel'
 import { getGuestToken } from '../../api/guest'
 import { getDeliveryMethods } from '../../api/delivery-methods'
 import { getPaymentMethods } from '../../api/payment-methods'
@@ -117,6 +117,7 @@ const Checkout = observer(function Checkout() {
   }, [auth.isLoggedIn])
 
   useEffect(() => {
+    if (cart.items.length > 0) countStep('checkout')
     cart.refreshPrices().then(messages => messages.forEach(m => toast.show(m)))
   }, [cart, toast])
 
@@ -184,6 +185,7 @@ const Checkout = observer(function Checkout() {
         channel: orderChannel(),
         adClick: orderAdClick(),
       })
+      countStep('order')
       setSubmitted(true)
       cart.clear()
       navigate('/order-success', { state: { order } })

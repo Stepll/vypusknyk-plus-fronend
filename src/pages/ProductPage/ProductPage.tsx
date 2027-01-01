@@ -20,6 +20,7 @@ import { freeDeliveryFrom, isDeliveryFree, productionDays } from '../../utils/sh
 import VariantPicker from '../../components/ui/VariantPicker'
 import ProductPicture from '../../components/ui/ProductPicture'
 import { plural } from '../../utils/plural'
+import { countStep } from '../../utils/channel'
 import { usePageMeta } from '../../hooks/usePageMeta'
 import { nextTierHint, readyRibbonTiers, tierFor } from '../../constants/ribbonPrice'
 import './ProductPage.css'
@@ -67,6 +68,7 @@ const ProductPage = observer(function ProductPage() {
   const { cart, toast, settings } = useRootStore()
 
   const [product, setProduct] = useState(() => knownProduct(id) ?? null)
+  useEffect(() => { if (product) countStep('product') }, [product])
   usePageMeta(product?.name, product?.description)
   const [related, setRelated] = useState(() => knownRelated(id))
 

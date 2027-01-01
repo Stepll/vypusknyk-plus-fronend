@@ -1,5 +1,6 @@
 const SEEN_KEY = 'visit'
 const CHANNEL_KEY = 'channel'
+const STEP_KEY = 'visit_step'
 const CLICK_KEY = 'ad_click'
 const REMEMBER_MS = 30 * 24 * 60 * 60 * 1000
 
@@ -27,6 +28,12 @@ export function adClickOf(search: string): string | undefined {
     const id = params.get(name)
     if (id && /^[\w-]{10,250}$/.test(id)) return `${name}=${id}`
   }
+}
+
+function send(what: 'visit' | 'steps', body: object) {
+  fetch(`${import.meta.env.VITE_API_URL ?? ''}/api/v1/metrics/${what}`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), keepalive: true,
+  }).catch(() => {})
 }
 
 function hostOf(address: string): string {
@@ -59,10 +66,27 @@ export function countVisit() {
     sessionStorage.setItem(SEEN_KEY, channel)
     if (channel !== 'direct') localStorage.setItem(CHANNEL_KEY, JSON.stringify({ channel, at: Date.now() }))
 
-    fetch(`${import.meta.env.VITE_API_URL ?? ''}/api/v1/metrics/visit`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ channel }), keepalive: true,
-    }).catch(() => {})
+    sessionStorage.removeItem(STEP_KEY)
+    send('visit', { channel })
   } catch { /* storage is closed in this browser: the shop works without statistics */ }
+}
+
+/** The way to an order. The same names as in VisitStep of the backend */
+const STEPS = ['product', 'cart', 'checkout', 'order'] as const
+
+/**
+ * Tells the shop how far the visit has gone: one word, each only once in a visit. The steps before it are counted too,
+ * so that a buyer who comes back to yesterday's cart does not make more checkouts than carts.
+ */
+export function countStep(step: typeof STEPS[number]) {
+  try {
+    if (!sessionStorage.getItem(SEEN_KEY)) return // not counted as a visit
+    const done = Number(sessionStorage.getItem(STEP_KEY) ?? 0)
+    const now = STEPS.indexOf(step) + 1
+    if (now <= done) return
+    sessionStorage.setItem(STEP_KEY, String(now))
+    send('steps', { steps: STEPS.slice(done, now) })
+  } catch { /* the shop works without statistics */ }
 }
 
 /** The last click on an ad, for the order. Kept apart from the channel: people often click an ad and come back later from a search. */

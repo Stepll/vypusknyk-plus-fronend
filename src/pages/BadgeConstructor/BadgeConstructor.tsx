@@ -27,6 +27,7 @@ import { getBadgeFonts } from '../../api/badge-fonts'
 import { getBadgeTextSizes } from '../../api/badge-text-sizes'
 import type { BadgeSizeResponse, BadgeImageResponse, BadgeTextColorResponse, BadgeFontResponse, BadgeTextSizeResponse } from '../../api/types'
 import { plural } from '../../utils/plural'
+import { countStep } from '../../utils/channel'
 import { GRADUATION_YEAR } from '../../constants/graduation'
 import { preparePhoto } from '../../utils/photo'
 import { splitNames } from '../../utils/names'
@@ -39,6 +40,7 @@ interface BadgeNames {
 }
 
 const BadgeConstructor = observer(function BadgeConstructor() {
+  useEffect(() => countStep('product'), [])
   const { cart, toast, auth, settings } = useRootStore()
 
   const [designName, setDesignName]   = useState('Мій значок')

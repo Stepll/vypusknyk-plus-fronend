@@ -2,6 +2,7 @@ import { makeAutoObservable, reaction, runInAction, toJS } from 'mobx'
 import { getCartState, quoteItems, saveCartState } from '../api/cart'
 import type { OrderItemPayload } from '../api/orders'
 import { tierFor, type PriceTier } from '../constants/ribbonPrice'
+import { countStep } from '../utils/channel'
 import { countNames, type NamesData } from '../utils/names'
 
 export const NAMED_PRICE_EXTRA = 20
@@ -245,6 +246,7 @@ class CartStore {
 
   addItem(item: Omit<CartItem, 'id'>): void {
     this.items.push({ ...item, id: generateId() })
+    countStep('cart')
   }
 
   removeItem(id: string): void {
