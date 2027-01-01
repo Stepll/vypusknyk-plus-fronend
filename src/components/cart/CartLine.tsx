@@ -55,6 +55,8 @@ function Names({ data }: { data: NamesData }) {
 
 interface CartLineProps {
   item: CartItem
+  /** Everything that will be ordered together with it, the item too */
+  all: CartItem[]
   minQty?: number
   /** Page of the product */
   to?: string
@@ -64,14 +66,14 @@ interface CartLineProps {
 }
 
 /** One thing in the cart, with its picture, price and quantity */
-export default function CartLine({ item, minQty, to, onQty, onRemove, children }: CartLineProps) {
+export default function CartLine({ item, all, minQty, to, onQty, onRemove, children }: CartLineProps) {
   const facts = itemFacts(item)
   return (
     <li className="cart-item">
       <Picture item={item} />
       <div className="cart-item__text">
         <h2>{to ? <Link to={to}>{item.productName}</Link> : item.productName}</h2>
-        <PriceBreakdown item={item} className="cart-item__price" />
+        <PriceBreakdown item={item} all={all} className="cart-item__price" />
         {facts.length > 0 && (
           <dl className="cart-item__facts">
             {facts.map(([label, value]) => (
@@ -86,7 +88,7 @@ export default function CartLine({ item, minQty, to, onQty, onRemove, children }
         {children}
       </div>
       <div className="cart-item__side">
-        <p className="cart-item__total">{cartItemTotal(item)} грн</p>
+        <p className="cart-item__total">{cartItemTotal(item, all)} грн</p>
         <QtyStepper value={item.qty} min={minQty} onChange={onQty} />
         <button type="button" className="cart-item__remove" onClick={onRemove}>Видалити</button>
       </div>

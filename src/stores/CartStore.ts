@@ -1,7 +1,7 @@
 import { makeAutoObservable, reaction, runInAction, toJS } from 'mobx'
 import { getCartState, quoteItems, saveCartState } from '../api/cart'
 import type { OrderItemPayload } from '../api/orders'
-import { tierFor, type PriceTier } from '../constants/ribbonPrice'
+import { fabricOf, tierFor, type PriceTier } from '../constants/ribbonPrice'
 import { countStep } from '../utils/channel'
 import { countNames, type NamesData } from '../utils/names'
 
@@ -78,9 +78,16 @@ export interface CartItem {
   certificateCustomization?: CertificateCustomization
 }
 
-/** Price of one item without a name and with it */
-export function unitPrice(item: CartItem): { plain: number; named: number } {
-  return item.tiers ? tierFor(item.tiers, item.qty) : { plain: item.basePrice, named: item.basePrice + NAMED_PRICE_EXTRA }
+/** How many ribbons of this fabric the items have together: a class takes «Випускник» and «Випускниця» in two lines */
+export function ribbonsOf(fabric: string, items: CartItem[]): number {
+  return items.reduce((sum, i) => i.tiers && itemFabric(i) === fabric ? sum + i.qty : sum, 0)
+}
+
+export const itemFabric = (item: CartItem) => item.ribbonCustomization?.material ?? fabricOf(item.productName)
+
+/** Price of one item without a name and with it. `all` are the things of the same order, this one too */
+export function unitPrice(item: CartItem, all: CartItem[]): { plain: number; named: number } {
+  return item.tiers ? tierFor(item.tiers, ribbonsOf(itemFabric(item), all)) : { plain: item.basePrice, named: item.basePrice + NAMED_PRICE_EXTRA }
 }
 
 /** Such things are made only after a prepayment. The same rule as OrderPricingService.HasNames on the server. */
@@ -90,20 +97,20 @@ export function hasNames(item: CartItem): boolean {
     || (item.certificateCustomization?.namesCount ?? 0) > 0
 }
 
-export function cartItemTotal(item: CartItem): number {
-  const price = unitPrice(item)
+export function cartItemTotal(item: CartItem, all: CartItem[]): number {
+  const price = unitPrice(item, all)
   if (!item.namesData) return item.qty * price.plain
   const named = Math.min(countNames(item.namesData.groups), item.qty)
   const regular = item.qty - named
   return named * price.named + regular * price.plain
 }
 
-export function toOrderItem(item: CartItem): OrderItemPayload {
+export function toOrderItem(item: CartItem, all: CartItem[]): OrderItemPayload {
   return {
     productId: item.productId,
     name: item.productName,
     qty: item.qty,
-    price: cartItemTotal(item) / item.qty,
+    price: cartItemTotal(item, all) / item.qty,
     namesData: item.namesData ?? undefined,
     ribbonCustomization: item.ribbonCustomization,
     badgeCustomization: item.badgeCustomization,
@@ -212,27 +219,26 @@ class CartStore {
     const ids = this.items.map(i => i.id)
     let quotes
     try {
-      quotes = await quoteItems(this.items.map(toOrderItem))
+      quotes = await quoteItems(this.items.map(i => toOrderItem(i, this.items)))
     } catch {
       return []
     }
 
     const messages: string[] = []
-    let changed = false
+    const totals = () => this.items.map(i => cartItemTotal(i, this.items)).join()
+    const before = totals()
     runInAction(() => {
       quotes.forEach((quote, n) => {
         const item = this.items.find(i => i.id === ids[n])
         if (!item) return
         if (quote.error) messages.push(`«${item.productName}»: ${quote.error}`)
         else {
-          const before = cartItemTotal(item)
           item.basePrice = quote.basePrice
           item.tiers = quote.tiers
-          if (cartItemTotal(item) !== before) changed = true
         }
       })
     })
-    if (changed) messages.push('Ціни в кошику оновлено')
+    if (totals() !== before) messages.push('Ціни в кошику оновлено')
     return messages
   }
 
@@ -241,7 +247,7 @@ class CartStore {
   }
 
   get totalPrice(): number {
-    return this.items.reduce((sum, item) => sum + cartItemTotal(item), 0)
+    return this.items.reduce((sum, item) => sum + cartItemTotal(item, this.items), 0)
   }
 
   addItem(item: Omit<CartItem, 'id'>): void {

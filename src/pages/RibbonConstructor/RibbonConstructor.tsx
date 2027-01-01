@@ -17,7 +17,8 @@ import { plural } from '../../utils/plural'
 import { countStep } from '../../utils/channel'
 import { isDeliveryFree } from '../../utils/shopTerms'
 import { fabricHex, fabricSample } from '../../constants/fabric'
-import { designedRibbonTiers, nextTierHint, tierFor } from '../../constants/ribbonPrice'
+import { designedRibbonTiers, nextTierHint, tierFor, tiersAfter, togetherNote } from '../../constants/ribbonPrice'
+import { ribbonsOf } from '../../stores/CartStore'
 import { useRootStore } from '../../stores/RootStore'
 import RibbonEditorPreview, { EmblemIcon } from '../../components/ui/RibbonEditorPreview'
 import {
@@ -147,11 +148,12 @@ const RibbonConstructor = observer(function RibbonConstructor() {
     modifiers: (apiMaterials.find(m => m.slug === form.material)?.priceModifier ?? 0)
       + (apiColors.find(c => c.slug === form.color)?.priceModifier ?? 0),
   })
+  const inCart = ribbonsOf(form.material, cart.items)
   const minQty = Math.max(namedCount, 1)
   const qty = Math.max(manualQty, minQty)
-  const price = tierFor(tiers, qty)
+  const price = tierFor(tiers, qty + inCart)
   const total = price.named * namedCount + price.plain * (qty - namedCount)
-  const hint = nextTierHint(tiers, qty, namedCount > 0 ? 'named' : 'plain')
+  const hint = nextTierHint(tiers, qty + inCart, namedCount > 0 ? 'named' : 'plain')
 
   function getFieldValue(state: RibbonState, fieldType: string): string | null {
     switch (fieldType) {
@@ -329,7 +331,7 @@ const RibbonConstructor = observer(function RibbonConstructor() {
         <MeasuringTape
           value={qty}
           onChange={setManualQty}
-          tiers={tiers}
+          tiers={tiersAfter(tiers, inCart)}
           kind={namedCount > 0 ? 'named' : 'plain'}
         />
       </div>
@@ -351,6 +353,7 @@ const RibbonConstructor = observer(function RibbonConstructor() {
             {isDeliveryFree(total, settings) && 'Доставка безкоштовна.'}
           </p>
           {namedCount === 0 && <p>З іменем по {price.named} грн: впишіть імена у список класу.</p>}
+          {inCart > 0 && <p>{togetherNote(inCart)}</p>}
         </ConstructorTotal>
       </div>
 

@@ -58,7 +58,7 @@ const RepeatOrder = observer(function RepeatOrder() {
 
   const shown = useMemo(() => lines?.filter(l => !l.removed) ?? [], [lines])
   // Names and quantities change the price, the price itself must not ask for it again
-  const request = useMemo(() => JSON.stringify(shown.map(l => [l.id, toOrderItem(toCartItem(l))])), [shown])
+  const request = useMemo(() => JSON.stringify(shown.map(l => toCartItem(l)).map((item, _, all) => [item.id, toOrderItem(item, all)])), [shown])
 
   useEffect(() => {
     const asked = JSON.parse(request) as [string, ReturnType<typeof toOrderItem>][]
@@ -110,7 +110,9 @@ const RepeatOrder = observer(function RepeatOrder() {
 
   const rows = shown.map(line => ({ line, item: toCartItem(line, quotes?.[line.id]), problem: quotes?.[line.id]?.error }))
   const good = rows.filter(r => !r.problem)
-  const total = Number(good.reduce((sum, r) => sum + cartItemTotal(r.item), 0).toFixed(2))
+  // They will lie in the cart together with what is already there
+  const all = [...cart.items, ...good.map(r => r.item)]
+  const total = Number(good.reduce((sum, r) => sum + cartItemTotal(r.item, all), 0).toFixed(2))
   const minAmount = settings.getNumber('min_order_amount', 0)
   const named = shown.some(l => lineNames(l) > 0)
   const naming = shown.find(l => l.id === namesFor)
@@ -145,6 +147,7 @@ const RepeatOrder = observer(function RepeatOrder() {
               <CartLine
                 key={line.id}
                 item={item}
+                all={all}
                 to={line.product && `/catalog/${line.product.id}`}
                 minQty={minQty(line)}
                 onQty={qty => change(line.id, l => ({ ...l, qty }))}

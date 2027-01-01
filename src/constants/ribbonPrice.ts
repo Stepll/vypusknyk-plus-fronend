@@ -1,6 +1,6 @@
 import type SettingsStore from '../stores/SettingsStore'
 
-/** Prices of one ribbon when the cart line has at least `from` of them */
+/** Prices of one ribbon when the order has at least `from` ribbons of its fabric */
 export interface PriceTier {
   from: number
   plain: number
@@ -57,7 +57,7 @@ export function designedRibbonTiers(
  * A ribbon that costs exactly as a common one with a name is that ribbon, so the whole price list is for it
  */
 export function readyRibbonTiers(settings: SettingsStore, name: string, price: number): PriceTier[] {
-  const satin = /сатин/i.test(name)
+  const satin = fabricOf(name) === 'satin'
   const key = satin ? 'price_satin_named' : 'price_ribbon_named'
   const tiers = buildTiers(settings, price, satin)
   if (price === settings.getNumber(key, RIBBON_PRICE_DEFAULTS[key])) return tiers
@@ -66,13 +66,28 @@ export function readyRibbonTiers(settings: SettingsStore, name: string, price: n
     .filter((t, i, all) => i === 0 || t.named !== all[i - 1].named)
 }
 
+/** Ribbons of one fabric are counted together, whatever is written on them. The same words as the materials of the constructor */
+export function fabricOf(name: string): string {
+  return /сатин/i.test(name) ? 'satin' : /шовк/i.test(name) ? 'silk' : 'atlas'
+}
+
+/** Prices by quantity of what is being added, when the cart already has `inCart` ribbons of the same fabric */
+export function tiersAfter(tiers: PriceTier[], inCart: number): PriceTier[] {
+  return tiers
+    .map(t => ({ ...t, from: Math.max(1, t.from - inCart) }))
+    .filter((t, i, all) => all[i + 1]?.from !== t.from)
+}
+
+/** Why a few more ribbons may already have the price for a large quantity */
+export const togetherNote = (inCart: number) => `У кошику вже ${inCart} шт з цієї тканини, ціну рахуємо разом із ними.`
+
 export function tierFor(tiers: PriceTier[], qty: number): PriceTier {
   return [...tiers].reverse().find(t => t.from <= qty) ?? tiers[0]
 }
 
-/** «Від 20 шт: 80 грн», or '' when more ribbons do not make one cheaper */
+/** «Від 20 шт з цієї тканини: 80 грн», or '' when more ribbons do not make one cheaper */
 export function nextTierHint(tiers: PriceTier[], qty: number, kind: 'plain' | 'named'): string {
   const now = tierFor(tiers, qty)[kind]
   const next = tiers.find(t => t.from > qty && t[kind] < now)
-  return next ? `Від ${next.from} шт: ${next[kind]} грн за стрічку` : ''
+  return next ? `Від ${next.from} шт з цієї тканини: ${next[kind]} грн за стрічку, навіть з різними написами` : ''
 }

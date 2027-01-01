@@ -23,7 +23,8 @@ import { landingOf, landingPath } from '../../constants/landings'
 import { plural } from '../../utils/plural'
 import { countStep } from '../../utils/channel'
 import { usePageMeta } from '../../hooks/usePageMeta'
-import { nextTierHint, readyRibbonTiers, tierFor } from '../../constants/ribbonPrice'
+import { fabricOf, nextTierHint, readyRibbonTiers, tierFor, tiersAfter, togetherNote } from '../../constants/ribbonPrice'
+import { ribbonsOf } from '../../stores/CartStore'
 import './ProductPage.css'
 
 const deliveryRows = (production: string | undefined, ready: boolean, freeFrom: number) => [
@@ -115,9 +116,10 @@ const ProductPage = observer(function ProductPage() {
   const qty = Math.max(chosenQty, minQty)
   const unnamed = qty - namedCount
   const tiers = takesNames ? readyRibbonTiers(settings, product.name, product.price) : undefined
-  const price = tiers ? tierFor(tiers, qty) : { plain: product.price, named: product.price }
+  const inCart = tiers ? ribbonsOf(fabricOf(product.name), cart.items) : 0
+  const price = tiers ? tierFor(tiers, qty + inCart) : { plain: product.price, named: product.price }
   const total = namedCount * price.named + unnamed * price.plain
-  const hint = tiers ? nextTierHint(tiers, qty, 'named') : ''
+  const hint = tiers ? nextTierHint(tiers, qty + inCart, 'named') : ''
 
   // `product` is known here, but not inside a function declared below
   const shown = product
@@ -196,6 +198,7 @@ const ProductPage = observer(function ProductPage() {
           {isDeliveryFree(total, settings) && 'Доставка безкоштовна.'}
         </p>
         {takesNames && namedCount === 0 && <p>З іменем по {price.named} грн{hint && `. ${hint}`}</p>}
+        {tiers && tiers.length > 1 && inCart > 0 && <p>{togetherNote(inCart)}</p>}
         {product.availability === 'in_stock' && <p>В наявності</p>}
         {minOrder > 1 && <p>Мінімальне замовлення: {minOrder} шт</p>}
       </div>
@@ -229,7 +232,7 @@ const ProductPage = observer(function ProductPage() {
               school={namesData.school || undefined}
             />
           </CuttingMat>
-          {tiers && !out && <MeasuringTape value={qty} onChange={setQty} tiers={tiers} kind={namedCount > 0 ? 'named' : 'plain'} />}
+          {tiers && !out && <MeasuringTape value={qty} onChange={setQty} tiers={tiersAfter(tiers, inCart)} kind={namedCount > 0 ? 'named' : 'plain'} />}
           <div className="container">{picker}{buy}</div>
         </>
       ) : (

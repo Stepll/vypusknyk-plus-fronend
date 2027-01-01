@@ -7,9 +7,9 @@ import { getProduct, productPath } from '../../api/products'
 import type { ProductResponse } from '../../api/types'
 import CartLine from '../../components/cart/CartLine'
 import NamesDrawer from '../../components/ui/NamesDrawer'
-import { nextTierHint, readyRibbonTiers, tierFor } from '../../constants/ribbonPrice'
+import { nextTierHint, readyRibbonTiers } from '../../constants/ribbonPrice'
 import { initialData } from '../../ssr/initialData'
-import { cartItemTotal, type CartItem } from '../../stores/CartStore'
+import { cartItemTotal, itemFabric, ribbonsOf, unitPrice, type CartItem } from '../../stores/CartStore'
 import { useRootStore } from '../../stores/RootStore'
 import { parseCartLink } from '../../utils/cartLink'
 import { countNames, type NamesData } from '../../utils/names'
@@ -89,7 +89,9 @@ const CartLinkContent = observer(function CartLinkContent({ search }: { search: 
     }
     return [{ product, minimum, names, item }]
   })
-  const total = lines.reduce((sum, l) => sum + cartItemTotal(l.item), 0)
+  // They will lie in the cart together with what is already there
+  const all = [...cart.items, ...lines.map(l => l.item)]
+  const total = lines.reduce((sum, l) => sum + cartItemTotal(l.item, all), 0)
   const minAmount = settings.getNumber('min_order_amount', 0)
   const naming = lines.find(l => l.product.id === namesFor)
 
@@ -142,12 +144,13 @@ const CartLinkContent = observer(function CartLinkContent({ search }: { search: 
         <ul className="cart-items">
           {lines.map(({ product, minimum, item }) => {
             const named = item.namesData ? countNames(item.namesData.groups) : 0
-            const price = item.tiers && tierFor(item.tiers, item.qty)
-            const hint = item.tiers && nextTierHint(item.tiers, item.qty, 'named')
+            const price = item.tiers && unitPrice(item, all)
+            const hint = item.tiers && nextTierHint(item.tiers, ribbonsOf(itemFabric(item), all), 'named')
             return (
               <CartLine
                 key={product.id}
                 item={item}
+                all={all}
                 to={`/catalog/${product.id}`}
                 minQty={Math.max(minimum, named)}
                 onQty={qty => change(product.id, { qty })}

@@ -54,6 +54,7 @@ const Cart = observer(function Cart() {
               <CartLine
                 key={item.id}
                 item={item}
+                all={cart.items}
                 onQty={qty => cart.updateQty(item.id, qty)}
                 onRemove={() => cart.removeItem(item.id)}
               />

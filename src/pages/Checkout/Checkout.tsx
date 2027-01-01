@@ -126,7 +126,7 @@ const Checkout = observer(function Checkout() {
     const cartItems = cart.items.map(i => ({
       productId: i.productId ?? null,
       qty: i.qty,
-      unitPrice: cartItemTotal(i) / i.qty,
+      unitPrice: cartItemTotal(i, cart.items) / i.qty,
     }))
     calculateDiscount(cart.totalPrice, selectedPromoCardId ?? undefined, cartItems)
       .then(setDiscountInfo)
@@ -171,7 +171,7 @@ const Checkout = observer(function Checkout() {
     setSubmitting(true)
     try {
       const order = await createOrder({
-        items: cart.items.map(toOrderItem),
+        items: cart.items.map(i => toOrderItem(i, cart.items)),
         delivery: deliveryPayload(delivery),
         recipient: {
           fullName: form.fullName,
@@ -292,9 +292,9 @@ const Checkout = observer(function Checkout() {
               {cart.items.map(item => (
                 <li key={item.id}>
                   <p>{item.productName}</p>
-                  <p>{cartItemTotal(item)} грн</p>
+                  <p>{cartItemTotal(item, cart.items)} грн</p>
                   <div>
-                    <PriceBreakdown item={item} />
+                    <PriceBreakdown item={item} all={cart.items} />
                     {itemFacts(item).slice(0, 4).map(([, value]) => value).join(', ')}
                   </div>
                 </li>
