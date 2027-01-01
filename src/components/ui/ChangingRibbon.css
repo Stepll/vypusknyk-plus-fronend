@@ -2,6 +2,11 @@
   position: relative;
 }
 
+/* On phones a ribbon is as high as its inscription allows. Here all have the height of the longest one, 3D print, or the page would jump */
+.changing-ribbon .ribbon-editor-wrap {
+  --ribbon-tight: 7.8 !important;
+}
+
 .changing-ribbon__old {
   position: absolute;
   inset: 0;

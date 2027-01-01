@@ -30,9 +30,8 @@ export function useChangingLook(): ChangingLook {
   return { look, previous, pick: index => { setPicked(true); show(index) } }
 }
 
-/** The bell of the first ribbon is drawn by the page itself, so it is there from the start. Other emblems are files */
 const ribbon = ({ design, name }: ClassLook, emblems: RibbonEmblemResponse[]) => (
-  <RibbonEditorPreview {...design} emblems={design.emblemKey ? emblems : undefined} names={[name]} className="11-А" school="Ліцей №42" whole />
+  <RibbonEditorPreview {...design} emblems={emblems} names={[name]} className="11-А" school="Ліцей №42" whole />
 )
 
 /** One whole ribbon. A new design unrolls over the old one */

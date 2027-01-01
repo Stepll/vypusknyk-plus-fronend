@@ -84,6 +84,6 @@ export const DEFAULT_RIBBON_STATE: RibbonState = {
   textColor: 'white',
   extraTextColor: 'white',
   font: 'classic',
-  emblemKey: 0,
+  emblemKey: 6, // «Дзвоник із квітами», another one is taken if it is hidden
   classes: [],
 }

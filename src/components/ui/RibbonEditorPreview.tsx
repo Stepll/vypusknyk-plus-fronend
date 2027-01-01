@@ -236,7 +236,8 @@ export default function RibbonEditorPreview({
 
   // ─── Layout ───────────────────────────────────────────────────────────
   const textW = measuredW > 0 ? measuredW : mainText.length * MAIN_FONT * 0.58
-  const contentW = leftW + EMBLEM_GAP + textW + (emblemSvgRight ? EMBLEM_GAP + rightW : 0)
+  // 3D print always has both, the place is kept while the files load
+  const contentW = leftW + EMBLEM_GAP + textW + (emblemSvgRight || is3D ? EMBLEM_GAP + rightW : 0)
   const vbw = Math.max(whole ? FULL_VBW : CUT_VBW, contentW + SIDE_PAD * 2)
   const contentX = (vbw - contentW) / 2
 
