@@ -1,7 +1,8 @@
-Vypusk Script and Vypusk Script Bold are put together from open fonts:
+Vypusk Script, Vypusk Script Bold and Vypusk Swash are put together from open fonts:
 - letters and punctuation: Russkopis, X11 License, https://github.com/MihailJP/Russkopis
 - digits and the dash of Vypusk Script: Copyright 2022 The PinyonScript Project Authors (https://github.com/SorkinType/Pinyon)
-- digits and the dash of Vypusk Script Bold: Copyright 2020 The Bodoni Moda Project Authors (https://github.com/indestructible-type/Bodoni)
+- letters of Vypusk Swash are made narrower, its capitals have added curls
+- digits and the dash of Vypusk Script Bold and Vypusk Swash: Copyright 2020 The Bodoni Moda Project Authors (https://github.com/indestructible-type/Bodoni)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import type { Product } from '../../types/product'
 import { fabricHex, fabricSample, productInscription } from '../../constants/fabric'
+import { useVariantSlides } from '../../hooks/useVariantSlides'
 import { plural } from '../../utils/plural'
 import { MatRuler } from './CuttingMat'
 import ProductPicture, { CroppedPhoto, inscriptionOf } from './ProductPicture'
@@ -74,14 +75,41 @@ export function RibbonRack({ ruler, children }: { ruler: boolean; children: Reac
   )
 }
 
-/** Wide card for the whole row. A drawn ribbon always takes 60% of its length */
-export function RibbonCard({ product, heading: Heading = 'h2' }: { product: Product; heading?: 'h2' | 'h3' }) {
+type Slides = ReturnType<typeof useVariantSlides>
+
+/** The picture of the shown variant comes in softly over the one before it */
+function CardPicture({ shown, before, draw }: Pick<Slides, 'shown' | 'before'> & { draw: (product: Product) => ReactNode }) {
   return (
-    <li className="ribbon-card">
-      <Link to={`/catalog/${product.id}`}>
+    <span className="card-picture">
+      {before && <span key={before.id} className="card-picture__before" aria-hidden="true">{draw(before)}</span>}
+      <span key={shown.id} className={before && 'card-change'}>{draw(shown)}</span>
+    </span>
+  )
+}
+
+function CardText({ shown, before, longestName, heading: Heading, descClass }: Pick<Slides, 'shown' | 'before' | 'longestName'> & {
+  heading: 'h2' | 'h3'
+  descClass: string
+}) {
+  return (
+    <span className="card-text" data-room={longestName}>
+      <span key={shown.id} className={before && 'card-change'}>
+        <Heading>{shown.name}</Heading>
+        <span className={descClass}>{shown.description}</span>
+      </span>
+    </span>
+  )
+}
+
+/** Wide card for the whole row. A drawn ribbon always takes 60% of its length */
+export function RibbonCard({ product, heading = 'h2' }: { product: Product; heading?: 'h2' | 'h3' }) {
+  const { shown, before, longestName, card } = useVariantSlides(product)
+  return (
+    <li className="ribbon-card" {...card}>
+      <Link to={`/catalog/${shown.id}`}>
         {product.imageUrl ? (
           <span className="ribbon-card__photo">
-            <CroppedPhoto src={product.imageUrl} alt="" crop={product.previewCrop} wide />
+            <CardPicture shown={shown} before={before} draw={p => <CroppedPhoto src={p.imageUrl!} alt="" crop={p.previewCrop} wide />} />
           </span>
         ) : (
           <span className="ribbon-card__mat">
@@ -91,8 +119,7 @@ export function RibbonCard({ product, heading: Heading = 'h2' }: { product: Prod
         <span className="ribbon-card__info">
           <span className="ribbon-card__text">
             <ProductBadges product={product} />
-            <Heading>{product.name}</Heading>
-            <span className="ribbon-card__desc">{product.description}</span>
+            <CardText shown={shown} before={before} longestName={longestName} heading={heading} descClass="ribbon-card__desc" />
             <CardVariants product={product} />
           </span>
           <span className="ribbon-card__buy">
@@ -105,29 +132,33 @@ export function RibbonCard({ product, heading: Heading = 'h2' }: { product: Prod
   )
 }
 
+function ProductTile({ product, inRow, heading }: { product: Product; inRow: number; heading: 'h2' | 'h3' }) {
+  const { shown, before, longestName, card } = useVariantSlides(product)
+  return (
+    <li className={`product-tile product-tile--${inRow}${product.categoryName === 'Стрічки' ? ' product-tile--ribbon' : ''}`} {...card}>
+      <Link to={`/catalog/${shown.id}`}>
+        <span className="product-tile__picture">
+          <CardPicture shown={shown} before={before} draw={p => <ProductPicture product={p} />} />
+          <ProductBadges product={product} />
+        </span>
+        <span className="product-tile__body">
+          <CardText shown={shown} before={before} longestName={longestName} heading={heading} descClass="product-tile__desc" />
+          <CardVariants product={product} />
+          <span className="product-tile__buy">
+            <span className="product-price">від {product.variantPriceFrom ?? product.price} грн</span>
+            <span className="product-choose">{product.availability === 'out_of_stock' ? 'Дивитися' : 'Обрати'}</span>
+          </span>
+        </span>
+      </Link>
+    </li>
+  )
+}
+
 /** Rows of usual cards. In a row of three or two they are wider, so there is no empty place */
-export function ProductTiles({ rows, heading: Heading = 'h2' }: { rows: Product[][]; heading?: 'h2' | 'h3' }) {
+export function ProductTiles({ rows, heading = 'h2' }: { rows: Product[][]; heading?: 'h2' | 'h3' }) {
   return (
     <ul className="product-tiles">
-      {rows.flatMap(row => row.map(product => (
-        <li key={product.id} className={`product-tile product-tile--${row.length}${product.categoryName === 'Стрічки' ? ' product-tile--ribbon' : ''}`}>
-          <Link to={`/catalog/${product.id}`}>
-            <span className="product-tile__picture">
-              <ProductPicture product={product} />
-              <ProductBadges product={product} />
-            </span>
-            <span className="product-tile__body">
-              <Heading>{product.name}</Heading>
-              <span className="product-tile__desc">{product.description}</span>
-              <CardVariants product={product} />
-              <span className="product-tile__buy">
-                <span className="product-price">від {product.variantPriceFrom ?? product.price} грн</span>
-                <span className="product-choose">{product.availability === 'out_of_stock' ? 'Дивитися' : 'Обрати'}</span>
-              </span>
-            </span>
-          </Link>
-        </li>
-      )))}
+      {rows.flatMap(row => row.map(product => <ProductTile key={product.id} product={product} inRow={row.length} heading={heading} />))}
     </ul>
   )
 }

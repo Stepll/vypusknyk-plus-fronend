@@ -38,6 +38,9 @@ export interface ProductVariant {
   values: Record<string, string>
 }
 
+/** What changes on a card when it shows another variant */
+export type VariantPreview = Pick<ProductResponse, 'id' | 'name' | 'description' | 'color' | 'imageUrl' | 'previewWide' | 'previewCrop'>
+
 export interface ProductResponse {
   id: number
   name: string
@@ -72,6 +75,8 @@ export interface ProductResponse {
   variantColors?: RibbonColor[]
   /** The lowest price among them */
   variantPriceFrom?: number
+  /** The other variants that the card shows in turn. They have a photo and fit the shape of the card */
+  variantPreviews?: VariantPreview[]
   /** Whether names can be printed on it */
   takesNames: boolean
 }

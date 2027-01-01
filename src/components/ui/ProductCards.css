@@ -44,6 +44,68 @@
   line-height: 1.4;
 }
 
+/* ── A card that shows its variants in turn ──────────────────────────────── */
+
+.card-picture {
+  position: relative;
+  display: block;
+  width: 100%;
+}
+
+.product-tile__picture .card-picture,
+.product-tile__picture .card-picture > span {
+  height: 100%;
+}
+
+.card-picture > span {
+  display: block;
+}
+
+.card-picture > .card-picture__before {
+  position: absolute;
+  inset: 0;
+}
+
+.card-picture > .card-change {
+  position: relative;
+}
+
+.card-change {
+  animation: card-change 0.7s ease;
+}
+
+@keyframes card-change {
+  from { opacity: 0; }
+}
+
+.card-text {
+  display: grid;
+  width: 100%;
+}
+
+.card-text > span {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+/* Keeps the place for the longest name and two lines under it, so the page does not jump */
+.card-text[data-room]::before {
+  content: attr(data-room);
+  padding-bottom: calc(4px + 2 * 1.4 * 15px);
+  visibility: hidden;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.28;
+  text-wrap: balance;
+}
+
+.card-text > span,
+.card-text::before {
+  grid-area: 1 / 1;
+}
+
 .card-variants {
   display: flex;
   flex-wrap: wrap;
@@ -249,6 +311,10 @@
     display: none;
   }
 
+  .ribbon-card .card-text::before {
+    padding-bottom: 0;
+  }
+
   .product-tile {
     grid-column: span 6;
   }
@@ -331,8 +397,13 @@
   .ribbon-card h2,
   .ribbon-card h3,
   .product-tile h2,
-  .product-tile h3 {
+  .product-tile h3,
+  .card-text[data-room]::before {
     font-size: 17px;
+  }
+
+  .card-text[data-room]::before {
+    padding-bottom: 0;
   }
 
   .product-tiles {
