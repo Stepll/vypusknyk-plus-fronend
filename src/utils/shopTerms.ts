@@ -1,10 +1,12 @@
 import { RIBBON_PRICE_DEFAULTS } from '../constants/ribbonPrice'
 import type SettingsStore from '../stores/SettingsStore'
 
-/** Working days to make an order, longer while the peak season mode is on */
-export function productionDays(settings: SettingsStore): number {
+/** Working days to make an order, «1–5» or «5» in the peak season. The same rule as CustomerNotifier.ProductionDays on the server */
+export function productionDays(settings: SettingsStore): string {
   const isPeak = settings.getBool('peak_season_mode', false)
-  return settings.getNumber(isPeak ? 'production_days_peak' : 'production_days', isPeak ? 14 : 7)
+  const from = settings.getNumber('production_days_from', 1)
+  const to = settings.getNumber(isPeak ? 'production_days_peak' : 'production_days', 5)
+  return isPeak || from < 1 || from >= to ? String(to) : `${from}–${to}`
 }
 
 export function freeDeliveryFrom(settings: SettingsStore): number {
@@ -51,7 +53,7 @@ export function fillTerms(text: string, settings: SettingsStore): string {
 }
 
 function termValue(key: string, settings: SettingsStore): string {
-  if (key === 'production_days') return String(productionDays(settings))
+  if (key === 'production_days') return productionDays(settings)
   if (key === 'free_delivery_threshold') return String(freeDeliveryFrom(settings))
   const defaults: Record<string, number> = RIBBON_PRICE_DEFAULTS
   return settings.get(key, String(defaults[key] ?? ''))

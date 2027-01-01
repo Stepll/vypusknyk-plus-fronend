@@ -27,7 +27,7 @@ function photoUrl({ id, imageUrl }) {
   return `${siteUrl}/photo/${id}/${encodeURIComponent(file)}.jpg`
 }
 
-function item(product, productionDays) {
+function item(product, handling) {
   const { id, name, description, price, minOrder, availability, categoryName, subcategoryName } = product
   const min = Math.max(1, minOrder ?? 1)
   return [
@@ -39,7 +39,7 @@ function item(product, productionDays) {
     tag('image_link', photoUrl(product)),
     // What is made to order can be bought at once, the same as in the markup of the page (src/ssr/structuredData.ts)
     tag('availability', availability === 'out_of_stock' ? 'out_of_stock' : 'in_stock'),
-    availability === 'made_to_order' ? tag('max_handling_time', productionDays) : '',
+    ...(availability === 'made_to_order' ? [tag('min_handling_time', handling.from), tag('max_handling_time', handling.to)] : []),
     // Google wants the price of the smallest order, not of one piece
     tag('price', `${(price * min).toFixed(2)} UAH`),
     tag('condition', 'new'),
@@ -68,7 +68,8 @@ export async function GET() {
 
   // The same rule as productionDays in src/utils/shopTerms.ts
   const peak = settings.peak_season_mode === 'true'
-  const days = Number(settings[peak ? 'production_days_peak' : 'production_days']) || (peak ? 14 : 7)
+  const to = Number(settings[peak ? 'production_days_peak' : 'production_days']) || 5
+  const handling = { from: peak ? to : Math.min(Number(settings.production_days_from) || 1, to), to }
   const xml = [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<rss version="2.0" xmlns:g="http://base.google.com/ns/1.0">',
@@ -76,7 +77,7 @@ export async function GET() {
     '    <title>Випускник+</title>',
     `    <link>${siteUrl}/</link>`,
     '    <description>Товари магазину Випускник+</description>',
-    ...products.filter(p => p.imageUrl && p.price > 0).map(p => item(p, days)),
+    ...products.filter(p => p.imageUrl && p.price > 0).map(p => item(p, handling)),
     '  </channel>',
     '</rss>',
     '',

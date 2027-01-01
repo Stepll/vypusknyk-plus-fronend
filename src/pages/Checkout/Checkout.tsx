@@ -348,7 +348,8 @@ const Checkout = observer(function Checkout() {
             </Button>
             {belowMin && <p className="cart-summary__min">Мінімальна сума замовлення {minAmount} грн</p>}
             <p className="form-note">
-              Орієнтовний термін виготовлення: {productionDays(settings)} робочих днів. Підтверджуючи, ви погоджуєтесь
+              Орієнтовний термін виготовлення: {productionDays(settings)} робочих днів.
+              {cart.items.some(i => i.namesData && hasNames(i)) && ' Іменні стрічки з передоплатою робимо першими.'} Підтверджуючи, ви погоджуєтесь
               з <Link to="/terms">умовами використання</Link>.
             </p>
           </aside>
