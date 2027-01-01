@@ -7,6 +7,12 @@ import { loadJson, loadProducts, siteUrl } from './_shop.js'
 // Made by the shop itself. For the rest the maker is unknown, and Google does not allow the shop's name there
 const OWN_CATEGORIES = ['Стрічки', 'Значки', 'Грамоти']
 
+/** Ribbons are advertised only with foil: the other prints take long or are sold from stock. All of them stay in the free listings */
+function isAdvertised({ categoryName, attributes }) {
+  const print = attributes?.find(a => a.name === 'Спосіб нанесення')?.value
+  return categoryName !== 'Стрічки' || !print || print === 'Фольга'
+}
+
 // eslint-disable-next-line no-control-regex
 const clean = text => String(text).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').replace(/\s+/g, ' ').trim()
 const escape = text => clean(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -48,6 +54,7 @@ function item(product, handling) {
     tag('product_type', [categoryName, subcategoryName].filter(Boolean).join(' > ')),
     tag('color', characteristic(product, 'Колір', 3, 100)),
     tag('material', characteristic(product, 'Матеріал', 3, 200)),
+    isAdvertised(product) ? '' : tag('excluded_destination', 'Shopping_ads'),
     '    </item>',
   ].filter(Boolean).join('\n')
 }

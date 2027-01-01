@@ -7,6 +7,7 @@ import DesignRibbon from '../../components/ui/DesignRibbon'
 import MatStrip from '../../components/ui/MatStrip'
 import { COLOR_LABELS, MATERIAL_LABELS, PRINT_LABELS } from '../../constants/ribbonLabels'
 import { designedRibbonTiers } from '../../constants/ribbonPrice'
+import { getRibbonPrintTypes } from '../../api/ribbon-print-types'
 import type { SavedDesign as RibbonDesign } from '../../stores/AuthStore'
 import { useRootStore } from '../../stores/RootStore'
 import SavedDesign from './SavedDesign'
@@ -17,7 +18,15 @@ const SavedDesigns = observer(function SavedDesigns() {
   const navigate = useNavigate()
   const { savedDesigns, savedBadgeDesigns, savedCertificateDesigns } = auth
 
-  function addRibbon({ designName, state }: RibbonDesign) {
+  async function addRibbon(design: RibbonDesign) {
+    const { designName, state } = design
+    // A print type may be hidden for the season: the constructor offers another one and says so
+    const printTypes = await getRibbonPrintTypes().catch(() => [])
+    if (printTypes.length && !printTypes.some(t => t.slug === state.printType)) {
+      auth.loadDesign(design)
+      navigate('/constructor/ribbon')
+      return
+    }
     const { mainText, school, comment, printType, color, material, textColor, extraTextColor, font, emblemKey } = state
     cart.addItem({
       productId: null,

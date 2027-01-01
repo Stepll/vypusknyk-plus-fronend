@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useEffectEvent, useRef } from 'react'
 import { useLocation } from 'react-router-dom'
 import { Input, Tooltip, Select } from 'antd'
 import { observer } from 'mobx-react-lite'
@@ -90,6 +90,9 @@ import './RibbonConstructor.css'
 /** Names of emblems have «3Д» and «України» in them */
 const lowerFirst = (name: string) => name.charAt(0).toLowerCase() + name.slice(1)
 
+/** What the rules of the constructor are about */
+const FIELD_NAMES = { printType: 'тип напису', material: 'матеріал', color: 'колір стрічки', textColor: 'колір напису', font: 'шрифт', emblem: 'емблема' }
+
 const EMPTY_NAMES: NamesData = { school: '', groups: [{ className: '', names: '' }] }
 
 const RibbonConstructor = observer(function RibbonConstructor() {
@@ -103,6 +106,7 @@ const RibbonConstructor = observer(function RibbonConstructor() {
   const [namesData, setNamesData]     = useState<NamesData>(EMPTY_NAMES)
   const [manualQty, setManualQty]     = useState(fromHome?.qty ?? 1)
   const orderBtnRef = useRef<HTMLButtonElement>(null)
+  const isSavedDesign = useRef(false)
   const [apiColors, setApiColors]           = useState<RibbonColorResponse[]>(STATIC_COLORS)
   const [apiMaterials, setApiMaterials]     = useState<RibbonMaterialResponse[]>(STATIC_MATERIALS)
   const [apiPrintTypes, setApiPrintTypes]   = useState<RibbonPrintTypeResponse[]>(STATIC_PRINT_TYPES)
@@ -110,29 +114,28 @@ const RibbonConstructor = observer(function RibbonConstructor() {
   const [apiFonts, setApiFonts]             = useState<RibbonFontResponse[]>(STATIC_FONTS)
   const [apiEmblems, setApiEmblems]         = useState<RibbonEmblemResponse[]>([])
   const [rules, setRules]                   = useState<ConstructorRulesResponse>({ incompatibilities: [], forcedTexts: [] })
+  const [loaded, setLoaded]                 = useState(false)
 
   useEffect(() => {
-    getRibbonColors().then(colors => { if (colors.length) setApiColors(colors) }).catch(() => {})
-    getRibbonMaterials().then(mats => { if (mats.length) setApiMaterials(mats) }).catch(() => {})
-    getRibbonPrintTypes().then(pts => { if (pts.length) setApiPrintTypes(pts) }).catch(() => {})
-    getRibbonEmblems().then(embs => {
-      if (!embs.length) return
-      setApiEmblems(embs)
-      // A design made earlier may have an emblem that is no longer offered
-      setForm(prev => embs.some(e => e.sortOrder === prev.emblemKey) ? prev : { ...prev, emblemKey: embs[0].sortOrder })
-    }).catch(() => {})
-    getConstructorRules().then(r => setRules(r)).catch(() => {})
-    getRibbonPrintColors().then(pcs => { if (pcs.length) setApiPrintColors(pcs) }).catch(() => {})
-    getRibbonFonts().then(fts => {
-      if (!fts.length) return
-      loadFonts(fts)
-      setApiFonts(fts)
-    }).catch(() => {})
+    Promise.allSettled([
+      getRibbonColors().then(colors => { if (colors.length) setApiColors(colors) }),
+      getRibbonMaterials().then(mats => { if (mats.length) setApiMaterials(mats) }),
+      getRibbonPrintTypes().then(pts => { if (pts.length) setApiPrintTypes(pts) }),
+      getRibbonEmblems().then(embs => { if (embs.length) setApiEmblems(embs) }),
+      getConstructorRules().then(r => setRules(r)),
+      getRibbonPrintColors().then(pcs => { if (pcs.length) setApiPrintColors(pcs) }),
+      getRibbonFonts().then(fts => {
+        if (!fts.length) return
+        loadFonts(fts)
+        setApiFonts(fts)
+      }),
+    ]).then(() => setLoaded(true))
   }, [])
 
   useEffect(() => {
     const pending = auth.consumePendingDesign()
     if (pending) {
+      isSavedDesign.current = true
       setDesignName(pending.designName)
       setForm(pending.state)
       if (pending.state.classes?.length) {
@@ -203,7 +206,8 @@ const RibbonConstructor = observer(function RibbonConstructor() {
   }
 
   function getOptionStatus(type: string, slug: string): OptionStatus {
-    for (const rule of rules.incompatibilities) {
+    // What cannot be made matters more than what will look bad
+    for (const rule of [...rules.incompatibilities].sort((a, b) => Number(a.isWarning) - Number(b.isWarning))) {
       let matched = false
       if (rule.typeA === type && rule.slugA === slug) {
         const cur = getFieldValue(form, rule.typeB)
@@ -234,8 +238,8 @@ const RibbonConstructor = observer(function RibbonConstructor() {
   }
 
   /** What the buyer has just chosen stays, the rest gives way. A change may break another rule, so it goes on until all are kept */
-  function resolveConflicts(state: RibbonState, chosen: string): RibbonState {
-    const settled = new Set([chosen])
+  function resolveConflicts(state: RibbonState, chosen?: string): RibbonState {
+    const settled = new Set(chosen ? [chosen] : [])
     let next = state
     for (;;) {
       const rule = rules.incompatibilities.find(r => inConflict(next, r))
@@ -254,6 +258,21 @@ const RibbonConstructor = observer(function RibbonConstructor() {
       next = applyField(next, type, fitting)
     }
   }
+
+  // A design made earlier may have what is no longer offered: a print type hidden for the season, a colour that 3D print does not have
+  const repair = useEffectEvent(() => {
+    const offered = Object.keys(FIELD_NAMES).reduce((state, type) => {
+      const options = getOptionsForType(type)
+      const now = getFieldValue(state, type)
+      return !options.length || (now !== null && options.includes(now)) ? state : applyField(state, type, options[0])
+    }, form)
+    const repaired = applyForcedTexts(resolveConflicts(offered))
+    setForm(repaired)
+    const changed = Object.entries(FIELD_NAMES).filter(([type]) => getFieldValue(repaired, type) !== getFieldValue(form, type)).map(([, name]) => name)
+    if (repaired.mainText !== form.mainText) changed.push('основний напис')
+    if (isSavedDesign.current && changed.length) toast.show(`Такої стрічки вже немає, тому змінено: ${changed.join(', ')}`)
+  })
+  useEffect(() => { if (loaded) repair() }, [loaded])
 
   function update(patch: Partial<RibbonState>) {
     setForm(prev => applyForcedTexts({ ...prev, ...patch }))
@@ -448,17 +467,21 @@ const RibbonConstructor = observer(function RibbonConstructor() {
 
           <Field label={`Колір стрічки: ${color?.name.toLowerCase() ?? ''}`}>
             <Choices colors>
-              {apiColors.map(c => (
-                <Choice
-                  key={c.slug}
-                  kind="color"
-                  label={c.name}
-                  active={form.color === c.slug}
-                  onClick={() => update({ color: c.slug as RibbonState['color'] })}
-                >
-                  <span style={{ background: fabricSample(c.slug, c.hex, c.secondaryHex) }} />
-                </Choice>
-              ))}
+              {apiColors.map(c => {
+                const status = getOptionStatus('color', c.slug)
+                return (
+                  <Choice
+                    key={c.slug}
+                    kind="color"
+                    label={c.name}
+                    status={status}
+                    active={form.color === c.slug}
+                    onClick={() => status.disabled ? forceSelect('color', c.slug) : update({ color: c.slug as RibbonState['color'] })}
+                  >
+                    <span style={{ background: fabricSample(c.slug, c.hex, c.secondaryHex) }} />
+                  </Choice>
+                )
+              })}
             </Choices>
           </Field>
 
