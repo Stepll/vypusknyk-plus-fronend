@@ -16,7 +16,7 @@ const mainText = `Випуск ${GRADUATION_YEAR}`
 const WHITE = '#ffffff'
 const GOLD = '#dcc283'
 
-/** Ready designs for a whole class. The constructor can open every one of them */
+/** Ready designs for a whole class. The constructor can open every one of them. An emblem is its number in the admin panel */
 export const CLASS_LOOKS: ClassLook[] = [
   {
     label: 'Синя стрічка, білий напис',
@@ -30,20 +30,20 @@ export const CLASS_LOOKS: ClassLook[] = [
     name: 'Максим Коваленко',
     ribbon: fabricHex('burgundy'),
     inscription: GOLD,
-    design: { mainText, color: 'burgundy', textColor: 'gold', extraTextColor: 'yellow', font: 'italic', emblemKey: 1 },
+    design: { mainText, color: 'burgundy', textColor: 'gold', extraTextColor: 'yellow', font: 'italic', emblemKey: 12 },
   },
   {
     label: 'Червона стрічка, білий напис',
     name: 'Вікторія Шевченко',
     ribbon: fabricHex('red'),
     inscription: WHITE,
-    design: { mainText, color: 'red', textColor: 'white', extraTextColor: 'white', font: 'print', emblemKey: 2 },
+    design: { mainText, color: 'red', textColor: 'white', extraTextColor: 'white', font: 'print', emblemKey: 7 },
   },
   {
     label: 'Синя стрічка, золотий напис',
     name: 'Андрій Мельник',
     ribbon: fabricHex('blue'),
     inscription: GOLD,
-    design: { mainText, color: 'blue', textColor: 'gold', extraTextColor: 'yellow', font: 'classic', emblemKey: 4 },
+    design: { mainText, color: 'blue', textColor: 'gold', extraTextColor: 'yellow', font: 'classic', emblemKey: 11 },
   },
 ]

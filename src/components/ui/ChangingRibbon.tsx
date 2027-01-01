@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import { getRibbonEmblems } from '../../api/ribbon-emblems'
+import type { RibbonEmblemResponse } from '../../api/types'
 import RibbonEditorPreview from './RibbonEditorPreview'
 import { CLASS_LOOKS, type ClassLook } from '../../constants/classLooks'
 import './ChangingRibbon.css'
@@ -28,17 +30,22 @@ export function useChangingLook(): ChangingLook {
   return { look, previous, pick: index => { setPicked(true); show(index) } }
 }
 
-const ribbon = ({ design, name }: ClassLook) => (
-  <RibbonEditorPreview {...design} names={[name]} className="11-А" school="Ліцей №42" whole />
+/** The bell of the first ribbon is drawn by the page itself, so it is there from the start. Other emblems are files */
+const ribbon = ({ design, name }: ClassLook, emblems: RibbonEmblemResponse[]) => (
+  <RibbonEditorPreview {...design} emblems={design.emblemKey ? emblems : undefined} names={[name]} className="11-А" school="Ліцей №42" whole />
 )
 
 /** One whole ribbon. A new design unrolls over the old one */
 export default function ChangingRibbon({ look, previous }: Pick<ChangingLook, 'look' | 'previous'>) {
   const changed = previous !== look
+  const [emblems, setEmblems] = useState<RibbonEmblemResponse[]>([])
+
+  useEffect(() => { getRibbonEmblems().then(setEmblems).catch(() => {}) }, [])
+
   return (
     <div className="changing-ribbon">
-      {changed && <div className="changing-ribbon__old" aria-hidden="true">{ribbon(CLASS_LOOKS[previous])}</div>}
-      <div key={look} className={changed ? 'changing-ribbon__new' : undefined}>{ribbon(CLASS_LOOKS[look])}</div>
+      {changed && <div className="changing-ribbon__old" aria-hidden="true">{ribbon(CLASS_LOOKS[previous], emblems)}</div>}
+      <div key={look} className={changed ? 'changing-ribbon__new' : undefined}>{ribbon(CLASS_LOOKS[look], emblems)}</div>
     </div>
   )
 }

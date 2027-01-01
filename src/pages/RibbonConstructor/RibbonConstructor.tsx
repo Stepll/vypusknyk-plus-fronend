@@ -87,6 +87,9 @@ const STATIC_PRINT_COLORS: RibbonPrintColorResponse[] = [
 ]
 import './RibbonConstructor.css'
 
+/** Names of emblems have «3Д» and «України» in them */
+const lowerFirst = (name: string) => name.charAt(0).toLowerCase() + name.slice(1)
+
 const EMPTY_NAMES: NamesData = { school: '', groups: [{ className: '', names: '' }] }
 
 const RibbonConstructor = observer(function RibbonConstructor() {
@@ -112,7 +115,12 @@ const RibbonConstructor = observer(function RibbonConstructor() {
     getRibbonColors().then(colors => { if (colors.length) setApiColors(colors) }).catch(() => {})
     getRibbonMaterials().then(mats => { if (mats.length) setApiMaterials(mats) }).catch(() => {})
     getRibbonPrintTypes().then(pts => { if (pts.length) setApiPrintTypes(pts) }).catch(() => {})
-    getRibbonEmblems().then(embs => { if (embs.length) setApiEmblems(embs) }).catch(() => {})
+    getRibbonEmblems().then(embs => {
+      if (!embs.length) return
+      setApiEmblems(embs)
+      // A design made earlier may have an emblem that is no longer offered
+      setForm(prev => embs.some(e => e.sortOrder === prev.emblemKey) ? prev : { ...prev, emblemKey: embs[0].sortOrder })
+    }).catch(() => {})
     getConstructorRules().then(r => setRules(r)).catch(() => {})
     getRibbonPrintColors().then(pcs => { if (pcs.length) setApiPrintColors(pcs) }).catch(() => {})
     getRibbonFonts().then(fts => {
@@ -220,25 +228,31 @@ const RibbonConstructor = observer(function RibbonConstructor() {
     return state
   }
 
-  function resolveConflicts(state: RibbonState, changedType: string): RibbonState {
-    let next = { ...state }
-    for (const rule of rules.incompatibilities) {
-      if (rule.isWarning) continue
-      const valA = getFieldValue(next, rule.typeA)
-      const valB = getFieldValue(next, rule.typeB)
-      if (valA === rule.slugA && valB !== null && rule.slugsB.includes(valB)) {
-        if (rule.typeA === changedType) {
-          // User chose slugA → reset typeB to first non-conflicting option
-          const fallback = getOptionsForType(rule.typeB).find(s => !rule.slugsB.includes(s))
-          if (fallback) next = applyField(next, rule.typeB, fallback)
-        } else {
-          // User chose a value in slugsB → reset typeA to first different option
-          const fallback = getOptionsForType(rule.typeA).find(s => s !== rule.slugA)
-          if (fallback) next = applyField(next, rule.typeA, fallback)
-        }
-      }
+  function inConflict(state: RibbonState, rule: ConstructorRulesResponse['incompatibilities'][number]) {
+    const b = getFieldValue(state, rule.typeB)
+    return !rule.isWarning && getFieldValue(state, rule.typeA) === rule.slugA && b !== null && rule.slugsB.includes(b)
+  }
+
+  /** What the buyer has just chosen stays, the rest gives way. A change may break another rule, so it goes on until all are kept */
+  function resolveConflicts(state: RibbonState, chosen: string): RibbonState {
+    const settled = new Set([chosen])
+    let next = state
+    for (;;) {
+      const rule = rules.incompatibilities.find(r => inConflict(next, r))
+      if (!rule) return next
+      const type = settled.has(rule.typeB) ? rule.typeA : rule.typeB
+      if (settled.has(type)) return next
+      settled.add(type)
+      const broken = (slug: string, all: boolean) => rules.incompatibilities.some(r => {
+        if (r.typeA !== type && r.typeB !== type) return false
+        const other = r.typeA === type ? r.typeB : r.typeA
+        return (all || settled.has(other)) && inConflict(applyField(next, type, slug), r)
+      })
+      const options = getOptionsForType(type)
+      const fitting = options.find(o => !broken(o, true)) ?? options.find(o => !broken(o, false))
+      if (!fitting) return next
+      next = applyField(next, type, fitting)
     }
-    return next
   }
 
   function update(patch: Partial<RibbonState>) {
@@ -488,7 +502,7 @@ const RibbonConstructor = observer(function RibbonConstructor() {
             </Choices>
           </Field>
 
-          <Field label={`Емблема: ${apiEmblems.find(e => e.sortOrder === form.emblemKey)?.name.toLowerCase() ?? ''}`}>
+          <Field label={`Емблема: ${lowerFirst(apiEmblems.find(e => e.sortOrder === form.emblemKey)?.name ?? '')}`}>
             <Choices>
               {apiEmblems.map(e => {
                 const status = getOptionStatus('emblem', e.slug)

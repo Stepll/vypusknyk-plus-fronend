@@ -11,6 +11,11 @@ export const SUB_FONT = 24
 /** The emblem is drawn in a 48x52 field and scaled by this number */
 export const EMBLEM_SCALE = 1.7
 export const EMBLEM_GAP = 14
+export const EMBLEM_FIELD = { w: 48, h: 52 }
+/** Number of the only emblem that 3D print has: rhombuses and a bell before the inscription, embroidery after it. Both are wider than other emblems */
+export const EMBLEM_3D = 5
+export const EMBLEM_3D_LEFT = { w: 94, h: 62 }
+export const EMBLEM_3D_RIGHT = { w: 90.5, h: 65 }
 
 /** Baselines from the top edge of the ribbon */
 export const NAME_Y = 38

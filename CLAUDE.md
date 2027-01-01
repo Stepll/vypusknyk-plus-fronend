@@ -305,7 +305,7 @@ src/
 - `getFieldValue(state, type)` — маппінг типу поля до значення стану; emblem: `sortOrder → slug` через `apiEmblems`
 - `getOptionStatus(type, slug)` — перевіряє несумісності в обидва боки; повертає `{ disabled, warning, message }`
 - `forceSelect(type, slug)` — примусово вмикає опцію і вирішує конфлікти: `applyField → resolveConflicts → applyForcedTexts`
-- `resolveConflicts(state, changedType)` — для кожного конфлікту скидає інше поле на перший не-конфліктний варіант
+- `resolveConflicts(state, chosen)` — вибране покупцем лишається, решта поступається: поле отримує перший варіант без конфліктів, і так далі, доки не виконано всі правила. Та сама логіка в боті (`_settle` у `ribbon.py`)
 - `applyForcedTexts(state)` — якщо правило forcedText застосовується до `mainText`, скидає до першого дозволеного значення
 - **emblemKey = sortOrder**: ідентифікатор емблеми в стані — `sortOrder` (число), slug використовується тільки для порівняння з правилами
 - **Force-select UX**: клік на задізейблену кнопку вмикає її і автоматично перемикає конфліктні поля; `mainText` може стати `<Select>` якщо діє forcedText-правило
@@ -315,7 +315,7 @@ src/
 - `emblems?: EmblemEntry[]` — масив `{ sortOrder, svgUrlLeft, svgUrlRight }`
 - `EmblemFromUrl` — компонент що завантажує SVG через `fetch`, кешує в `_svgCache`, інжектує через `ref.current.innerHTML` (обхід обмеження React на `dangerouslySetInnerHTML` в SVG)
 - Auto-scaling: парсить `viewBox` → `scale = min(48/vbW, 52/vbH)` → центрує через `translate(tx, ty) scale(scale)`
-- `hasRightEmblem = emblemSvgRight !== null || is3D` — умова відображення правої емблеми і розрахунку ширини
+- Права емблема є, якщо має файл. Звичайна віддзеркалюється. Емблема 3Д-друку (`EMBLEM_3D`, номер 5) має дві різні картинки, ширші за інші (`EMBLEM_3D_LEFT`, `EMBLEM_3D_RIGHT` у `ribbonLayout.ts`), свої кольори й тінь, а напис білий край. Ті самі числа в адмінці, боті й Corel
 
 ---
 
